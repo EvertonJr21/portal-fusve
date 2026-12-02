@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query'
-import { StrictMode } from 'react'
+import { lazy, StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.tsx'
@@ -41,6 +41,10 @@ function AuthGate({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
+/** Consulta pública dos pareceres (item 116): /consulta/pareceres/<token>, fora do login. */
+const ConsultaPareceres = lazy(() => import('./pages/publico/ConsultaPareceres.tsx'))
+const tokenConsulta = /^\/consulta\/pareceres\/([A-Za-z0-9]+)\/?$/.exec(window.location.pathname)?.[1]
+
 aplicarTema()
 
 // Erros fora do React (promessa rejeitada, script) também vão pro registro.
@@ -55,15 +59,21 @@ createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
         <ConfirmProvider>
-          <AuthProvider>
-            <AuthGate>
-              <HospitalProvider>
-                <BrowserRouter>
-                  <App />
-                </BrowserRouter>
-              </HospitalProvider>
-            </AuthGate>
-          </AuthProvider>
+          {tokenConsulta ? (
+            <Suspense fallback={<div className="flex min-h-svh items-center justify-center text-sm text-slate-400">Carregando...</div>}>
+              <ConsultaPareceres token={tokenConsulta} />
+            </Suspense>
+          ) : (
+            <AuthProvider>
+              <AuthGate>
+                <HospitalProvider>
+                  <BrowserRouter>
+                    <App />
+                  </BrowserRouter>
+                </HospitalProvider>
+              </AuthGate>
+            </AuthProvider>
+          )}
         </ConfirmProvider>
       </ToastProvider>
     </QueryClientProvider>

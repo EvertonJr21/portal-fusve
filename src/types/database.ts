@@ -64,6 +64,39 @@ export type Database = {
         }
         Relationships: []
       }
+      links_consulta_pareceres: {
+        Row: {
+          acessos: number
+          criado_em: string
+          criado_por: string | null
+          id: string
+          nome: string
+          revogado_em: string | null
+          token: string
+          ultimo_acesso: string | null
+        }
+        Insert: {
+          acessos?: number
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          nome?: string
+          revogado_em?: string | null
+          token?: string
+          ultimo_acesso?: string | null
+        }
+        Update: {
+          acessos?: number
+          criado_em?: string
+          criado_por?: string | null
+          id?: string
+          nome?: string
+          revogado_em?: string | null
+          token?: string
+          ultimo_acesso?: string | null
+        }
+        Relationships: []
+      }
       contrato_comodatos: {
         Row: {
           contrato_id: string
@@ -801,6 +834,10 @@ export type Database = {
           id: string
           ultimo_acesso: string | null
         }[]
+      }
+      consulta_pareceres: {
+        Args: { p_token: string }
+        Returns: Json
       }
       registrar_acao_admin: {
         Args: { p_acao: string; p_alvo_email: string; p_alvo_id: string; p_detalhe: string }
