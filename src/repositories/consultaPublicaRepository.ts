@@ -67,10 +67,15 @@ export async function urlPdfPublico(token: string, alvo: { anexoId: string } | {
     const ctx = (error as { context?: Response }).context
     let msg = ''
     try {
-      msg = ctx ? ((await ctx.json()) as { error?: string }).error ?? '' : ''
+      const corpo = ctx ? ((await ctx.json()) as { error?: string; code?: string }) : {}
+      msg =
+        corpo.code === 'NOT_FOUND'
+          ? 'A função que abre os PDFs (consulta-pareceres-pdf) não está publicada no Supabase com esse nome.'
+          : corpo.error ?? ''
     } catch {
       /* corpo não é JSON */
     }
+    if (!msg && ctx?.status === 401) msg = 'A função dos PDFs está pedindo login — desligue "Verify JWT" nas configurações dela no Supabase.'
     throw new Error(msg || 'Não foi possível abrir o PDF agora.')
   }
   const url = (data as { url?: string } | null)?.url

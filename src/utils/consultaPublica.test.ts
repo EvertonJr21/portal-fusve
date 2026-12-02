@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ParecerPublico } from '@/repositories/consultaPublicaRepository'
-import { agruparAnexosPublicos, filtrarPareceresPublicos } from './consultaPublica'
+import { anexosPublicosPorCod, filtrarPareceresPublicos } from './consultaPublica'
 
 const base: ParecerPublico = {
   cod: '1', nome: 'PRODUTO TESTE A', cat: 'CATEGORIA X', padrao: ['MARCA UM'], permitidas: [], restritas: [], proibidas: ['MARCA DOIS'],
@@ -16,10 +16,11 @@ describe('consulta pública de pareceres', () => {
     expect(filtrarPareceresPublicos(lista, '', '')).toHaveLength(2)
   })
   it('agrupa os PDFs por parecer e marca', () => {
-    const m = agruparAnexosPublicos([
+    const m = anexosPublicosPorCod([
       { id: 'a', cod: '1', categoria: 'proibidas', marca: 'MARCA DOIS', nome: 'x.pdf' },
       { id: 'b', cod: '1', categoria: 'proibidas', marca: 'MARCA DOIS', nome: 'y.pdf' },
     ])
-    expect(m.get('1')?.get('proibidas|MARCA DOIS')).toHaveLength(2)
+    expect(m.get('1')).toHaveLength(2)
+    expect(m.get('1')?.[0]).toMatchObject({ id: 'a', marca: 'MARCA DOIS', nomeArquivo: 'x.pdf' })
   })
 })

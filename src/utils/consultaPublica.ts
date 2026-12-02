@@ -1,3 +1,4 @@
+import type { ParecerAnexo } from '@/types'
 import type { AnexoPublico, ParecerPublico } from '@/repositories/consultaPublicaRepository'
 import { normalizarTexto } from '@/utils/produtos'
 
@@ -14,14 +15,12 @@ export function filtrarPareceresPublicos(lista: ParecerPublico[], termo: string,
   })
 }
 
-/** PDFs por parecer e por marca: `mapa.get(cod)?.get('categoria|marca')`. */
-export function agruparAnexosPublicos(anexos: AnexoPublico[]): Map<string, Map<string, AnexoPublico[]>> {
-  const m = new Map<string, Map<string, AnexoPublico[]>>()
+/** PDFs agrupados por parecer, no formato do portal (`ParecerAnexo`), pra usar o mesmo `MarcasBadge` da Base. */
+export function anexosPublicosPorCod(anexos: AnexoPublico[]): Map<string, ParecerAnexo[]> {
+  const m = new Map<string, ParecerAnexo[]>()
   for (const a of anexos) {
-    const porMarca = m.get(a.cod) ?? new Map<string, AnexoPublico[]>()
-    const chave = `${a.categoria}|${a.marca}`
-    porMarca.set(chave, [...(porMarca.get(chave) ?? []), a])
-    m.set(a.cod, porMarca)
+    const item: ParecerAnexo = { id: a.id, parecerCod: a.cod, categoria: a.categoria, marca: a.marca, pdfPath: '', nomeArquivo: a.nome, createdAt: '' }
+    m.set(a.cod, [...(m.get(a.cod) ?? []), item])
   }
   return m
 }
