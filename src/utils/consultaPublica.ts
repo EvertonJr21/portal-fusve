@@ -1,4 +1,5 @@
-import type { ParecerAnexo } from '@/types'
+import type { Parecer, ParecerAnexo } from '@/types'
+import { fromInput } from '@/utils/date'
 import type { AnexoPublico, ParecerPublico } from '@/repositories/consultaPublicaRepository'
 import { normalizarTexto } from '@/utils/produtos'
 
@@ -23,4 +24,24 @@ export function anexosPublicosPorCod(anexos: AnexoPublico[]): Map<string, Parece
     m.set(a.cod, [...(m.get(a.cod) ?? []), item])
   }
   return m
+}
+
+/** Converte o parecer da consulta pública pro formato do portal, pra gerar o mesmo PDF da Base de Pareceres. */
+export function parecerPublicoParaParecer(p: ParecerPublico): Parecer {
+  return {
+    cod: p.cod,
+    nome: p.nome,
+    cat: p.cat,
+    padrao: p.padrao,
+    permitidas: p.permitidas,
+    restritas: p.restritas,
+    proibidas: p.proibidas,
+    requisitoTecnico: p.requisito,
+    observacao: p.observacao,
+    responsavel: '',
+    dataParecer: p.data ? fromInput(p.data) : '',
+    parecer: '',
+    pdfDataUrl: null,
+    pdfPath: null,
+  }
 }

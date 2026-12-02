@@ -6,7 +6,8 @@ import { MarcasBadge } from '@/components/pareceres/MarcasBadge'
 import { Pagination } from '@/components/ui/Pagination'
 import { Table, TableHead } from '@/components/ui/Table'
 import type { ParecerAnexo } from '@/types'
-import { anexosPublicosPorCod, filtrarPareceresPublicos } from '@/utils/consultaPublica'
+import { anexosPublicosPorCod, filtrarPareceresPublicos, parecerPublicoParaParecer } from '@/utils/consultaPublica'
+import { abrirPdfGerado } from '@/utils/pdfDataUrl'
 import { fromInput } from '@/utils/date'
 import { textoErro } from '@/utils/erro'
 import { CATEGORIAS_MARCA, rotuloValidade, validadeParecer } from '@/utils/marcas'
@@ -26,6 +27,7 @@ export default function ConsultaPareceres({ token }: { token: string }) {
   const [categoria, setCategoria] = useState('')
   const [pagina, setPagina] = useState(0)
   const [aviso, setAviso] = useState('')
+  const [gerando, setGerando] = useState(false)
 
   const pareceres = data?.pareceres
   const categorias = useMemo(() => [...new Set((pareceres ?? []).map((p) => p.cat).filter(Boolean))].sort(), [pareceres])
@@ -44,6 +46,22 @@ export default function ConsultaPareceres({ token }: { token: string }) {
     } catch (err) {
       janela?.close()
       setAviso(textoErro(err, 'Não foi possível abrir o PDF.'))
+    }
+  }
+
+  async function gerarRelatorio() {
+    setAviso('')
+    setGerando(true)
+    try {
+      await abrirPdfGerado(async () => {
+        const { gerarBasePareceresPDF } = await import('@/relatorios/pareceres')
+        const total = pareceres?.length ?? 0
+        return gerarBasePareceresPDF(lista.map(parecerPublicoParaParecer), lista.length !== total ? total : undefined)
+      }, 'Base de pareceres técnicos')
+    } catch (err) {
+      setAviso(textoErro(err, 'Não foi possível gerar o relatório.'))
+    } finally {
+      setGerando(false)
     }
   }
 
@@ -115,10 +133,22 @@ export default function ConsultaPareceres({ token }: { token: string }) {
 
             {aviso && <p className="rounded-lg bg-status-red-bg px-3 py-2 text-sm text-status-red">{aviso}</p>}
 
-            <p className="text-xs text-slate-500">
-              {lista.length} {lista.length === 1 ? 'produto' : 'produtos'}
-              {busca || categoria ? ` de ${pareceres?.length ?? 0}` : ''}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs text-slate-500">
+                {lista.length} {lista.length === 1 ? 'produto' : 'produtos'}
+                {busca || categoria ? ` de ${pareceres?.length ?? 0}` : ''}
+              </p>
+              <button
+                type="button"
+                onClick={gerarRelatorio}
+                disabled={gerando || !lista.length}
+                title={busca || categoria ? 'Gera o PDF só com os pareceres filtrados' : 'Gera o PDF com todos os pareceres'}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-soft-sm hover:bg-slate-100 disabled:opacity-50 sm:text-sm"
+              >
+                <FileText className="h-4 w-4" />
+                {gerando ? 'Gerando…' : busca || categoria ? 'Gerar relatório (filtrados)' : 'Gerar relatório em PDF'}
+              </button>
+            </div>
 
             {!lista.length ? (
               <p className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Nenhum parecer encontrado.</p>
