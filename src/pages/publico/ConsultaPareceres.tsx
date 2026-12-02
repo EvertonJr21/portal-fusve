@@ -61,7 +61,7 @@ export default function ConsultaPareceres({ token }: { token: string }) {
         </div>
       </header>
 
-      <main className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-6">
+      <main className="mx-auto flex max-w-7xl flex-col gap-4 px-4 py-5 sm:py-6">
         {isLoading ? (
           <p className="py-16 text-center text-sm text-slate-500">Carregando os pareceres…</p>
         ) : error ? (
@@ -71,10 +71,16 @@ export default function ConsultaPareceres({ token }: { token: string }) {
           </div>
         ) : (
           <>
-            <p className="text-sm text-slate-600">
-              Marcas avaliadas por produto. <strong>Padrão</strong>: comprar sempre · <strong>Permitidas</strong>: se a padrão faltar ·{' '}
-              <strong>Restritas</strong>: consultar antes · <strong>Proibidas</strong>: não comprar. Marcas com 📎 têm o parecer em PDF — clique na marca para abrir.
-            </p>
+            <div className="flex flex-col gap-2 text-xs text-slate-600 sm:text-sm">
+              <p>Marcas avaliadas por produto. Marcas com 📎 têm o parecer em PDF — toque na marca para abrir.</p>
+              <ul className="flex flex-wrap gap-1.5">
+                {CATEGORIAS_MARCA.map((c) => (
+                  <li key={c.key} className={`rounded px-2 py-0.5 text-[11px] font-medium ${TOM_LEGENDA[c.key]}`}>
+                    <strong>{c.label}</strong>: {c.descricao}
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-2 bg-slate-50/95 px-4 py-2 backdrop-blur sm:flex-row">
               <label className="relative flex-1">
@@ -118,6 +124,12 @@ export default function ConsultaPareceres({ token }: { token: string }) {
               <p className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">Nenhum parecer encontrado.</p>
             ) : (
               <>
+                <ul className="grid gap-3 sm:grid-cols-2 lg:hidden">
+                  {lista.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map((p) => (
+                    <CartaoParecer key={p.cod} p={p} anexos={anexos.get(p.cod) ?? []} onAbrir={abrir} />
+                  ))}
+                </ul>
+                <div className="hidden lg:block">
                 <Table>
                   <TableHead>
                     <tr>
@@ -134,7 +146,16 @@ export default function ConsultaPareceres({ token }: { token: string }) {
                     ))}
                   </tbody>
                 </Table>
-                <Pagination page={pagina} pageSize={POR_PAGINA} totalItems={lista.length} onPageChange={setPagina} />
+                </div>
+                <Pagination
+                  page={pagina}
+                  pageSize={POR_PAGINA}
+                  totalItems={lista.length}
+                  onPageChange={(n) => {
+                    setPagina(n)
+                    window.scrollTo({ top: 0, behavior: 'smooth' })
+                  }}
+                />
               </>
             )}
             <p className="pt-4 text-center text-xs text-slate-400">Consulta somente leitura · Dúvidas: Setor de Compras da FUSVE</p>
@@ -144,6 +165,13 @@ export default function ConsultaPareceres({ token }: { token: string }) {
     </div>
   )
 }
+
+const TOM_LEGENDA = {
+  padrao: 'bg-status-blue-bg text-status-blue',
+  permitidas: 'bg-status-green-bg text-status-green',
+  restritas: 'bg-status-amber-bg text-status-amber',
+  proibidas: 'bg-status-red-bg text-status-red',
+} as const
 
 const CLASSE_VALIDADE = { ok: 'text-status-green', atencao: 'text-status-amber', revisar: 'text-status-red' } as const
 
@@ -193,5 +221,65 @@ function LinhaParecer({
         )}
       </td>
     </tr>
+  )
+}
+
+/** No celular: o mesmo conteúdo da linha da tabela, em cartão (marcas empilhadas por categoria). */
+function CartaoParecer({
+  p,
+  anexos,
+  onAbrir,
+}: {
+  p: ParecerPublico
+  anexos: ParecerAnexo[]
+  onAbrir: (alvo: { anexoId: string } | { cod: string }) => void
+}) {
+  const data = p.data ? fromInput(p.data) : ''
+  const validade = data ? validadeParecer(data) : null
+  const categorias = CATEGORIAS_MARCA.filter((c) => p[c.key].length)
+  return (
+    <li className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-soft-sm">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h2 className="break-words text-sm font-semibold text-slate-900">{p.nome}</h2>
+          <p className="text-xs text-slate-500">
+            <span className="font-mono">{p.cod}</span>
+            {p.cat ? ` · ${p.cat}` : ''}
+          </p>
+        </div>
+        {validade && (
+          <span className={`shrink-0 text-xs font-semibold ${CLASSE_VALIDADE[validade.nivel]}`}>
+            {validade.nivel === 'ok' ? '✓' : '⚠'} {rotuloValidade(validade)}
+          </span>
+        )}
+      </div>
+      {p.requisito.trim() && (
+        <p className="mt-3 rounded border border-status-amber/40 bg-status-amber-bg px-2 py-1 text-xs text-status-amber">
+          <span className="font-bold">⚙ Requisito:</span> {p.requisito}
+        </p>
+      )}
+      {categorias.length ? (
+        <dl className="mt-3 flex flex-col gap-2">
+          {categorias.map((c) => (
+            <div key={c.key}>
+              <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">
+                {c.label} <span className="font-normal normal-case tracking-normal">— {c.descricao}</span>
+              </dt>
+              <dd className="mt-1">
+                <MarcasBadge marcas={p[c.key]} categoria={c.key} anexos={anexos} onAbrirAnexo={(a) => onAbrir({ anexoId: a.id })} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : (
+        <p className="mt-3 text-xs text-slate-500">Sem marca definida — qualquer marca serve, desde que atenda ao requisito.</p>
+      )}
+      {p.observacao.trim() && <p className="mt-3 text-xs text-slate-600">{p.observacao}</p>}
+      {p.pdfGeral && (
+        <button type="button" onClick={() => onAbrir({ cod: p.cod })} className="mt-3 inline-flex items-center gap-1 py-1 text-xs font-medium text-blue-700 hover:underline">
+          <FileText className="h-3.5 w-3.5" /> PDF do parecer
+        </button>
+      )}
+    </li>
   )
 }
