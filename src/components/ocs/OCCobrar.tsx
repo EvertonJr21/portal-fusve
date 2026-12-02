@@ -9,6 +9,7 @@ import type { Fornecedor, OC, Solicitacao } from '@/types'
 import { fmt, getHoje, parseDMY } from '@/utils/date'
 import { gerarMensagemCobranca, linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
 import { useGuardaSaida } from '@/hooks/useGuardaSaida'
+import { textoErro } from '@/utils/erro'
 
 interface OCCobrarProps {
   oc: OC
@@ -50,7 +51,7 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
       toast.show(`Cobrança registrada — OC ${oc.id}`)
       onClose()
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao registrar cobrança', 'error')
+      toast.show(textoErro(err, 'Erro ao registrar cobrança'), 'error')
     } finally {
       setEnviando(false)
     }

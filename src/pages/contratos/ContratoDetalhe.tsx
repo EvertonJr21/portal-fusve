@@ -52,6 +52,7 @@ import {
   ligarContratosFornecedores,
   STATUS_ENTREGA_INFO,
 } from '@/utils/kpis'
+import { textoErro } from '@/utils/erro'
 
 type Aba = 'geral' | 'produtos' | 'comodatos' | 'entregas' | 'historico'
 
@@ -196,7 +197,7 @@ export default function ContratoDetalhe() {
       navigate(`/contratos/${novo.id}?editar=1`)
       setEditando(true)
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao criar a renovação', 'error')
+      toast.show(textoErro(err, 'Erro ao criar a renovação'), 'error')
     }
   }
 
@@ -208,7 +209,7 @@ export default function ContratoDetalhe() {
         return gerarResumoContratoPDF({ contrato: c, produtos, comodatos })
       }, `Resumo do contrato — ${c.titulo || c.fornecedorNome}`)
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao gerar o resumo', 'error')
+      toast.show(textoErro(err, 'Erro ao gerar o resumo'), 'error')
     } finally {
       setGerandoResumo(false)
     }
@@ -220,7 +221,7 @@ export default function ContratoDetalhe() {
       desfazer(c.titulo ? `Contrato "${c.titulo}" excluído` : 'Contrato excluído', 'contratos', c.id, ['contratos', hospitalId])
       navigate('/contratos')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao excluir contrato', 'error')
+      toast.show(textoErro(err, 'Erro ao excluir contrato'), 'error')
     }
   }
 

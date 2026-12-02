@@ -1,3 +1,4 @@
+import { textoErro } from '@/utils/erro'
 import { HOSPITAIS, type HospitalId } from '@/constants'
 
 /**
@@ -39,19 +40,11 @@ export function avisoArquivoDeOutroHospital(outro: HospitalId, ativo: HospitalId
   )
 }
 
-/** Texto legível de qualquer erro — inclusive o objeto de erro do Supabase (não é `instanceof Error`). */
+/** Texto legível do erro na importação — chave duplicada vira a explicação do outro hospital. */
 export function mensagemErro(err: unknown): string {
-  if (err instanceof Error && err.message) return err.message
-  if (err && typeof err === 'object') {
-    const e = err as { message?: unknown; code?: unknown; details?: unknown }
-    if (e.code === '23505') {
-      return 'Registro já existe no sistema (possivelmente cadastrado no outro hospital). Confira se o hospital ativo é o mesmo do relatório.'
-    }
-    if (e.code === '42501') return 'Sem permissão para gravar esses dados (verifique suas permissões no módulo).'
-    if (typeof e.message === 'string' && e.message) {
-      return typeof e.details === 'string' && e.details ? `${e.message} (${e.details})` : e.message
-    }
+  const e = err as { code?: unknown } | null
+  if (e && typeof e === 'object' && e.code === '23505') {
+    return 'Registro já existe no sistema (possivelmente cadastrado no outro hospital). Confira se o hospital ativo é o mesmo do relatório.'
   }
-  if (typeof err === 'string') return err
-  return 'Erro desconhecido'
+  return textoErro(err)
 }

@@ -7,6 +7,7 @@ import { useReatribuirDados, useResetarSenha } from '@/hooks/usePermissoes'
 import { useToast } from '@/hooks/useToast'
 import type { Perfil } from '@/repositories/permissaoRepository'
 import { registrarAcao } from '@/repositories/adminRepository'
+import { textoErro } from '@/utils/erro'
 
 /** Modais de ação sobre uma conta — usados na tabela do Admin e na página do usuário (item 107). */
 
@@ -33,7 +34,7 @@ export function ModalReatribuir({ usuario, outros, onClose }: { usuario: Perfil;
       toast.show(`Dados de ${usuario.email} reatribuídos pra ${alvo?.email}`)
       onClose()
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao reatribuir dados', 'error')
+      toast.show(textoErro(err, 'Erro ao reatribuir dados'), 'error')
     }
   }
 
@@ -92,7 +93,7 @@ export function ModalResetarSenha({ usuario, onClose }: { usuario: Perfil; onClo
       toast.show(`Senha de ${usuario.email} redefinida`)
       onClose()
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao redefinir senha', 'error')
+      toast.show(textoErro(err, 'Erro ao redefinir senha'), 'error')
     }
   }
 

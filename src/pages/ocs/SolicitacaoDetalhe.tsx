@@ -19,6 +19,7 @@ import { addDias, diasEntre, fmt, getHoje, parseDMY } from '@/utils/date'
 import { statusPrazo, textoSemaforo } from '@/utils/oc'
 import { montarLinhas } from '@/utils/ocLista'
 import { normalizarTexto } from '@/utils/produtos'
+import { textoErro } from '@/utils/erro'
 
 const SITUACOES_SOL = ['Aberta', 'Parcialmente Atendida', 'Fechada', 'Cancelada'] as const
 
@@ -99,7 +100,7 @@ export default function SolicitacaoDetalhe() {
       await atualizarSituacao.mutateAsync({ id: s.id, sit })
       toast.show(`Solicitação ${s.id}: ${sit}`)
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao atualizar situação', 'error')
+      toast.show(textoErro(err, 'Erro ao atualizar situação'), 'error')
     }
   }
 
@@ -109,7 +110,7 @@ export default function SolicitacaoDetalhe() {
       desfazer(`Solicitação ${s.id} excluída`, 'sols', s.id, ['sols', hospitalId])
       navigate('/ocs/solicitacoes')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao excluir solicitação', 'error')
+      toast.show(textoErro(err, 'Erro ao excluir solicitação'), 'error')
     }
   }
 

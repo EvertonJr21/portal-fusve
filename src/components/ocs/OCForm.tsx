@@ -21,6 +21,7 @@ import {
   ultimaOCDoFornecedor,
   usoFornecedoresEmOCs,
 } from '@/utils/ocFormulario'
+import { textoErro } from '@/utils/erro'
 
 interface OCFormProps {
   oc: OC | null
@@ -207,7 +208,7 @@ export function OCForm({ oc, hospitalId, onClose }: OCFormProps) {
       toast.show(oc ? `OC ${idNum} atualizada` : `OC ${idNum} criada`)
       onClose()
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao salvar OC', 'error')
+      toast.show(textoErro(err, 'Erro ao salvar OC'), 'error')
     }
   }
 

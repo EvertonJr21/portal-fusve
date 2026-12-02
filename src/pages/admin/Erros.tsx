@@ -9,6 +9,7 @@ import { useErrosApp } from '@/hooks/useHistorico'
 import { useToast } from '@/hooks/useToast'
 import { agruparErros, tempoRelativo } from '@/utils/admin'
 import { dataHora } from '@/utils/historico'
+import { textoErro } from '@/utils/erro'
 
 /** Erros de tela (item 113), agrupados por tipo — no estilo de ferramentas de monitoramento (Sentry). */
 export default function Erros() {
@@ -25,7 +26,7 @@ export default function Erros() {
       await excluir.mutateAsync(ids)
       toast.show('Marcado como resolvido')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao limpar', 'error')
+      toast.show(textoErro(err, 'Erro ao limpar'), 'error')
     }
   }
 

@@ -22,6 +22,7 @@ import {
   type PacienteOpme,
 } from '@/utils/opme'
 import { useGuardaSaida } from '@/hooks/useGuardaSaida'
+import { textoErro } from '@/utils/erro'
 
 interface OpmeFormProps {
   opme: Opme | null
@@ -93,7 +94,7 @@ export function OpmeForm({ opme, hospitalIdPadrao, dataCirurgiaPadrao, onClose }
       desfazer(`OPME de ${opme.paciente} excluído`, 'opmes', opme.id, ['opmes', form.hospitalId])
       onClose()
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao excluir OPME', 'error')
+      toast.show(textoErro(err, 'Erro ao excluir OPME'), 'error')
     }
   }
 
@@ -111,7 +112,7 @@ export function OpmeForm({ opme, hospitalIdPadrao, dataCirurgiaPadrao, onClose }
       toast.show(isNovo ? 'OPME cadastrado' : 'OPME atualizado')
       onClose()
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao salvar OPME', 'error')
+      toast.show(textoErro(err, 'Erro ao salvar OPME'), 'error')
     }
   }
 

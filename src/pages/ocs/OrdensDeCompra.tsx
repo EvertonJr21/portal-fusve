@@ -1,3 +1,4 @@
+import { textoErro } from '@/utils/erro'
 import { useMemo, useState } from 'react'
 import { CobrancaLote } from '@/components/ocs/CobrancaLote'
 import { BarraFiltrosOC } from '@/components/ocs/lista/BarraFiltrosOC'
@@ -119,7 +120,7 @@ function TelaOrdensDeCompra() {
       return next
     })
 
-  const erro = (err: unknown, padrao: string) => toast.show(err instanceof Error ? err.message : padrao, 'error')
+  const erro = (err: unknown, padrao: string) => toast.show(textoErro(err, padrao), 'error')
 
   const handleSituacao = async (oc: OC, sit: string) => {
     try {

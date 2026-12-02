@@ -7,6 +7,7 @@ import { useToast } from '@/hooks/useToast'
 import type { Solicitacao } from '@/types'
 import { fromInput, toInput } from '@/utils/date'
 import { useGuardaSaida } from '@/hooks/useGuardaSaida'
+import { textoErro } from '@/utils/erro'
 
 const SITUACOES_SOL = ['Aberta', 'Parcialmente Atendida', 'Fechada', 'Cancelada']
 
@@ -50,7 +51,7 @@ export function SolForm({ sol, hospitalId, onClose }: SolFormProps) {
       toast.show(sol ? `Solicitação ${idNum} atualizada` : `Solicitação ${idNum} criada`)
       onClose()
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao salvar solicitação', 'error')
+      toast.show(textoErro(err, 'Erro ao salvar solicitação'), 'error')
     }
   }
 

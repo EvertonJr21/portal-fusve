@@ -27,3 +27,12 @@ describe('mensagemErro', () => {
     expect(mensagemErro(null)).toBe('Erro desconhecido')
   })
 })
+
+describe('textoErro', () => {
+  it('explica coluna que falta no banco e falta de permissão', async () => {
+    const { textoErro } = await import('./erro')
+    expect(textoErro({ code: 'PGRST204', message: "Could not find the 'requisito_tecnico' column of 'pareceres' in the schema cache" })).toMatch(/requisito_tecnico.*migration/)
+    expect(textoErro({ code: '42501', message: 'new row violates row-level security policy' })).toMatch(/permissão/)
+    expect(textoErro(undefined, 'Erro ao salvar')).toBe('Erro ao salvar')
+  })
+})

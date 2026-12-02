@@ -20,6 +20,7 @@ import { ClasseBadge } from '@/components/ocs/desempenho'
 import { useConfirm } from '@/hooks/useConfirm'
 import { statusVigencia } from '@/utils/contrato'
 import { desempenhoPorFornecedor, ligarContratosFornecedores, type DesempenhoFornecedor } from '@/utils/kpis'
+import { textoErro } from '@/utils/erro'
 
 const PG = 15
 type VigenciaFiltro = '' | 'vencendo' | 'vencido'
@@ -104,7 +105,7 @@ export default function TabelaMestre() {
       await excluir.mutateAsync(c.id)
       desfazer(c.titulo ? `Contrato "${c.titulo}" excluído` : 'Contrato excluído', 'contratos', c.id, ['contratos', hospitalId])
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao excluir contrato', 'error')
+      toast.show(textoErro(err, 'Erro ao excluir contrato'), 'error')
     }
   }
 
@@ -121,7 +122,7 @@ export default function TabelaMestre() {
       toast.show('Renovação criada — ajuste vigência e preços')
       navigate(`/contratos/${novo.id}?editar=1`)
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao criar a renovação', 'error')
+      toast.show(textoErro(err, 'Erro ao criar a renovação'), 'error')
     }
   }
 

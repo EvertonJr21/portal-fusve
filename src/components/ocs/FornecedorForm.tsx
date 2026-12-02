@@ -5,6 +5,7 @@ import { useSalvarFornecedor } from '@/hooks/useFornecedores'
 import { useToast } from '@/hooks/useToast'
 import type { Fornecedor } from '@/types'
 import { useGuardaSaida } from '@/hooks/useGuardaSaida'
+import { textoErro } from '@/utils/erro'
 
 interface FornecedorFormProps {
   forn: Fornecedor | null
@@ -33,7 +34,7 @@ export function FornecedorForm({ forn, onClose }: FornecedorFormProps) {
       toast.show(forn ? `Fornecedor ${idNum} atualizado` : `Fornecedor ${idNum} criado`)
       onClose()
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao salvar fornecedor', 'error')
+      toast.show(textoErro(err, 'Erro ao salvar fornecedor'), 'error')
     }
   }
 

@@ -33,6 +33,7 @@ import type { ContratoComodato, ContratoHeader, ContratoProduto, Fornecedor } fr
 import { acharFornecedorDeContrato, copiarDadosFornecedor, fornecedoresDeContratos, type FornecedorDeContrato } from '@/utils/contrato'
 import { consultarCNPJ, formatarCNPJ } from '@/utils/cnpj'
 import { normalizarTexto } from '@/utils/produtos'
+import { textoErro } from '@/utils/erro'
 
 interface ContratoFormProps {
   contrato: ContratoHeader | null
@@ -177,7 +178,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
       set('fornecedorCnpj', formatarCNPJ(header.fornecedorCnpj))
       toast.show(`Encontrado: ${dados.razaoSocial}`)
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao consultar CNPJ', 'warn')
+      toast.show(textoErro(err, 'Erro ao consultar CNPJ'), 'warn')
     } finally {
       setBuscandoCnpj(false)
     }
@@ -205,7 +206,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
         try {
           await definirPdf.mutateAsync({ contratoId: header.id, file: pdfNovo })
         } catch (err) {
-          toast.show(`Contrato salvo, mas o PDF não foi gravado: ${err instanceof Error ? err.message : 'erro'}`, 'warn')
+          toast.show(`Contrato salvo, mas o PDF não foi gravado: ${textoErro(err, 'erro')}`, 'warn')
           onClose()
           return
         }
@@ -213,7 +214,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
       toast.show(isNovo ? 'Contrato cadastrado!' : 'Contrato atualizado!')
       onClose()
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao salvar contrato', 'error')
+      toast.show(textoErro(err, 'Erro ao salvar contrato'), 'error')
     }
   }
 

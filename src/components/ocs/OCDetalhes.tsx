@@ -12,6 +12,7 @@ import { statusVigencia } from '@/utils/contrato'
 import { fmt, fromInput, getHoje, parseDMY, toInput } from '@/utils/date'
 import { ligarContratosFornecedores } from '@/utils/kpis'
 import { ORIGEM_ENTREGA, type LinhaOC } from '@/utils/ocLista'
+import { textoErro } from '@/utils/erro'
 
 /**
  * Partes da OC usadas tanto no painel lateral (`OCPainel`) quanto na página da
@@ -90,7 +91,7 @@ export function RegistroOC({ oc, hospitalId, alterado, marcar, limpar }: Registr
       limpar()
       toast.show(`OC ${oc.id} atualizada`)
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao salvar', 'error')
+      toast.show(textoErro(err, 'Erro ao salvar'), 'error')
     }
   }
 
@@ -168,7 +169,7 @@ export function LinhaDoTempoOC({ linha }: { linha: LinhaOC }) {
       await marcarRespondida.mutateAsync({ hid: hist.hid, ocId: hist.ocId })
       toast.show('Cobrança marcada como respondida')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao registrar resposta', 'error')
+      toast.show(textoErro(err, 'Erro ao registrar resposta'), 'error')
     }
   }
 

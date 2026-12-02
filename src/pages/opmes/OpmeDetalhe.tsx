@@ -18,6 +18,7 @@ import { linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
 import { getHoje } from '@/utils/date'
 import { ligarContratosFornecedores } from '@/utils/kpis'
 import { diasAteCirurgia, mensagemConfirmacaoOpme, rotuloPrazoCirurgia, STATUS_OPME_LABEL, STATUS_OPME_TONE } from '@/utils/opme'
+import { textoErro } from '@/utils/erro'
 
 const DATA_LONGA = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 const DATA_HORA = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
@@ -130,7 +131,7 @@ export default function OpmeDetalhe() {
       await alternar.mutateAsync({ id: o.id, status: novo })
       toast.show(novo === 'finalizado' ? 'OPME marcado como finalizado' : 'OPME voltou para pendente')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao atualizar status', 'error')
+      toast.show(textoErro(err, 'Erro ao atualizar status'), 'error')
     }
   }
 
@@ -140,7 +141,7 @@ export default function OpmeDetalhe() {
       desfazer(`OPME de ${o.paciente} excluído`, 'opmes', o.id, ['opmes', hospitalId])
       navigate('/opmes/gestao')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao excluir OPME', 'error')
+      toast.show(textoErro(err, 'Erro ao excluir OPME'), 'error')
     }
   }
 

@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/useToast'
 import type { Solicitacao } from '@/types'
 import { fmt, parseDMY } from '@/utils/date'
 import { statusPrazo, textoSemaforo } from '@/utils/oc'
+import { textoErro } from '@/utils/erro'
 
 const SEMAFORO_CLASS: Record<string, string> = {
   vencida: 'bg-status-red-bg text-status-red',
@@ -71,7 +72,7 @@ export default function Solicitacoes() {
     try {
       await atualizarSituacao.mutateAsync({ id, sit })
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao atualizar situação', 'error')
+      toast.show(textoErro(err, 'Erro ao atualizar situação'), 'error')
     }
   }
 
@@ -80,7 +81,7 @@ export default function Solicitacoes() {
       await excluir.mutateAsync(s.id)
       desfazer(`Solicitação ${s.id} excluída`, 'sols', s.id, ['sols', hospitalId])
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao excluir solicitação', 'error')
+      toast.show(textoErro(err, 'Erro ao excluir solicitação'), 'error')
     }
   }
 

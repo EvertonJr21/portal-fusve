@@ -9,6 +9,7 @@ import type { Fornecedor } from '@/types'
 import { gerarMensagemCobrancaLote, linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
 import { fmt, getHoje } from '@/utils/date'
 import { agruparPorFornecedor, type LinhaOC } from '@/utils/ocLista'
+import { textoErro } from '@/utils/erro'
 
 interface CobrancaLoteProps {
   linhas: LinhaOC[]
@@ -67,7 +68,7 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
           : `Cobrança registrada em ${g.linhas.length} OC(s)`,
       )
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao registrar cobrança', 'error')
+      toast.show(textoErro(err, 'Erro ao registrar cobrança'), 'error')
     } finally {
       setEnviando(null)
     }

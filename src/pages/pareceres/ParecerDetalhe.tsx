@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/useToast'
 import type { MarcaCategoria, ParecerAnexo } from '@/types'
 import { CATEGORIAS_MARCA, rotuloValidade, temConteudoParecer, validadeParecer } from '@/utils/marcas'
 import { normalizarTexto } from '@/utils/produtos'
+import { textoErro } from '@/utils/erro'
 
 const ESTILO_CATEGORIA: Record<MarcaCategoria, { borda: string; titulo: string; chip: string }> = {
   padrao: { borda: 'border-status-green/30', titulo: 'text-status-green', chip: 'bg-status-green-bg text-status-green' },
@@ -90,7 +91,7 @@ export default function ParecerDetalhe() {
     try {
       await abrirAnexo.abrir(path)
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Não foi possível abrir o PDF', 'error')
+      toast.show(textoErro(err, 'Não foi possível abrir o PDF'), 'error')
     }
   }
 
@@ -102,7 +103,7 @@ export default function ParecerDetalhe() {
         return gerarParecerPDF(p)
       }, `Parecer técnico — ${p.cod}`)
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao gerar PDF', 'error')
+      toast.show(textoErro(err, 'Erro ao gerar PDF'), 'error')
     } finally {
       setGerando(false)
     }
@@ -117,7 +118,7 @@ export default function ParecerDetalhe() {
       toast.show('Parecer removido')
       navigate('/pareceres/base')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao apagar parecer', 'error')
+      toast.show(textoErro(err, 'Erro ao apagar parecer'), 'error')
     }
   }
 

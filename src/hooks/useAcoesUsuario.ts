@@ -5,6 +5,7 @@ import { useConfirm } from '@/hooks/useConfirm'
 import { useAlternarSuspensao, useExcluirUsuario, useSalvarPermissao, useSalvarRole, useTodasPermissoes } from '@/hooks/usePermissoes'
 import { useToast } from '@/hooks/useToast'
 import { registrarAcao } from '@/repositories/adminRepository'
+import { textoErro } from '@/utils/erro'
 
 /**
  * Ações de admin sobre uma conta (permissão por módulo, papel, suspensão e
@@ -31,7 +32,7 @@ export function useAcoesUsuario() {
     try {
       await salvarPermissao.mutateAsync({ userId, modulo, podeVer: podeVerFinal, podeEditar })
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao salvar permissão', 'error')
+      toast.show(textoErro(err, 'Erro ao salvar permissão'), 'error')
     }
   }
 
@@ -40,7 +41,7 @@ export function useAcoesUsuario() {
     try {
       await salvarPermissao.mutateAsync({ userId, modulo, podeVer: nivel !== 'nenhum', podeEditar: nivel === 'editar' })
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao salvar permissão', 'error')
+      toast.show(textoErro(err, 'Erro ao salvar permissão'), 'error')
     }
   }
 
@@ -61,7 +62,7 @@ export function useAcoesUsuario() {
       toast.show(novo === 'admin' ? 'Usuário promovido a admin' : 'Papel de admin removido')
       return true
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao alterar papel', 'error')
+      toast.show(textoErro(err, 'Erro ao alterar papel'), 'error')
       return false
     }
   }
@@ -81,7 +82,7 @@ export function useAcoesUsuario() {
       toast.show(`Conta de ${email} excluída`)
       return true
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao excluir usuário', 'error')
+      toast.show(textoErro(err, 'Erro ao excluir usuário'), 'error')
       return false
     }
   }
@@ -99,7 +100,7 @@ export function useAcoesUsuario() {
       toast.show(suspender ? `Conta de ${email} suspensa` : `Conta de ${email} reativada`)
       return true
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao alterar suspensão', 'error')
+      toast.show(textoErro(err, 'Erro ao alterar suspensão'), 'error')
       return false
     }
   }

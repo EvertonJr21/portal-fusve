@@ -22,6 +22,7 @@ import { useToast } from '@/hooks/useToast'
 import type { HistOC } from '@/types'
 import { diasEntre, fmt, getHoje, parseDMY } from '@/utils/date'
 import { montarLinhas, ORIGEM_ENTREGA } from '@/utils/ocLista'
+import { textoErro } from '@/utils/erro'
 
 type Modal = null | 'mail' | 'wpp' | 'vincular' | 'editar'
 const SEM_CANCELAR = () => {}
@@ -89,7 +90,7 @@ export default function OCDetalhe() {
       desfazer(`OC ${oc.id} excluída`, 'ocs', oc.id, ['ocs', hospitalId])
       navigate('/ocs/ordens')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao excluir OC', 'error')
+      toast.show(textoErro(err, 'Erro ao excluir OC'), 'error')
     }
   }
 

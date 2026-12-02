@@ -15,6 +15,7 @@ import { useAbrirPdfParecer, useExcluirParecer, usePareceres } from '@/hooks/use
 import { useToast } from '@/hooks/useToast'
 import type { Parecer, ParecerAnexo } from '@/types'
 import { rotuloValidade, validadeParecer } from '@/utils/marcas'
+import { textoErro } from '@/utils/erro'
 
 const CLASSE_VALIDADE = { ok: 'text-status-green', atencao: 'text-status-amber', revisar: 'text-status-red' } as const
 
@@ -75,7 +76,7 @@ export default function Base() {
       await excluir.mutateAsync(p.cod)
       toast.show('Parecer removido')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao apagar parecer', 'error')
+      toast.show(textoErro(err, 'Erro ao apagar parecer'), 'error')
     }
   }
 
@@ -87,7 +88,7 @@ export default function Base() {
         return gerarBasePareceresPDF(filtrados, filtrados.length !== pareceres.length ? pareceres.length : undefined)
       }, 'Base de pareceres técnicos')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao gerar PDF', 'error')
+      toast.show(textoErro(err, 'Erro ao gerar PDF'), 'error')
     } finally {
       setGerandoPdf(false)
     }

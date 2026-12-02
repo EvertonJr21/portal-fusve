@@ -2,6 +2,7 @@ import { useQueryClient, type QueryKey } from '@tanstack/react-query'
 import { useCallback } from 'react'
 import { useToast } from '@/hooks/useToast'
 import { restaurar, type TabelaRestauravel } from '@/repositories/restauracaoRepository'
+import { textoErro } from '@/utils/erro'
 
 /**
  * "Excluído — Desfazer" (item 7 da revisão): em vez de perguntar antes, exclui
@@ -22,7 +23,7 @@ export function useDesfazer() {
               void queryClient.invalidateQueries({ queryKey })
               toast.show('Exclusão desfeita')
             })
-            .catch((err) => toast.show(err instanceof Error ? err.message : 'Não foi possível desfazer', 'error'))
+            .catch((err) => toast.show(textoErro(err, 'Não foi possível desfazer'), 'error'))
         },
       })
     },

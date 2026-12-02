@@ -10,6 +10,7 @@ import { useDesfazer } from '@/hooks/useDesfazer'
 import { useExcluirFornecedor, useFornecedores } from '@/hooks/useFornecedores'
 import { useToast } from '@/hooks/useToast'
 import type { Fornecedor } from '@/types'
+import { textoErro } from '@/utils/erro'
 
 const PG = 20
 
@@ -40,7 +41,7 @@ export default function Fornecedores() {
       await excluir.mutateAsync(f.id)
       desfazer(`Fornecedor ${f.nome} excluído`, 'forns', f.id, ['forns'])
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao excluir fornecedor', 'error')
+      toast.show(textoErro(err, 'Erro ao excluir fornecedor'), 'error')
     }
   }
 

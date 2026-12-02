@@ -5,6 +5,7 @@ import type { HospitalId } from '@/constants'
 import { useAtualizarOC } from '@/hooks/useOCs'
 import { useToast } from '@/hooks/useToast'
 import type { OC, Solicitacao } from '@/types'
+import { textoErro } from '@/utils/erro'
 
 interface OCVincularProps {
   oc: OC
@@ -29,7 +30,7 @@ export function OCVincular({ oc, sols, hospitalId, onClose }: OCVincularProps) {
       toast.show(solicitacaoId ? `OC ${oc.id} vinculada à Solicitação #${solicitacaoId}` : `OC ${oc.id} desvinculada`)
       onClose()
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao vincular OC', 'error')
+      toast.show(textoErro(err, 'Erro ao vincular OC'), 'error')
     }
   }
 

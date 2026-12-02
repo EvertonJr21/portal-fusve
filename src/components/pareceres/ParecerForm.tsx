@@ -9,6 +9,7 @@ import type { MarcaCategoria, Parecer } from '@/types'
 import { toInput, fromInput } from '@/utils/date'
 import { temConteudoParecer } from '@/utils/marcas'
 import { MarcasEditor, type AnexosPendentes, type MarcasPorCategoria } from './MarcasEditor'
+import { textoErro } from '@/utils/erro'
 
 interface ParecerFormProps {
   produto: Produto
@@ -69,7 +70,7 @@ export function ParecerForm({ produto, parecerExistente, onSalvo }: ParecerFormP
       await excluirAnexo.mutateAsync(anexo.id)
       toast.show('PDF removido')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao remover PDF', 'error')
+      toast.show(textoErro(err, 'Erro ao remover PDF'), 'error')
     }
   }
 
@@ -109,7 +110,7 @@ export function ParecerForm({ produto, parecerExistente, onSalvo }: ParecerFormP
       toast.show(parecerExistente ? 'Parecer atualizado!' : 'Produto cadastrado!')
       onSalvo()
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao salvar parecer', 'error')
+      toast.show(textoErro(err, 'Erro ao salvar parecer'), 'error')
     }
   }
 

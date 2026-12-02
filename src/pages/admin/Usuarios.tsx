@@ -16,6 +16,7 @@ import { rotuloCurto, STATUS_CONTA, statusConta, tempoRelativo, type StatusConta
 import { fmt } from '@/utils/date'
 import { dataHora } from '@/utils/historico'
 import { abrirPdfGerado } from '@/utils/pdfDataUrl'
+import { textoErro } from '@/utils/erro'
 
 const FILTROS: { valor: 'todas' | StatusConta; rotulo: string }[] = [
   { valor: 'todas', rotulo: 'Todas' },
@@ -95,7 +96,7 @@ export default function Usuarios() {
         })
       }, 'Contas e acessos — Portal FUSVE')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao gerar o PDF', 'error')
+      toast.show(textoErro(err, 'Erro ao gerar o PDF'), 'error')
     } finally {
       setGerando(false)
     }

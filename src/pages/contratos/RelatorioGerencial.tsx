@@ -22,6 +22,7 @@ import {
 } from '@/utils/carteiraContratos'
 import { getHoje } from '@/utils/date'
 import { abrirPdfGerado } from '@/utils/pdfDataUrl'
+import { textoErro } from '@/utils/erro'
 
 /**
  * Relatório gerencial de contratos (item 112): quais contratos ativos vencem,
@@ -372,7 +373,7 @@ export default function RelatorioGerencial() {
         return gerarCarteiraContratosPDF({ carteira, unidade })
       }, `Carteira de contratos — ${UNIDADES.find((u) => u.valor === unidade)?.rotulo}`)
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao gerar o PDF', 'error')
+      toast.show(textoErro(err, 'Erro ao gerar o PDF'), 'error')
     } finally {
       setGerando(false)
     }

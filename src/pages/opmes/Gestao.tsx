@@ -17,6 +17,7 @@ import { useToast } from '@/hooks/useToast'
 import type { Opme } from '@/types'
 import { fmt, parseDMY } from '@/utils/date'
 import { STATUS_OPME_LABEL, STATUS_OPME_TONE } from '@/utils/opme'
+import { textoErro } from '@/utils/erro'
 
 const PG = 20
 
@@ -69,7 +70,7 @@ export default function Gestao() {
       await alternarStatus.mutateAsync({ id: o.id, status: novo })
       toast.show(novo === 'finalizado' ? 'OPME marcado como finalizado' : 'OPME marcado como pendente')
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao atualizar status', 'error')
+      toast.show(textoErro(err, 'Erro ao atualizar status'), 'error')
     }
   }
 
@@ -78,7 +79,7 @@ export default function Gestao() {
       await excluir.mutateAsync(o.id)
       desfazer(`OPME de ${o.paciente} excluído`, 'opmes', o.id, ['opmes', hospitalId])
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao excluir OPME', 'error')
+      toast.show(textoErro(err, 'Erro ao excluir OPME'), 'error')
     }
   }
 

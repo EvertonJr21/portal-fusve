@@ -12,6 +12,7 @@ import { exportarExcel } from '@/utils/exportar'
 import { abrirPdfGerado } from '@/utils/pdfDataUrl'
 import { isPrevisaoDescumprida, ocsSemPrevisao } from '@/utils/oc'
 import { cicloInterno, desempenhoPorFornecedor, formatarDias, formatarPct, resumir } from '@/utils/kpis'
+import { textoErro } from '@/utils/erro'
 
 const MESES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -186,7 +187,7 @@ export default function Exportar() {
           colunas: colunasAutomaticas(chaves, linhas),
           linhas: linhas.map((l) => chaves.map((k) => String(l[k] ?? ''))),
         })
-      }, c.titulo).catch((err) => toast.show(err instanceof Error ? err.message : 'Erro ao gerar o PDF', 'error'))
+      }, c.titulo).catch((err) => toast.show(textoErro(err, 'Erro ao gerar o PDF'), 'error'))
     }
     toast.show(`${linhas.length} registro(s) exportado(s)`)
   }
@@ -195,7 +196,7 @@ export default function Exportar() {
     void abrirPdfGerado(async () => {
       const { gerarRelatorioOcsPDF } = await import('@/relatorios/ocsMensal')
       return gerarRelatorioOcsPDF({ mes, ano, ocs, sols, forns, avaliacoes })
-    }, `Relatório mensal de OCs — ${String(mes + 1).padStart(2, '0')}/${ano}`).catch((err) => toast.show(err instanceof Error ? err.message : 'Erro ao gerar o PDF', 'error'))
+    }, `Relatório mensal de OCs — ${String(mes + 1).padStart(2, '0')}/${ano}`).catch((err) => toast.show(textoErro(err, 'Erro ao gerar o PDF'), 'error'))
   }
 
   return (

@@ -15,6 +15,7 @@ import { useToast } from '@/hooks/useToast'
 import type { Opme } from '@/types'
 import { fmt, parseDMY } from '@/utils/date'
 import { STATUS_OPME_LABEL, STATUS_OPME_TONE } from '@/utils/opme'
+import { textoErro } from '@/utils/erro'
 
 const MESES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -103,7 +104,7 @@ export default function Calendario() {
             rotulo: 'Desfazer',
             onClick: () => salvar.mutate({ ...o, dataCirurgia: antiga }),
           }),
-        onError: (err) => toast.show(err instanceof Error ? err.message : 'Erro ao remarcar', 'error'),
+        onError: (err) => toast.show(textoErro(err, 'Erro ao remarcar'), 'error'),
       },
     )
   }
@@ -130,7 +131,7 @@ export default function Calendario() {
         return gerarRelatorioOpmePDF({ mes: mesReferencia.getMonth(), ano: mesReferencia.getFullYear(), hospitalId, opmes: opmesDoMes, fornecedores })
       }, `OPME — ${String(mesReferencia.getMonth() + 1).padStart(2, '0')}/${mesReferencia.getFullYear()}`)
     } catch (err) {
-      toast.show(err instanceof Error ? err.message : 'Erro ao gerar PDF', 'error')
+      toast.show(textoErro(err, 'Erro ao gerar PDF'), 'error')
     } finally {
       setExportando(false)
     }
