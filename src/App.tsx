@@ -72,8 +72,9 @@ const MarcasSugeridas = lazy(() => import('@/pages/pareceres/MarcasSugeridas'))
 const TabelaMestre = lazy(() => import('@/pages/contratos/TabelaMestre'))
 const ContratoDetalhe = lazy(() => import('@/pages/contratos/ContratoDetalhe'))
 const RelatorioGerencial = lazy(() => import('@/pages/contratos/RelatorioGerencial'))
+const GerarCotacao = lazy(() => import('@/pages/cotacoes/GerarCotacao'))
 
-const [NAV_OCS, NAV_PARECERES, NAV_CONTRATOS, NAV_OPMES] = (['ocs', 'pareceres', 'contratos', 'opmes'] as const).map(
+const [NAV_OCS, NAV_PARECERES, NAV_CONTRATOS, NAV_OPMES, NAV_COTACOES] = (['ocs', 'pareceres', 'contratos', 'opmes', 'cotacoes'] as const).map(
   (chave) => NAV_MODULOS.find((m) => m.chave === chave)!,
 )
 
@@ -183,6 +184,10 @@ export default function App() {
             <Route index element={<Calendario />} />
             <Route path="gestao" element={<Gestao />} />
             <Route path=":opmeId" element={<OpmeDetalhe />} />
+          </Route>
+
+          <Route path="/cotacoes" element={<ModuloLayout modulo={NAV_COTACOES} />}>
+            <Route index element={<GerarCotacao />} />
           </Route>
 
 

@@ -1,4 +1,4 @@
-import { ClipboardList, FileSignature, CalendarDays, Stethoscope, type LucideIcon } from 'lucide-react'
+import { ClipboardList, FileSpreadsheet, FileSignature, CalendarDays, Stethoscope, type LucideIcon } from 'lucide-react'
 import type { ModuloChave } from '@/constants'
 
 /**
@@ -140,6 +140,18 @@ export const NAV_MODULOS: ModuloNav[] = [
         ],
       },
     ],
+  },
+  {
+    chave: 'cotacoes',
+    rotulo: 'Cotações',
+    titulo: 'Cotações',
+    descricao: 'Planilha de cotação a partir da solicitação do SoulMV',
+    base: '/cotacoes',
+    inicio: '/cotacoes',
+    icone: FileSpreadsheet,
+    cor: 'bg-status-blue-bg text-status-blue',
+    porHospital: false,
+    grupos: [{ paginas: [{ to: '/cotacoes', rotulo: 'Gerar cotação', exato: true }] }],
   },
 ]
 

@@ -109,6 +109,8 @@ export default function Modulos() {
       }
       case 'pareceres':
         return temPareceres && pareceres ? { texto: `${pareceres.length} parecer(es)`, tom: 'neutro' } : null
+      case 'cotacoes':
+        return { texto: 'PDF do SoulMV → planilha', tom: 'neutro' }
     }
   }
 

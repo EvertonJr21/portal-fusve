@@ -217,5 +217,6 @@ export function contadoresModulos(ocs: ResumoOCs | null, contratos: ResumoContra
     contratos: contratos ? contratos.vencidos + contratos.em30 : 0,
     opmes: opmes ? opmes.proximos.length + opmes.atrasados.length : 0,
     pareceres: 0,
+    cotacoes: 0,
   }
 }

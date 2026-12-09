@@ -100,7 +100,7 @@ describe('contadoresModulos', () => {
       { ativos: 4, vencidos: 1, em30: 2, em90: 1, lista: [] },
       null,
     )
-    expect(c).toEqual({ ocs: 3, contratos: 3, opmes: 0, pareceres: 0 })
+    expect(c).toEqual({ ocs: 3, contratos: 3, opmes: 0, pareceres: 0, cotacoes: 0 })
   })
 })
 

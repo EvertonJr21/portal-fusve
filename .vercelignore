@@ -1,0 +1,4 @@
+# Scripts e testes Python ficam fora do deploy: a Vercel trataria todo .py
+# dentro de api/ como uma função publicada.
+api/tests
+api/tools
