@@ -27,3 +27,7 @@ _legacy/
 *.njsproj
 *.sln
 *.sw?
+
+# Python (funções da Vercel em api/)
+__pycache__/
+.pytest_cache/
