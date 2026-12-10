@@ -140,8 +140,34 @@ export function gerarMensagemCobrancaLote(
   return linhas.join('\n')
 }
 
-export function linkWhatsApp(numero: string, texto: string): string {
-  return `https://web.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(texto)}`
+/** Onde a cobrança pelo WhatsApp abre: o aplicativo instalado no computador ou o WhatsApp Web. */
+export type DestinoWhatsApp = 'app' | 'web'
+export const CHAVE_DESTINO_WHATSAPP = 'fusve:whatsappDestino'
+/** Nome da aba do WhatsApp Web — o navegador reaproveita a mesma aba quando consegue. */
+const ABA_WHATSAPP = 'fusve-whatsapp'
+
+export function linkWhatsApp(numero: string, texto: string, destino: DestinoWhatsApp = 'web'): string {
+  const q = `phone=${numero}&text=${encodeURIComponent(texto)}`
+  return destino === 'app' ? `whatsapp://send?${q}` : `https://web.whatsapp.com/send?${q}`
+}
+
+export function lerDestinoWhatsApp(): DestinoWhatsApp {
+  try {
+    return localStorage.getItem(CHAVE_DESTINO_WHATSAPP) === 'app' ? 'app' : 'web'
+  } catch {
+    return 'web'
+  }
+}
+
+/**
+ * Abre a conversa com a mensagem pronta. No aplicativo do computador, troca de
+ * conversa dentro do próprio app (nenhuma aba nova). No WhatsApp Web, tenta usar
+ * sempre a mesma aba — o WhatsApp Web às vezes impede isso, e aí abre outra.
+ */
+export function abrirWhatsApp(numero: string, texto: string, destino: DestinoWhatsApp = lerDestinoWhatsApp()): void {
+  const url = linkWhatsApp(numero, texto, destino)
+  if (destino === 'app') window.location.href = url
+  else window.open(url, ABA_WHATSAPP)
 }
 
 /**

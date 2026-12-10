@@ -263,7 +263,16 @@ function TelaOrdensDeCompra() {
           )
         })}
       </nav>
-      {visaoAtual && <p className="-mt-2 text-xs text-slate-500">{visaoAtual.dica}</p>}
+      {visaoAtual && (
+        <div className="-mt-2 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-xs text-slate-500">{visaoAtual.dica}</p>
+          {estado.visao === 'cobrar' && daVisao.length > 0 && (
+            <Button size="sm" onClick={() => setModal({ tipo: 'lote', linhas: daVisao })}>
+              <Mail className="h-4 w-4" aria-hidden="true" /> Cobrar todos ({contar(new Set(daVisao.map((l) => l.oc.fornecedorId ?? l.oc.fornecedorNome)).size, 'fornecedor')})
+            </Button>
+          )}
+        </div>
+      )}
 
       <BarraFiltrosOC
         filtros={estado.filtros}

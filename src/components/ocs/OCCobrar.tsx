@@ -8,7 +8,9 @@ import { useRegistrarCobranca } from '@/hooks/useHistOC'
 import { useToast } from '@/hooks/useToast'
 import type { Fornecedor, OC, Solicitacao } from '@/types'
 import { fmt, getHoje, parseDMY } from '@/utils/date'
-import { assuntoCobranca, gerarMensagemCobranca, type CanalCobranca, linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
+import { assuntoCobranca, gerarMensagemCobranca, type CanalCobranca, linkOutlookCompose, abrirWhatsApp } from '@/utils/cobranca'
+import { useDestinoWhatsApp } from '@/hooks/useDestinoWhatsApp'
+import { EscolhaWhatsApp } from '@/components/ocs/EscolhaWhatsApp'
 import { useGuardaSaida } from '@/hooks/useGuardaSaida'
 import { textoErro } from '@/utils/erro'
 
@@ -41,6 +43,7 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
   })
   const [resposta, setResposta] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const whats = useDestinoWhatsApp()
 
   const registrarEFechar = async (canal: 'mail' | 'wpp') => {
     setEnviando(true)
@@ -87,7 +90,7 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
       toast.show('Fornecedor sem WhatsApp cadastrado', 'warn')
       return
     }
-    window.open(linkWhatsApp(forn.wpp, textos.wpp), '_blank')
+    abrirWhatsApp(forn.wpp, textos.wpp, whats.destino)
     await registrarEFechar('wpp')
   }
 
@@ -127,6 +130,7 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
           {forn?.wpp && <>WhatsApp: {forn.wpp}.</>}
           {!forn?.email && !forn?.wpp && 'Nenhum contato cadastrado para este fornecedor.'}
         </p>
+        {forn?.wpp && <EscolhaWhatsApp destino={whats.destino} onChange={whats.setDestino} />}
         <div className="flex flex-col gap-1 text-sm">
           <div className="flex items-center justify-between gap-2">
             <span className="font-medium text-slate-700" id="rotulo-msg-cobranca">

@@ -96,4 +96,9 @@ describe('mensagens de cobrança', () => {
     expect(m).toContain(`• Pedido de Compra nº 7 — previsão era ${prev.slice(0, 5)}`)
     expect(m).toContain('poderiam verificar')
   })
+  it('link do WhatsApp abre no aplicativo ou no WhatsApp Web', async () => {
+    const { linkWhatsApp } = await import('./cobranca')
+    expect(linkWhatsApp('5524999999999', 'Oi a&b', 'app')).toBe('whatsapp://send?phone=5524999999999&text=Oi%20a%26b')
+    expect(linkWhatsApp('5524999999999', 'Oi', 'web')).toBe('https://web.whatsapp.com/send?phone=5524999999999&text=Oi')
+  })
 })

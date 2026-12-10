@@ -14,7 +14,7 @@ import { useHospital } from '@/hooks/useHospital'
 import { useAlternarStatusOpme, useExcluirOpme, useOpmes } from '@/hooks/useOpmes'
 import { useToast } from '@/hooks/useToast'
 import type { Opme } from '@/types'
-import { linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
+import { abrirWhatsApp, linkOutlookCompose } from '@/utils/cobranca'
 import { getHoje } from '@/utils/date'
 import { ligarContratosFornecedores } from '@/utils/kpis'
 import { diasAteCirurgia, mensagemConfirmacaoOpme, rotuloPrazoCirurgia, STATUS_OPME_LABEL, STATUS_OPME_TONE } from '@/utils/opme'
@@ -273,14 +273,13 @@ export default function OpmeDetalhe() {
                     </a>
                   )}
                   {forn.wpp && (
-                    <a
-                      href={linkWhatsApp(forn.wpp, mensagem)}
-                      target="_blank"
-                      rel="noreferrer"
+                    <button
+                      type="button"
+                      onClick={() => abrirWhatsApp(forn.wpp ?? '', mensagem)}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:border-slate-300 hover:bg-slate-50"
                     >
                       <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
-                    </a>
+                    </button>
                   )}
                   <button
                     type="button"
