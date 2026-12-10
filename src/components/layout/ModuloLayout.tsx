@@ -15,7 +15,7 @@ export function ModuloLayout({ modulo }: { modulo: ModuloNav }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <TopoPagina comHospital={comSeletorHospital(modulo, caminho)} />
           <AbasModulo modulo={modulo} />
-          <main className="min-w-0 flex-1 p-3 pb-24 md:p-6">
+          <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1 p-3 pb-24 outline-none md:p-6">
             <PageTransition>
               <Outlet />
             </PageTransition>

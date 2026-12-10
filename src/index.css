@@ -10,6 +10,8 @@
   /* Cor primária única (item 123): botões, abas ativas e links usam o azul da marca (HUV),
      não o azul vivo padrão do Tailwind — antes eram dois azuis diferentes na mesma tela. */
   --color-blue-700: #1d4f8f;
+  /* Texto secundário com contraste ≥ 4,5:1 até sobre fundo cinza (item 124 — detector do impeccable). */
+  --color-slate-500: #5b6b82;
   --color-blue-800: #173f73;
   --font-sans: 'Plus Jakarta Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
@@ -166,6 +168,46 @@
   background-clip: padding-box;
 }
 
+/* Diretrizes de interface (item 124): parágrafos sem palavra sozinha na última linha, títulos
+   equilibrados, toque sem atraso/realce azul do navegador, e campos com 16px no celular
+   (abaixo disso o iPhone dá zoom sozinho ao tocar no campo). */
+p,
+li,
+dd {
+  text-wrap: pretty;
+}
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+a,
+button,
+select,
+label,
+summary,
+[role='button'] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 body {
   @apply bg-slate-50 text-slate-900;
   font-feature-settings: 'cv11', 'ss01';
@@ -195,6 +237,11 @@ select.select-pill:not([multiple]) {
   background-position: right 0.45rem center;
   background-size: 0.8rem;
   padding-right: 1.4rem;
+}
+/* Placeholder legível (o slate-400 padrão fica abaixo de 4,5:1). */
+::placeholder {
+  color: var(--color-slate-500);
+  opacity: 1;
 }
 select:disabled {
   cursor: not-allowed;

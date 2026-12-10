@@ -205,7 +205,7 @@ export function LinhaDoTempoOC({ linha }: { linha: LinhaOC }) {
   }
   eventos.sort((a, b) => (a.data?.getTime() ?? 0) - (b.data?.getTime() ?? 0))
 
-  if (isLoading) return <p className="text-sm text-slate-400">Carregando...</p>
+  if (isLoading) return <p className="text-sm text-slate-500">Carregando…</p>
   return (
     <ol className="flex flex-col">
       {eventos.map((ev, i) => (
@@ -217,7 +217,7 @@ export function LinhaDoTempoOC({ linha }: { linha: LinhaOC }) {
           <div className="flex flex-1 flex-col gap-0.5 pt-0.5">
             <div className="flex items-center justify-between gap-2">
               <span className="text-xs font-semibold text-slate-700">{ev.titulo}</span>
-              <span className="text-[11px] text-slate-400">{ev.data ? fmt(ev.data) : '—'}</span>
+              <span className="text-[11px] text-slate-500">{ev.data ? fmt(ev.data) : '—'}</span>
             </div>
             {ev.detalhe && <span className="text-xs text-slate-500">{ev.detalhe}</span>}
             {ev.acao && (
@@ -240,7 +240,7 @@ export function LinhaDoTempoOC({ linha }: { linha: LinhaOC }) {
 export function ContratosDoFornecedor({ forn, hospitalId }: { forn: Fornecedor | undefined; hospitalId: HospitalId }) {
   const { data: contratos = [] } = useContratos(hospitalId)
   const lista = forn ? (ligarContratosFornecedores(contratos, [forn]).porFornecedor.get(forn.id) ?? []) : []
-  if (lista.length === 0) return <span className="text-slate-400">nenhum — compra avulsa</span>
+  if (lista.length === 0) return <span className="text-slate-500">nenhum — compra avulsa</span>
   return (
     <>
       {lista.map((c) => {

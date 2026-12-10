@@ -93,7 +93,7 @@ function TelaSolta({ titulo, children, topoNoComputador = true }: { titulo?: str
       <div className={topoNoComputador ? '' : 'md:hidden'}>
         <TopoPagina titulo={titulo} />
       </div>
-      <main className="min-w-0 flex-1 pb-20 md:pb-0">
+      <main id="conteudo" tabIndex={-1} className="min-w-0 flex-1 pb-20 outline-none md:pb-0">
         <PageTransition>{children}</PageTransition>
       </main>
     </div>
@@ -110,6 +110,12 @@ export default function App() {
   const { pathname } = useLocation()
   return (
     <div className="flex min-h-svh">
+      <a
+        href="#conteudo"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[70] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-blue-700 focus:shadow-soft-lg"
+      >
+        Pular para o conteúdo
+      </a>
       <BarraModulos />
       <PaletaComandos />
       <div className="flex min-w-0 flex-1">

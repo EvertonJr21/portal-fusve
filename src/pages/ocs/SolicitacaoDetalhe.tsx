@@ -190,7 +190,7 @@ export default function SolicitacaoDetalhe() {
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
           <Secao titulo={`Ordens de compra desta solicitação (${ocs.length})`}>
             {ocs.length === 0 ? (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Nenhuma OC vinculada. O vínculo vem do relatório de Acompanhamento de Compras (Importar) ou é feito na própria OC.
               </p>
             ) : (
@@ -240,7 +240,7 @@ export default function SolicitacaoDetalhe() {
               </div>
             ) : (
               <div className="flex flex-col items-start gap-2">
-                <p className="text-xs text-slate-400">Nenhum parecer com este nome exato de produto.</p>
+                <p className="text-xs text-slate-500">Nenhum parecer com este nome exato de produto.</p>
                 <Button variant="ghost" onClick={() => navigate(`/pareceres?produto=${encodeURIComponent(s.produto)}`)}>
                   <Stethoscope className="h-3.5 w-3.5" /> Procurar parecer
                 </Button>

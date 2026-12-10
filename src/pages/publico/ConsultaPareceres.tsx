@@ -103,7 +103,7 @@ export default function ConsultaPareceres({ token }: { token: string }) {
             <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-2 bg-slate-50/95 px-4 py-2 backdrop-blur sm:flex-row">
               <label className="relative flex-1">
                 <span className="sr-only">Buscar</span>
-                <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-slate-500" />
                 <input
                   type="search"
                   value={busca}
@@ -188,7 +188,7 @@ export default function ConsultaPareceres({ token }: { token: string }) {
                 />
               </>
             )}
-            <p className="pt-4 text-center text-xs text-slate-400">Consulta somente leitura · Dúvidas: Setor de Compras da FUSVE</p>
+            <p className="pt-4 text-center text-xs text-slate-500">Consulta somente leitura · Dúvidas: Setor de Compras da FUSVE</p>
           </>
         )}
       </main>
@@ -223,7 +223,7 @@ function LinhaParecer({
       <td className="px-3 py-2 font-mono text-xs">{p.cod}</td>
       <td className="max-w-[260px] px-3 py-2 text-xs">
         <span className="font-medium text-slate-800">{p.nome}</span>
-        <div className="text-[11px] text-slate-400">{p.cat}</div>
+        <div className="text-[11px] text-slate-500">{p.cat}</div>
         {p.requisito.trim() && (
           <div className="mt-1 rounded border border-status-amber/40 bg-status-amber-bg px-1.5 py-0.5 text-[11px] text-status-amber">
             <span className="font-bold"><Wrench className="mr-0.5 inline h-3 w-3 align-[-2px]" aria-hidden="true" />Requisito:</span> {p.requisito}

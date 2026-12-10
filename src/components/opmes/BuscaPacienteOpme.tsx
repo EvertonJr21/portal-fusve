@@ -89,7 +89,7 @@ export function BuscaPacienteOpme({ value, onChange, pacientes, nomeFornecedor, 
       />
       {mostrar && (
         <ul role="listbox" className="absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-soft-lg">
-          <li className="px-3 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">Já tem OPME — copia fornecedor e observação</li>
+          <li className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">Já tem OPME — copia fornecedor e observação</li>
           {opcoes.map((p, i) => (
             <li key={p.chave}>
               <button
@@ -101,7 +101,7 @@ export function BuscaPacienteOpme({ value, onChange, pacientes, nomeFornecedor, 
                 onMouseEnter={() => setAtivo(i)}
                 className={`flex w-full items-start gap-2 px-3 py-2 text-left text-sm ${i === ativo ? 'bg-slate-100' : ''}`}
               >
-                <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-slate-800">{p.nome}</span>
                   <span className="block truncate text-xs text-slate-500">

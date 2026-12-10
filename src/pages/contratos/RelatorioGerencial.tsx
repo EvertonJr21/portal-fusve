@@ -224,7 +224,7 @@ function Barras({ titulo, itens }: { titulo: string; itens: Contagem[] }) {
   const max = Math.max(1, ...itens.map((i) => i.quantidade))
   return (
     <div role="img" aria-label={`${titulo}: ${itens.map((i) => `${i.nome} ${i.quantidade}`).join(', ')}`}>
-      <h3 className="mb-3 text-xs font-semibold uppercase tracking-wide text-slate-500">{titulo}</h3>
+      <h2 className="mb-3 text-sm font-semibold text-slate-800">{titulo}</h2>
       {itens.length ? (
         <ul className="space-y-2.5">
           {itens.map((i) => (

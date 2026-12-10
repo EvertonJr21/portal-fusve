@@ -23,15 +23,15 @@ export function DesempenhoDoFornecedor({ contrato }: { contrato: ContratoHeader 
 
   return (
     <div>
-      <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">Entregas deste fornecedor</h4>
+      <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Entregas deste fornecedor</h3>
       {isLoading ? (
-        <p className="text-xs text-slate-400">Carregando…</p>
+        <p className="text-xs text-slate-500">Carregando…</p>
       ) : !dados ? (
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-slate-500">
           Fornecedor não encontrado no cadastro do SoulMV pelo CNPJ nem pelo nome — sem OCs para comparar.
         </p>
       ) : !dados.d ? (
-        <p className="text-xs text-slate-400">Nenhuma OC deste fornecedor no hospital ativo.</p>
+        <p className="text-xs text-slate-500">Nenhuma OC deste fornecedor no hospital ativo.</p>
       ) : (
         <div className="flex flex-wrap items-center gap-3 rounded-md border border-slate-100 bg-slate-50/60 px-3 py-2 text-xs text-slate-600">
           <ClasseBadge classe={dados.d.classe} avaliadas={dados.d.resumo.avaliadas} />

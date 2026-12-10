@@ -52,7 +52,7 @@ export function ComodatosContratoEditor({ contratoId, comodatos, onChange, erro 
     <section>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h4 className="text-xs font-bold uppercase tracking-wide text-slate-400">Equipamentos em comodato</h4>
+          <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Equipamentos em comodato</h3>
           <p className="mt-0.5 text-xs text-slate-500">
             {comodatos.length === 0
               ? 'Equipamentos que o fornecedor deixou no hospital por causa deste contrato'

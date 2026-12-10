@@ -61,7 +61,7 @@ function CategoriaCard({ cat, marcas }: CategoriaCardProps) {
       <div className="flex gap-1">
         <input
           type="text"
-          placeholder="Adicionar marca recomendada..."
+          placeholder="Adicionar marca recomendada…"
           className="flex-1 rounded border border-slate-300 px-2 py-1 text-xs"
           value={input}
           onChange={(e) => setInput(e.target.value)}
@@ -113,14 +113,14 @@ export default function MarcasSugeridas() {
       <div className="flex flex-wrap gap-2">
         <input
           type="text"
-          placeholder="Buscar categoria..."
+          placeholder="Buscar categoria…"
           className="min-w-64 flex-1 rounded-md border border-slate-300 px-2 py-1.5 text-sm"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
         />
         <input
           type="text"
-          placeholder="Nova categoria..."
+          placeholder="Nova categoria…"
           className="min-w-48 rounded-md border border-slate-300 px-2 py-1.5 text-sm"
           value={novaCategoria}
           onChange={(e) => setNovaCategoria(e.target.value)}

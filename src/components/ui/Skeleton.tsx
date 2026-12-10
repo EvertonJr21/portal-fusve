@@ -11,7 +11,7 @@ export function Skeleton({ className = '' }: SkeletonProps) {
   )
 }
 
-/** Linhas de esqueleto pra tabela, no lugar de "Carregando..." em texto puro. */
+/** Linhas de esqueleto pra tabela, no lugar de "Carregando…" em texto puro. */
 export function SkeletonRows({ linhas = 6, colunas = 5 }: { linhas?: number; colunas?: number }) {
   return (
     <div className="flex flex-col gap-px overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-soft-sm">

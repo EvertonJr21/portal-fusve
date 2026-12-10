@@ -193,7 +193,7 @@ export default function Calendario() {
           </button>
         </div>
         <div className="flex items-center gap-3">
-          <span className="hidden text-[11px] text-slate-400 lg:inline">Arraste uma cirurgia para outro dia para remarcar</span>
+          <span className="hidden text-[11px] text-slate-500 lg:inline">Arraste uma cirurgia para outro dia para remarcar</span>
           <div className="inline-flex rounded-lg border border-slate-300 p-0.5 text-xs font-medium">
             {(['mes', 'semana'] as const).map((m) => (
               <button
@@ -225,15 +225,15 @@ export default function Calendario() {
 
       {proximasPendentes.length > 0 && (
         <div className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-soft-sm">
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">
+          <h2 className="mb-2 text-sm font-semibold text-slate-800">
             Pendentes nos próximos 7 dias
-          </h3>
+          </h2>
           <ul className="flex flex-col divide-y divide-slate-100">
             {proximasPendentes.map((o) => (
               <li key={o.id} className="flex items-center justify-between py-2 text-sm">
                 <button type="button" onClick={() => navigate(`/opmes/${o.id}`)} className="text-left hover:underline">
                   <span className="font-medium text-slate-800">{o.paciente}</span>
-                  <span className="ml-2 text-xs text-slate-400">
+                  <span className="ml-2 text-xs text-slate-500">
                     {fmt(parseDMY(o.dataCirurgia))} — {nomeFornecedor(o.fornecedorId)}
                   </span>
                 </button>

@@ -76,7 +76,7 @@ export default function UsuarioDetalhe() {
               <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs">
                 <SeloPapel admin={isAdmin} />
                 <SeloStatus status={status} />
-                {souEu && <span className="text-slate-400">esta é a sua conta</span>}
+                {souEu && <span className="text-slate-500">esta é a sua conta</span>}
               </div>
             </div>
           </div>
@@ -161,7 +161,7 @@ export default function UsuarioDetalhe() {
                     </Campo>
                   ))}
                 </dl>
-                <p className="mt-3 text-xs text-slate-400">
+                <p className="mt-3 text-xs text-slate-500">
                   Inclui registros excluídos. Enquanto a conta tiver algum, ela não pode ser excluída — use "Transferir registros" para passá-los a outra pessoa.
                 </p>
               </>

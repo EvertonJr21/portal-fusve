@@ -122,7 +122,7 @@ export default function Base() {
         </select>
         <input
           type="text"
-          placeholder="Buscar por código, nome ou requisito..."
+          placeholder="Buscar por código, nome ou requisito…"
           className="min-w-64 flex-1 rounded-md border border-slate-300 px-2 py-1.5 text-sm"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
@@ -193,7 +193,7 @@ export default function Base() {
                     <Link to={`/pareceres/base/${encodeURIComponent(p.cod)}`} className="font-medium text-slate-800 hover:text-blue-700 hover:underline">
                       {p.nome}
                     </Link>
-                    <div className="text-[11px] text-slate-400">{p.cat}</div>
+                    <div className="text-[11px] text-slate-500">{p.cat}</div>
                     {p.requisitoTecnico && (
                       <div
                         className="mt-1 rounded border border-status-amber/40 bg-status-amber-bg px-1.5 py-0.5 text-[11px] text-status-amber"

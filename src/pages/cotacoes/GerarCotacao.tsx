@@ -150,7 +150,7 @@ export default function GerarCotacao() {
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Gerar cotação</h1>
-        <p className="text-sm text-slate-500">
+        <p className="max-w-xl text-sm text-slate-500">
           Envie o PDF do <strong className="font-semibold text-slate-700">Relatório de Solicitação de Compras</strong> do SoulMV
           para montar a planilha em branco, ou o <strong className="font-semibold text-slate-700">Relatório geral de PDC</strong> do
           Bionexo para trazer os preços dos fornecedores (até {MAX_FORNECEDORES_COTACAO}) — as marcas vão numa aba à parte.
@@ -214,7 +214,7 @@ export default function GerarCotacao() {
                 <button
                   type="button"
                   onClick={() => setArquivos((l) => l.filter((x) => x.id !== a.id))}
-                  className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                  className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-600"
                   aria-label={`Tirar ${a.nome} da lista`}
                 >
                   <X className="h-4 w-4" />
@@ -370,7 +370,7 @@ function CartaoSolicitacao({ sol, gerando, bloqueado, onChange, onGerar, onRemov
                 onChange={(e) => mudarItem(it.id, { incluir: e.target.checked })}
                 aria-label={`Incluir o item ${idx + 1} na planilha`}
               />
-              <span className="hidden text-center text-xs tabular-nums text-slate-400 sm:block" title={`Seq. ${it.seq} no PDF`}>
+              <span className="hidden text-center text-xs tabular-nums text-slate-500 sm:block" title={`Seq. ${it.seq} no PDF`}>
                 {it.seq}
               </span>
               <div className="flex min-w-0 flex-col gap-0.5">
@@ -387,7 +387,7 @@ function CartaoSolicitacao({ sol, gerando, bloqueado, onChange, onGerar, onRemov
               <button
                 type="button"
                 onClick={() => onChange((s) => ({ ...s, itens: s.itens.filter((i) => i.id !== it.id) }))}
-                className="mt-1.5 rounded p-1 text-slate-400 hover:bg-status-red-bg hover:text-status-red sm:order-last sm:mt-0"
+                className="mt-1.5 rounded p-1 text-slate-500 hover:bg-status-red-bg hover:text-status-red sm:order-last sm:mt-0"
                 aria-label={`Remover o item ${idx + 1}`}
               >
                 <Trash2 className="h-4 w-4" />
@@ -473,9 +473,9 @@ function FornecedoresBionexo({ idBase, sol, onChange }: FornecedoresProps) {
   return (
     <div className="flex flex-col gap-2 border-t border-slate-100 pt-4" role="group" aria-labelledby={`${idBase}-forn`}>
       <div>
-        <h3 id={`${idBase}-forn`} className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+        <h2 id={`${idBase}-forn`} className="text-xs font-semibold uppercase tracking-wide text-slate-500">
           Fornecedores (Bionexo) · {escolhidos.size} de {MAX_FORNECEDORES_COTACAO} na planilha
-        </h3>
+        </h2>
         <p className="text-xs text-slate-500">
           Vêm marcados primeiro os que têm o menor preço em mais itens. Os desmarcados continuam na aba “Respostas”, com
           marca e observação.
@@ -545,9 +545,9 @@ function RodapeCotacao({ idBase, condicoes, onChange, onUsarEmTodas }: RodapePro
     <div className="flex flex-col gap-2 border-t border-slate-100 pt-4" role="group" aria-labelledby={`${idBase}-rodape`}>
       <div className="flex flex-col gap-1 sm:flex-row sm:items-start">
         <div className="min-w-0 flex-1">
-          <h3 id={`${idBase}-rodape`} className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <h2 id={`${idBase}-rodape`} className="text-xs font-semibold uppercase tracking-wide text-slate-500">
             Rodapé da planilha · {condicoes.length} de {MAX_CONDICOES} campos
-          </h3>
+          </h2>
           <p className="text-xs text-slate-500">
             O valor preenchido vai para a coluna de todos os fornecedores. Deixe em branco para o fornecedor preencher.
           </p>
@@ -567,7 +567,7 @@ function RodapeCotacao({ idBase, condicoes, onChange, onUsarEmTodas }: RodapePro
                 className="flex h-9 items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 text-sm font-medium text-slate-700"
                 title="O frete entra no total de cada fornecedor, por isso não pode sair nem mudar de nome."
               >
-                <Lock className="h-3.5 w-3.5 text-slate-400" aria-hidden /> {c.rotulo}
+                <Lock className="h-3.5 w-3.5 text-slate-500" aria-hidden /> {c.rotulo}
               </span>
             ) : (
               <input
@@ -585,7 +585,7 @@ function RodapeCotacao({ idBase, condicoes, onChange, onUsarEmTodas }: RodapePro
               <button
                 type="button"
                 onClick={() => onChange((l) => l.filter((x) => x.id !== c.id))}
-                className="rounded p-1 text-slate-400 hover:bg-status-red-bg hover:text-status-red sm:order-last"
+                className="rounded p-1 text-slate-500 hover:bg-status-red-bg hover:text-status-red sm:order-last"
                 aria-label={`Remover o campo ${c.rotulo || idx + 1} do rodapé`}
               >
                 <Trash2 className="h-4 w-4" />

@@ -60,7 +60,7 @@ export function MarcasEditor({
         <div key={key} className="rounded-md border border-slate-200 p-3">
           <div className="mb-2">
             <span className="text-sm font-semibold text-slate-700">{label}</span>
-            <span className="ml-1 text-xs text-slate-400">— {descricao}</span>
+            <span className="ml-1 text-xs text-slate-500">— {descricao}</span>
           </div>
           <div className="mb-2 flex flex-col gap-1.5">
             {value[key].length === 0 && <span className="text-xs text-slate-300">Nenhuma</span>}
@@ -74,7 +74,7 @@ export function MarcasEditor({
                     <button
                       type="button"
                       onClick={() => remover(key, m)}
-                      className="text-slate-400 hover:text-status-red"
+                      className="text-slate-500 hover:text-status-red"
                       aria-label={`Remover ${m}`}
                     >
                       <X className="h-3 w-3" aria-hidden="true" />
@@ -84,7 +84,7 @@ export function MarcasEditor({
                     {existentesDaMarca.map((a) => (
                       <span
                         key={a.id}
-                        className="flex items-center gap-1 rounded border border-slate-300 bg-white px-1 py-0.5 text-[10px]"
+                        className="flex items-center gap-1 rounded border border-slate-300 bg-white px-1 py-0.5 text-[11px]"
                       >
                         <button type="button" onClick={() => onAbrirExistente(a)} className="hover:underline">
                           <FileText className="h-3 w-3" aria-hidden="true" /> {a.nomeArquivo}
@@ -93,7 +93,7 @@ export function MarcasEditor({
                           type="button"
                           onClick={() => onExcluirExistente(a)}
                           aria-label={`Remover PDF ${a.nomeArquivo} de ${m}`}
-                          className="text-slate-400 hover:text-status-red"
+                          className="text-slate-500 hover:text-status-red"
                         >
                           <X className="h-3 w-3" aria-hidden="true" />
                         </button>
@@ -102,7 +102,7 @@ export function MarcasEditor({
                     {pendentesDaMarca.map((f, i) => (
                       <span
                         key={i}
-                        className="flex items-center gap-1 rounded border border-dashed border-status-blue/40 bg-status-blue-bg px-1 py-0.5 text-[10px] text-status-blue"
+                        className="flex items-center gap-1 rounded border border-dashed border-status-blue/40 bg-status-blue-bg px-1 py-0.5 text-[11px] text-status-blue"
                       >
                         <Paperclip className="h-3 w-3" aria-hidden="true" /> {f.name}
                         <button
@@ -115,7 +115,7 @@ export function MarcasEditor({
                         </button>
                       </span>
                     ))}
-                    <label className="cursor-pointer rounded border border-dashed border-slate-300 px-1 py-0.5 text-[10px] text-slate-500 hover:border-slate-400">
+                    <label className="cursor-pointer rounded border border-dashed border-slate-300 px-1 py-0.5 text-[11px] text-slate-500 hover:border-slate-400">
                       + PDF
                       <input
                         type="file"
@@ -136,7 +136,7 @@ export function MarcasEditor({
           <div className="flex gap-1">
             <input
               type="text"
-              placeholder="Adicionar marca..."
+              placeholder="Adicionar marca…"
               className="flex-1 rounded border border-slate-300 px-2 py-1 text-xs"
               value={inputs[key]}
               onChange={(e) => setInputs((prev) => ({ ...prev, [key]: e.target.value }))}

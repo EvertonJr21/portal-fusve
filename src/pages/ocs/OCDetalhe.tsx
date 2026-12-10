@@ -69,7 +69,7 @@ export default function OCDetalhe() {
         <p className="text-sm text-slate-600">
           OC {ocId} não encontrada no {HOSPITAIS[hospitalId].sigla}. Ela pode ser do outro hospital ou ter sido excluída.
         </p>
-        <Link to="/ocs/ordens" className="text-sm font-medium text-blue-700 hover:underline">
+        <Link to="/ocs/ordens" className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar para Ordens de Compra
         </Link>
       </div>
@@ -120,7 +120,7 @@ export default function OCDetalhe() {
               <span className="text-slate-300">·</span>
               <span>{HOSPITAIS[oc.hospitalId].sigla}</span>
             </div>
-            {linha.aberta && linha.acao && <p className="mt-2 flex items-start gap-1.5 text-sm font-medium text-slate-700"><CornerDownRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />{linha.acao}</p>}
+            {linha.aberta && linha.acao && <p className="mt-2 flex items-start gap-1.5 text-sm font-medium text-slate-700"><CornerDownRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />{linha.acao}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" disabled={!forn?.email} title={forn?.email || 'Fornecedor sem e-mail no cadastro'} onClick={() => setModal('mail')}>
@@ -206,7 +206,7 @@ export default function OCDetalhe() {
               </div>
             ) : (
               <div className="flex flex-col items-start gap-2">
-                <p className="text-xs text-slate-400">{oc.solicitacaoId ? `Solicitação #${oc.solicitacaoId} (não importada)` : 'Nenhuma solicitação vinculada.'}</p>
+                <p className="text-xs text-slate-500">{oc.solicitacaoId ? `Solicitação #${oc.solicitacaoId} (não importada)` : 'Nenhuma solicitação vinculada.'}</p>
                 <Button variant="outline" onClick={() => setModal('vincular')}>
                   <Link2 className="h-3.5 w-3.5" /> Vincular solicitação
                 </Button>
@@ -219,7 +219,7 @@ export default function OCDetalhe() {
               <Campo rotulo="Nome">{forn?.nome ?? oc.fornecedorNome}</Campo>
               <Campo rotulo="Contato">{[forn?.email, forn?.wpp].filter(Boolean).join(' · ')}</Campo>
               <div className="flex flex-col gap-0.5">
-                <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">Contrato</dt>
+                <dt className="text-[11px] font-semibold uppercase tracking-wide text-slate-500">Contrato</dt>
                 <dd className="text-sm">
                   <ContratosDoFornecedor forn={forn} hospitalId={hospitalId} />
                 </dd>
@@ -234,7 +234,7 @@ export default function OCDetalhe() {
 
           <Secao titulo={`Outras OCs abertas deste fornecedor (${outrasAbertas.length})`}>
             {outrasAbertas.length === 0 ? (
-              <p className="text-xs text-slate-400">Nenhuma.</p>
+              <p className="text-xs text-slate-500">Nenhuma.</p>
             ) : (
               <ul className="flex flex-col divide-y divide-slate-100">
                 {outrasAbertas.slice(0, 10).map((l) => (

@@ -69,12 +69,12 @@ function BuscaSolicitacao({ sols, value, onChange }: { sols: Solicitacao[]; valu
       <div className="flex items-center gap-1.5 rounded-md border border-slate-300 px-2 py-1.5 text-sm">
         <span className="min-w-0 flex-1 truncate">
           <span className="font-mono text-xs text-slate-500">#{value}</span>{' '}
-          {selecionada ? selecionada.produto : <span className="text-slate-400">(não está na lista deste hospital)</span>}
+          {selecionada ? selecionada.produto : <span className="text-slate-500">(não está na lista deste hospital)</span>}
         </span>
         <button type="button" onClick={() => setAberto(true)} className="text-xs text-blue-700 hover:underline">
           trocar
         </button>
-        <button type="button" onClick={() => onChange(null)} title="Desvincular solicitação" className="text-slate-400 hover:text-status-red">
+        <button type="button" onClick={() => onChange(null)} title="Desvincular solicitação" className="text-slate-500 hover:text-status-red">
           <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
@@ -282,7 +282,7 @@ export function OCForm({ oc, hospitalId, onClose }: OCFormProps) {
             className={inputClass}
           />
           {fornecedorId !== null && (
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-slate-500">
               Código SoulMV {fornecedorId}
               {comContrato.has(fornecedorId) && <span className="text-status-green"> · com contrato ativo</span>}
             </span>

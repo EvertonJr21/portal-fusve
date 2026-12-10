@@ -30,7 +30,7 @@ export function MenuModulo({ modulo }: { modulo: ModuloNav }) {
           {modulo.grupos.map((g, i) => (
             <div key={g.titulo ?? i} className="flex flex-col gap-0.5">
               {g.titulo && (
-                <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{g.titulo}</p>
+                <p className="px-2 pb-1 text-[11px] font-semibold uppercase tracking-wide text-slate-500">{g.titulo}</p>
               )}
               {g.paginas.map((p) => (
                 <NavLink

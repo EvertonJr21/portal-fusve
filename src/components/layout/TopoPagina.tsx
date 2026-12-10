@@ -53,11 +53,11 @@ export function TopoPagina({ titulo, comHospital = false }: TopoPaginaProps) {
         type="button"
         onClick={abrirBusca}
         title="Buscar em todo o portal (Ctrl+K)"
-        className="hidden h-9 w-72 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-400 hover:border-slate-300 hover:bg-white md:flex"
+        className="hidden h-9 w-72 items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 text-sm text-slate-500 hover:border-slate-300 hover:bg-white md:flex"
       >
         <Search className="h-4 w-4" />
         <span className="flex-1 truncate text-left">Buscar no portal…</span>
-        <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[10px] font-medium">Ctrl K</kbd>
+        <kbd className="rounded border border-slate-200 bg-white px-1.5 py-0.5 text-[11px] font-medium">Ctrl K</kbd>
       </button>
 
       <div className="flex shrink-0 items-center gap-1.5 md:hidden">

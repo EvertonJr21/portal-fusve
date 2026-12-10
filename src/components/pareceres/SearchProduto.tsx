@@ -39,7 +39,7 @@ export function SearchProduto({ onSelect, placeholder, valorInicial = '' }: Sear
     <div className="relative">
       <input
         type="text"
-        placeholder={placeholder ?? 'Buscar por código ou nome do produto...'}
+        placeholder={placeholder ?? 'Buscar por código ou nome do produto…'}
         className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
         value={query}
         onChange={(e) => {
@@ -58,10 +58,10 @@ export function SearchProduto({ onSelect, placeholder, valorInicial = '' }: Sear
               onMouseDown={() => selecionar(p)}
               className="flex w-full items-start gap-2 border-b border-slate-100 px-3 py-2 text-left text-sm last:border-b-0 hover:bg-slate-50"
             >
-              <span className="font-mono text-xs text-slate-400">{p.cod}</span>
+              <span className="font-mono text-xs text-slate-500">{p.cod}</span>
               <span>
                 <div className="text-slate-800">{destacar(p.nome, query)}</div>
-                <div className="text-[11px] text-slate-400">{p.cat}</div>
+                <div className="text-[11px] text-slate-500">{p.cat}</div>
               </span>
             </button>
           ))}

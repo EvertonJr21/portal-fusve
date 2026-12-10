@@ -28,8 +28,8 @@ function AuthGate({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-svh items-center justify-center bg-slate-50 text-sm text-slate-400">
-        Carregando...
+      <div className="flex min-h-svh items-center justify-center bg-slate-50 text-sm text-slate-500">
+        Carregando…
       </div>
     )
   }
@@ -60,7 +60,7 @@ createRoot(document.getElementById('root')!).render(
       <ToastProvider>
         <ConfirmProvider>
           {tokenConsulta ? (
-            <Suspense fallback={<div className="flex min-h-svh items-center justify-center text-sm text-slate-400">Carregando...</div>}>
+            <Suspense fallback={<div className="flex min-h-svh items-center justify-center text-sm text-slate-500">Carregando…</div>}>
               <ConsultaPareceres token={tokenConsulta} />
             </Suspense>
           ) : (

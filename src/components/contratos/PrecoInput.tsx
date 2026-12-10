@@ -13,7 +13,7 @@ export function PrecoInput({ valor, onChange, inputRef }: PrecoInputProps) {
   const [rascunho, setRascunho] = useState<string | null>(null)
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">R$</span>
+      <span className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-500">R$</span>
       <input
         ref={inputRef}
         type="text"

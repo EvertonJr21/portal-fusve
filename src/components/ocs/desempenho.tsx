@@ -21,7 +21,7 @@ export function ClasseBadge({ classe, avaliadas, grande }: ClasseBadgeProps) {
   if (!classe) {
     return (
       <span
-        className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500"
+        className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-500"
         title={`Sem nota: ${contar(avaliadas, 'OC avaliada')}, mínimo ${OTIF_AMOSTRA_MIN}`}
       >
         sem nota

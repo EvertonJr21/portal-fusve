@@ -18,7 +18,7 @@ export default function Cadastrar() {
       </div>
 
       <div className="max-w-xl">
-        <SearchProduto onSelect={setProduto} placeholder="Buscar produto para cadastrar parecer..." />
+        <SearchProduto onSelect={setProduto} placeholder="Buscar produto para cadastrar parecer…" />
       </div>
 
       {produto && (

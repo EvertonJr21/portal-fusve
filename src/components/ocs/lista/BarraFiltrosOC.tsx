@@ -28,7 +28,7 @@ export function BarraFiltrosOC({ filtros, onFiltros, estoques, colunas, onAltern
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-0 flex-1 basis-64">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
           <input
             type="search"
             value={filtros.busca}
@@ -59,7 +59,7 @@ export function BarraFiltrosOC({ filtros, onFiltros, estoques, colunas, onAltern
             </button>
           }
         >
-          <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-400">Mostrar</div>
+          <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">Mostrar</div>
           {COLUNAS_OPCIONAIS.map((c) => (
             <label key={c.id} className="flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50">
               <input type="checkbox" checked={colunas.includes(c.id)} onChange={() => onAlternarColuna(c.id)} />

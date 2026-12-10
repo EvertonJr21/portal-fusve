@@ -120,10 +120,10 @@ export function BuscaFornecedorContrato({
           {opcoes.map((o, i) => (
             <li key={o.tipo === 'contrato' ? o.f.chave : `f${o.f.id}`}>
               {i === 0 && o.tipo === 'contrato' && (
-                <div className="px-3 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">Já tem contrato — copia os dados</div>
+                <div className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">Já tem contrato — copia os dados</div>
               )}
               {i === primeiroCadastro && (
-                <div className="px-3 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">Cadastro de fornecedores</div>
+                <div className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">Cadastro de fornecedores</div>
               )}
               <button
                 type="button"
@@ -137,7 +137,7 @@ export function BuscaFornecedorContrato({
                 {o.tipo === 'contrato' ? (
                   <FileSignature className="mt-0.5 h-4 w-4 shrink-0 text-status-green" />
                 ) : (
-                  <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
+                  <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
                 )}
                 <span className="min-w-0">
                   <span className="block truncate font-medium text-slate-800">{o.f.nome}</span>

@@ -40,15 +40,15 @@ function semAcento(s: string) {
 
 /** Lista curta de outras cirurgias (mesmo paciente ou mesmo fornecedor), cada uma abrindo a sua página. */
 function ListaCirurgias({ itens, nomeFornecedor, mostrar }: { itens: Opme[]; nomeFornecedor: (id: number | null) => string; mostrar: 'fornecedor' | 'paciente' }) {
-  if (itens.length === 0) return <p className="text-xs text-slate-400">Nenhuma.</p>
+  if (itens.length === 0) return <p className="text-xs text-slate-500">Nenhuma.</p>
   return (
     <ul className="flex flex-col divide-y divide-slate-100">
       {itens.map((o) => (
         <li key={o.id}>
           <Link to={`/opmes/${o.id}`} className="flex items-center justify-between gap-2 py-2 text-sm hover:text-blue-700">
-            <span className="min-w-0">
-              <span className="font-medium text-slate-800">{curta(o.dataCirurgia)}</span>
-              <span className="ml-2 truncate text-xs text-slate-500">{mostrar === 'paciente' ? o.paciente : nomeFornecedor(o.fornecedorId)}</span>
+            <span className="flex min-w-0 items-baseline">
+              <span className="whitespace-nowrap font-medium text-slate-800">{curta(o.dataCirurgia)}</span>
+              <span className="ml-2 min-w-0 truncate text-xs text-slate-500">{mostrar === 'paciente' ? o.paciente : nomeFornecedor(o.fornecedorId)}</span>
             </span>
             <Badge tone={STATUS_OPME_TONE[o.status]}>{STATUS_OPME_LABEL[o.status]}</Badge>
           </Link>
@@ -109,7 +109,7 @@ export default function OpmeDetalhe() {
         <p className="text-sm text-slate-600">
           OPME não encontrado no {HOSPITAIS[hospitalId].sigla}. Ele pode ser do outro hospital ou ter sido excluído.
         </p>
-        <Link to="/opmes/gestao" className="text-sm font-medium text-blue-700 hover:underline">
+        <Link to="/opmes/gestao" className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar para a gestão
         </Link>
       </div>
@@ -232,7 +232,7 @@ export default function OpmeDetalhe() {
             {o.observacao ? (
               <p className="whitespace-pre-line text-sm text-slate-700">{o.observacao}</p>
             ) : (
-              <p className="text-xs text-slate-400">Sem observação (material, quantidade, nº da OC, contato do centro cirúrgico…).</p>
+              <p className="text-xs text-slate-500">Sem observação (material, quantidade, nº da OC, contato do centro cirúrgico…).</p>
             )}
           </Secao>
           <Secao titulo={`Outras cirurgias deste paciente (${relacionados.doPaciente.length})`}>
@@ -248,7 +248,7 @@ export default function OpmeDetalhe() {
         <aside className="flex min-w-0 flex-col gap-4">
           <Secao titulo="Confirmar entrega com o fornecedor">
             {!forn ? (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 {o.fornecedorId ? 'Fornecedor não encontrado no cadastro.' : 'Nenhum fornecedor definido.'}{' '}
                 <button type="button" onClick={() => setEditando(true)} className="font-medium text-blue-700 hover:underline">
                   Definir
@@ -291,14 +291,14 @@ export default function OpmeDetalhe() {
                   </button>
                 </div>
                 {!forn.email && !forn.wpp && (
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-slate-500">
                     Sem e-mail ou WhatsApp no cadastro.{' '}
                     <Link to="/ocs/cadastro-fornecedores" className="font-medium text-blue-700 hover:underline">
                       Cadastrar contato
                     </Link>
                   </p>
                 )}
-                {forn.email && <p className="text-[11px] text-slate-400">No e-mail, a mensagem já vai copiada — é só colar.</p>}
+                {forn.email && <p className="text-[11px] text-slate-500">No e-mail, a mensagem já vai copiada — é só colar.</p>}
                 <Link to={`/ocs/fornecedores/${forn.id}`} className="text-xs font-medium text-blue-700 hover:underline">
                   Ver página do fornecedor →
                 </Link>

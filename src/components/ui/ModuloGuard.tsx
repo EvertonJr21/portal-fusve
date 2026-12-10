@@ -13,7 +13,7 @@ export function ModuloGuard({ modulo, children }: { modulo: ModuloChave; childre
   const { carregando, podeVer } = usePermissaoModulo(modulo)
 
   if (carregando) {
-    return <div className="flex flex-1 items-center justify-center text-sm text-slate-400">Carregando...</div>
+    return <div className="flex flex-1 items-center justify-center text-sm text-slate-500">Carregando…</div>
   }
   if (!podeVer) return <Navigate to="/" replace />
 

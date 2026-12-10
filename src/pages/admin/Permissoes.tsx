@@ -44,7 +44,7 @@ export default function Permissoes() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <label className="relative sm:w-72">
           <span className="sr-only">Buscar conta</span>
-          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+          <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-500" />
           <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar conta" className="w-full rounded-lg border border-slate-300 py-2 pl-8 pr-2 text-sm" />
         </label>
         <dl className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-slate-500">

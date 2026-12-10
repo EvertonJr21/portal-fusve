@@ -108,7 +108,7 @@ export function SolForm({ sol, hospitalId, onClose }: SolFormProps) {
           <span className="font-medium text-slate-700">Motivo</span>
           <input
             type="text"
-            placeholder="Ex.: COMPRA NORMAL, COTAÇÃO..."
+            placeholder="Ex.: COMPRA NORMAL, COTAÇÃO…"
             className="rounded-md border border-slate-300 px-2 py-1.5"
             value={motivo}
             onChange={(e) => setMotivo(e.target.value)}

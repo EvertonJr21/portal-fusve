@@ -76,7 +76,7 @@ export default function Atividade() {
         <div className="flex flex-col gap-2 sm:flex-row">
           <label className="relative sm:w-72">
             <span className="sr-only">Buscar</span>
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-500" />
             <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Buscar por pessoa ou registro" className="w-full rounded-lg border border-slate-300 py-2 pl-8 pr-2 text-sm" />
           </label>
           {aba === 'admin' ? (
@@ -119,7 +119,7 @@ export default function Atividade() {
                 </p>
                 <p className="text-xs text-slate-500">{detalheAuditoria(e.detalhe)}</p>
               </div>
-              <time dateTime={e.em} title={dataHora(e.em)} className="shrink-0 text-xs text-slate-400">{tempoRelativo(e.em)}</time>
+              <time dateTime={e.em} title={dataHora(e.em)} className="shrink-0 text-xs text-slate-500">{tempoRelativo(e.em)}</time>
             </>
           )} />
         )
@@ -143,10 +143,10 @@ export default function Atividade() {
                 </p>
                 <p className="break-words text-xs text-slate-500">{descreverAlteracao({ id: a.id, campo: a.campo, de: a.de, para: a.para, userEmail: a.userEmail, em: a.em })}</p>
               </div>
-              <time dateTime={a.em} title={dataHora(a.em)} className="shrink-0 text-xs text-slate-400">{tempoRelativo(a.em)}</time>
+              <time dateTime={a.em} title={dataHora(a.em)} className="shrink-0 text-xs text-slate-500">{tempoRelativo(a.em)}</time>
             </>
           )} />
-          {(sistema.data?.length ?? 0) >= 1000 && <p className="text-xs text-slate-400">Mostrando as 1.000 alterações mais recentes do período.</p>}
+          {(sistema.data?.length ?? 0) >= 1000 && <p className="text-xs text-slate-500">Mostrando as 1.000 alterações mais recentes do período.</p>}
         </>
       )}
     </>
@@ -158,7 +158,7 @@ function Linhas<T extends { id: number; em: string }>({ grupos, render }: { grup
     <div className="flex flex-col gap-5">
       {grupos.map(([dia, itens]) => (
         <section key={dia}>
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">{dia}</h2>
+          <h2 className="mb-2 text-sm font-semibold text-slate-800">{dia}</h2>
           <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200/80 bg-white shadow-soft-sm">
             {itens.map((i) => (
               <li key={i.id} className="flex items-start gap-3 px-4 py-3">{render(i)}</li>

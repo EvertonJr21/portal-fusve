@@ -57,7 +57,7 @@ export default function Fornecedores() {
 
       <input
         type="text"
-        placeholder="Buscar por nome, ID ou CNPJ..."
+        placeholder="Buscar por nome, ID ou CNPJ…"
         className="w-full max-w-sm rounded-md border border-slate-300 px-2 py-1.5 text-sm"
         value={busca}
         onChange={(e) => {
@@ -84,7 +84,7 @@ export default function Fornecedores() {
             <tbody>
               {paginados.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-8 text-center text-sm text-slate-400">
+                  <td colSpan={6} className="px-3 py-8 text-center text-sm text-slate-500">
                     Nenhum fornecedor encontrado.
                   </td>
                 </tr>

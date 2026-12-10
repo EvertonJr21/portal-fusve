@@ -1,4 +1,4 @@
-import { AlertTriangle, BarChart3, ChevronDown, ChevronUp } from 'lucide-react'
+import { AlertTriangle, BarChart3, ChevronDown, ChevronUp, Info } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -100,16 +100,17 @@ export default function Metricas() {
           <button
             type="button"
             onClick={() => setDefinicoesAbertas((v) => !v)}
-            className="rounded-md border border-slate-300 px-2 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+            className="inline-flex items-center gap-1 rounded-md border border-slate-300 px-2 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
           >
-            {definicoesAbertas ? 'Ocultar definições' : 'ℹ️ Como é calculado'}
+            <Info className="h-3.5 w-3.5" aria-hidden="true" />
+            {definicoesAbertas ? 'Ocultar definições' : 'Como é calculado'}
           </button>
         </div>
       </div>
 
       {definicoesAbertas && (
         <div className="rounded-xl border border-slate-200 bg-white p-4 text-xs leading-relaxed text-slate-600 shadow-soft-sm">
-          <ul className="list-disc space-y-1 pl-4">
+          <ul className="max-w-3xl list-disc space-y-1 pl-4">
             <li>
               <b>Data prometida</b> = data da OC + prazo médio do contrato ativo do fornecedor ({contar(prazos.size, 'fornecedor')} com
               contrato); sem contrato, + {prazoPadrao} dias. Renegociação de previsão não muda a meta.
@@ -134,7 +135,7 @@ export default function Metricas() {
       )}
 
       <div>
-        <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">Agora — OCs abertas (clique pra abrir a lista)</h3>
+        <h2 className="mb-2 text-sm font-semibold text-slate-800">Agora — OCs abertas</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           <CardLink to="/ocs/ordens?visao=abertas" label="Abertas" value={agora.abertas} tone="blue" />
           <CardLink to="/ocs/ordens?visao=vencidas" label="Além da data prometida" value={agora.vencidas} tone={agora.vencidas ? 'red' : 'gray'} />
@@ -144,7 +145,7 @@ export default function Metricas() {
         </div>
       </div>
 
-      <h3 className="-mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">Entrega dos fornecedores — OCs do período</h3>
+      <h2 className="-mb-2 text-sm font-semibold text-slate-800">Entrega dos fornecedores — OCs do período</h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <KpiCard label="OTIF" value={formatarPct(resumo.otif)} sub={`${resumo.perfeitas} de ${resumo.avaliadas} OCs`} tone={tomPct(resumo.otif)} />
         <KpiCard label="On Time" value={formatarPct(resumo.onTime)} sub={`${resumo.noPrazo} no prazo`} tone={tomPct(resumo.onTime)} />
@@ -165,40 +166,40 @@ export default function Metricas() {
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-soft-sm">
-        <h3 className="text-sm font-semibold text-slate-800">OCs abertas além da data prometida</h3>
-        <p className="mb-3 text-xs text-slate-400">{contar(resumo.abertasVencidas, 'OC')} — por tempo de atraso</p>
+        <h2 className="text-sm font-semibold text-slate-800">OCs abertas além da data prometida</h2>
+        <p className="mb-3 text-xs text-slate-500">{contar(resumo.abertasVencidas, 'OC')} — por tempo de atraso</p>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {backlog.map((f, i) => (
-            <KpiCard key={f.rotulo} label={f.rotulo} value={f.quantidade} tone={f.quantidade === 0 ? 'gray' : i >= 2 ? 'red' : 'amber'} />
+            <KpiCard embutido key={f.rotulo} label={f.rotulo} value={f.quantidade} tone={f.quantidade === 0 ? 'gray' : i >= 2 ? 'red' : 'amber'} />
           ))}
         </div>
       </div>
 
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-soft-sm">
-        <h3 className="text-sm font-semibold text-slate-800">Ciclo interno — Solicitação → OC</h3>
-        <p className="mb-3 text-xs text-slate-400">
+        <h2 className="text-sm font-semibold text-slate-800">Ciclo interno — Solicitação → OC</h2>
+        <p className="mb-3 text-xs text-slate-500">
           Mede o trabalho do setor de compras, não o fornecedor — fica fora do OTIF. Meta: {ciclo.meta} dias. Conta só OCs
           vinculadas a uma solicitação.
         </p>
         {ciclo.total === 0 ? (
-          <p className="text-sm text-slate-400">Nenhuma OC do período vinculada a solicitação — importe o Acompanhamento de Compras.</p>
+          <p className="text-sm text-slate-500">Nenhuma OC do período vinculada a solicitação — importe o Acompanhamento de Compras.</p>
         ) : (
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            <KpiCard
+            <KpiCard embutido
               label="Dentro da meta"
               value={formatarPct(ciclo.pct)}
               sub={`${ciclo.dentroMeta} de ${ciclo.total} OCs`}
               tone={ciclo.pct === null ? 'gray' : ciclo.pct >= 0.85 ? 'green' : ciclo.pct >= 0.6 ? 'amber' : 'red'}
             />
-            <KpiCard label="Mediana" value={formatarDias(ciclo.mediana)} sub="caso típico" tone="blue" />
-            <KpiCard label="P90" value={formatarDias(ciclo.p90)} sub="9 em 10 OCs saem até aqui" tone="blue" />
-            <KpiCard label="Fora da meta" value={ciclo.total - ciclo.dentroMeta} tone={ciclo.total - ciclo.dentroMeta ? 'red' : 'gray'} />
+            <KpiCard embutido label="Mediana" value={formatarDias(ciclo.mediana)} sub="caso típico" tone="blue" />
+            <KpiCard embutido label="P90" value={formatarDias(ciclo.p90)} sub="9 em 10 OCs saem até aqui" tone="blue" />
+            <KpiCard embutido label="Fora da meta" value={ciclo.total - ciclo.dentroMeta} tone={ciclo.total - ciclo.dentroMeta ? 'red' : 'gray'} />
           </div>
         )}
       </div>
 
       <div>
-        <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">Por fornecedor — pior OTIF primeiro</h3>
+        <h2 className="mb-2 text-sm font-semibold text-slate-800">Por fornecedor — pior OTIF primeiro</h2>
         {fornecedores.length === 0 ? (
           <EmptyState icon={<BarChart3 className="h-8 w-8" strokeWidth={1.5} />} title="Nenhuma OC no período." />
         ) : (
@@ -267,12 +268,12 @@ function EntregasAConfirmar({ grupos }: { grupos: GrupoAConfirmar[] }) {
   return (
     <div className="rounded-xl border border-status-amber/40 bg-status-amber-bg/40 p-4">
       <button type="button" onClick={() => setAberto((v) => !v)} className="w-full text-left">
-        <h3 className="text-sm font-semibold text-status-amber">
+        <h2 className="text-sm font-semibold text-status-amber">
           <AlertTriangle className="mr-1 inline h-4 w-4 align-[-3px]" aria-hidden="true" />
           Entregas a confirmar: {contar(total, 'OC')} em {contar(comSol.length, 'solicitação')}{' '}
           {aberto ? <ChevronUp className="inline h-4 w-4 align-[-3px]" aria-hidden="true" /> : <ChevronDown className="inline h-4 w-4 align-[-3px]" aria-hidden="true" />}
-        </h3>
-        <p className="text-xs text-slate-600">
+        </h2>
+        <p className="max-w-3xl text-xs text-slate-600">
           OCs atendidas com data estimada (dia em que o relatório de OCs foi importado) ou sem data. Exporte do MV o
           Acompanhamento de Compras dessas solicitações e importe em{' '}
           <Link to="/ocs/importar" className="font-medium text-blue-700 hover:underline" onClick={(e) => e.stopPropagation()}>

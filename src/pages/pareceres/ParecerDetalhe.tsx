@@ -198,10 +198,10 @@ export default function ParecerDetalhe() {
                   <div key={key} className={`rounded-lg border ${estilo.borda} p-3`}>
                     <div className="mb-2 flex items-baseline justify-between gap-2">
                       <span className={`text-sm font-semibold ${estilo.titulo}`}>{label}</span>
-                      <span className="text-[11px] text-slate-400">{descricao}</span>
+                      <span className="text-[11px] text-slate-500">{descricao}</span>
                     </div>
                     {p[key].length === 0 ? (
-                      <p className="text-xs text-slate-400">Nenhuma.</p>
+                      <p className="text-xs text-slate-500">Nenhuma.</p>
                     ) : (
                       <ul className="flex flex-col gap-2">
                         {p[key].map((marca) => {
@@ -238,7 +238,7 @@ export default function ParecerDetalhe() {
             {p.observacao ? (
               <p className="whitespace-pre-line text-sm text-slate-700">{p.observacao}</p>
             ) : (
-              <p className="text-xs text-slate-400">Sem observação.</p>
+              <p className="text-xs text-slate-500">Sem observação.</p>
             )}
           </Secao>
         </div>
@@ -265,7 +265,7 @@ export default function ParecerDetalhe() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-400">Nenhuma sugestão cadastrada para esta categoria.</p>
+              <p className="text-xs text-slate-500">Nenhuma sugestão cadastrada para esta categoria.</p>
             )}
             <Link to="/pareceres/marcas-sugeridas" className="mt-3 inline-block text-xs font-medium text-blue-700 hover:underline">
               Marcas sugeridas →
@@ -273,7 +273,7 @@ export default function ParecerDetalhe() {
           </Secao>
           <Secao titulo={`Solicitações deste produto (${solsDoProduto.length})`}>
             {solsDoProduto.length === 0 ? (
-              <p className="text-xs text-slate-400">Nenhuma solicitação com este nome de produto no hospital ativo.</p>
+              <p className="text-xs text-slate-500">Nenhuma solicitação com este nome de produto no hospital ativo.</p>
             ) : (
               <ul className="flex flex-col divide-y divide-slate-100">
                 {solsDoProduto.slice(0, 8).map((s) => (

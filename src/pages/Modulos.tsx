@@ -129,7 +129,7 @@ export default function Modulos() {
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event(EVENTO_ABRIR_PALETA))}
-            className="flex h-12 w-full min-w-0 shrink-0 items-center gap-3 rounded-xl sm:w-auto sm:flex-1 border border-slate-200 bg-white px-4 text-left text-slate-400 shadow-soft-sm transition-colors hover:border-slate-300"
+            className="flex h-12 w-full min-w-0 shrink-0 items-center gap-3 rounded-xl sm:w-auto sm:flex-1 border border-slate-200 bg-white px-4 text-left text-slate-500 shadow-soft-sm transition-colors hover:border-slate-300"
           >
             <Search className="h-5 w-5 shrink-0" />
             <span className="flex-1 truncate text-sm">Buscar OC, fornecedor, contrato, parecer…</span>
@@ -150,7 +150,7 @@ export default function Modulos() {
         </p>
       )}
       {!carregando && !erro && modulos.length === 0 && (
-        <p className="text-sm text-slate-400">Nenhum módulo liberado pra sua conta ainda. Fale com o administrador.</p>
+        <p className="text-sm text-slate-500">Nenhum módulo liberado pra sua conta ainda. Fale com o administrador.</p>
       )}
 
       {modulos.length > 0 && (
@@ -163,7 +163,7 @@ export default function Modulos() {
         </section>
       )}
 
-      <footer className="flex flex-col gap-3 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+      <footer className="flex flex-col gap-3 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
         <p>Os avisos do dia (entregas, cirurgias, vencimentos) ficam no sino de Avisos.</p>
         {isAdmin && (
           <Link to="/admin" className="inline-flex items-center gap-1.5 font-medium text-slate-500 hover:text-slate-800">

@@ -19,17 +19,8 @@ export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-svh">
       <div className="relative hidden w-[42%] shrink-0 flex-col justify-between overflow-hidden bg-huv p-10 text-white md:flex">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-white/10 blur-3xl"
-        />
-        <div
-          aria-hidden
-          className="pointer-events-none absolute -bottom-32 -left-16 h-96 w-96 rounded-full bg-white/5 blur-3xl"
-        />
-
         <div className="relative flex items-center gap-2.5">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 text-sm font-bold backdrop-blur-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/15 text-sm font-bold">
             FV
           </span>
           <span className="text-sm font-semibold tracking-wide">Portal FUSVE</span>
@@ -90,7 +81,7 @@ export function AuthInput({
 }: React.InputHTMLAttributes<HTMLInputElement> & { icon: ReactNode }) {
   return (
     <div className="relative">
-      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-400">
+      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-slate-500">
         {icon}
       </span>
       <input className={`${inputBase} ${className}`} {...props} />

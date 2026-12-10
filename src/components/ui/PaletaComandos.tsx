@@ -235,7 +235,7 @@ function Paleta({ onFechar }: { onFechar: () => void }) {
     >
       <div role="dialog" aria-label="Busca e comandos" className="flex max-h-[70vh] w-full max-w-xl animate-scale-in flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft-lg">
         <div className="flex items-center gap-2 border-b border-slate-200 px-4">
-          <Search className="h-4 w-4 shrink-0 text-slate-400" />
+          <Search className="h-4 w-4 shrink-0 text-slate-500" />
           <input
             autoFocus
             value={texto}
@@ -260,14 +260,14 @@ function Paleta({ onFechar }: { onFechar: () => void }) {
             placeholder={`Buscar OC, fornecedor, contrato, parecer, paciente… (${HOSPITAIS[hospitalId].sigla})`}
             className="w-full bg-transparent py-3 text-sm text-slate-800 outline-none placeholder:text-slate-400"
           />
-          <kbd className="hidden shrink-0 rounded border border-slate-200 px-1.5 py-0.5 text-[10px] text-slate-400 sm:block">Esc</kbd>
+          <kbd className="hidden shrink-0 rounded border border-slate-200 px-1.5 py-0.5 text-[11px] text-slate-500 sm:block">Esc</kbd>
         </div>
         <ul ref={listaRef} className="overflow-y-auto py-1">
-          {itens.length === 0 && <li className="px-4 py-6 text-center text-sm text-slate-400">Nada encontrado.</li>}
+          {itens.length === 0 && <li className="px-4 py-6 text-center text-sm text-slate-500">Nada encontrado.</li>}
           {itens.map((item, i) => (
             <li key={item.chave}>
               {(i === 0 || itens[i - 1].grupo !== item.grupo) && (
-                <div className="px-4 pb-0.5 pt-2 text-[10px] font-bold uppercase tracking-wide text-slate-400">{item.grupo}</div>
+                <div className="px-4 pb-0.5 pt-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">{item.grupo}</div>
               )}
               <button
                 type="button"
@@ -278,17 +278,17 @@ function Paleta({ onFechar }: { onFechar: () => void }) {
               >
                 <span className="min-w-0">
                   <span className={`block truncate text-sm font-medium ${i === ativo ? 'text-blue-700' : 'text-slate-700'}`}>{item.titulo}</span>
-                  {item.detalhe && <span className="block truncate text-xs text-slate-400">{item.detalhe}</span>}
+                  {item.detalhe && <span className="block truncate text-xs text-slate-500">{item.detalhe}</span>}
                 </span>
                 {i === ativo && <CornerDownLeft className="h-3.5 w-3.5 shrink-0 text-blue-700" />}
               </button>
             </li>
           ))}
         </ul>
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 px-4 py-1.5 text-[11px] text-slate-400">
-          <span><kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[10px] text-slate-500">↑</kbd> <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[10px] text-slate-500">↓</kbd> para escolher</span>
-          <span><kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[10px] text-slate-500">Enter</kbd> para abrir</span>
-          <span><kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[10px] text-slate-500">Ctrl K</kbd> abre de qualquer tela</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 px-4 py-1.5 text-[11px] text-slate-500">
+          <span><kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[11px] text-slate-500">↑</kbd> <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[11px] text-slate-500">↓</kbd> para escolher</span>
+          <span><kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[11px] text-slate-500">Enter</kbd> para abrir</span>
+          <span><kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[11px] text-slate-500">Ctrl K</kbd> abre de qualquer tela</span>
         </div>
       </div>
     </div>

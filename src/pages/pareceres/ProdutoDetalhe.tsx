@@ -163,7 +163,7 @@ export default function ProdutoDetalhe() {
             {erroContratos ? (
               <p className="text-xs text-status-red">Erro ao buscar contratos: {erroContratos.message}</p>
             ) : emContratos.length === 0 ? (
-              <p className="text-xs text-slate-400">Nenhum contrato do {HOSPITAIS[hospitalId].sigla} tem este código.</p>
+              <p className="text-xs text-slate-500">Nenhum contrato do {HOSPITAIS[hospitalId].sigla} tem este código.</p>
             ) : (
               <ul className="flex flex-col divide-y divide-slate-100">
                 {emContratos.map(({ item, contrato, ativo }) => {
@@ -181,7 +181,7 @@ export default function ProdutoDetalhe() {
                         </span>
                         <span className="flex shrink-0 flex-wrap items-center gap-2 text-xs text-slate-500">
                           {melhor && <span className="rounded-full bg-status-green-bg px-2 py-0.5 font-semibold text-status-green">menor preço</span>}
-                          <span className={`text-sm font-semibold ${ativo ? 'text-slate-800' : 'text-slate-400 line-through'}`}>
+                          <span className={`text-sm font-semibold ${ativo ? 'text-slate-800' : 'text-slate-500 line-through'}`}>
                             {item.precoUnitario > 0 ? MOEDA.format(item.precoUnitario) : 'sem preço'}
                           </span>
                           <span>/ {item.unidade.toLowerCase()}</span>
@@ -197,7 +197,7 @@ export default function ProdutoDetalhe() {
 
           <Secao titulo={`Solicitações e OCs deste produto (${doProduto.sols.length})`}>
             {doProduto.sols.length === 0 ? (
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 Nenhuma solicitação com este nome de produto no {HOSPITAIS[hospitalId].sigla}. A solicitação do SoulMV não traz o código — o casamento é pelo nome.
               </p>
             ) : (
@@ -213,7 +213,7 @@ export default function ProdutoDetalhe() {
                     </Link>
                     <span className="flex flex-wrap gap-1">
                       {(doProduto.ocsPorSol.get(s.id) ?? []).map((id) => (
-                        <Link key={id} to={`/ocs/ordens/${id}`} className="rounded-full bg-status-blue-bg px-1.5 py-0.5 font-mono text-[10px] font-semibold text-status-blue hover:underline">
+                        <Link key={id} to={`/ocs/ordens/${id}`} className="rounded-full bg-status-blue-bg px-1.5 py-0.5 font-mono text-[11px] font-semibold text-status-blue hover:underline">
                           OC {id}
                         </Link>
                       ))}
@@ -243,7 +243,7 @@ export default function ProdutoDetalhe() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-slate-400">Nenhuma sugestão cadastrada para esta categoria.</p>
+              <p className="text-xs text-slate-500">Nenhuma sugestão cadastrada para esta categoria.</p>
             )}
           </Secao>
         </aside>

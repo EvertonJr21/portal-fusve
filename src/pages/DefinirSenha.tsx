@@ -51,9 +51,9 @@ export default function DefinirSenha() {
       <p className="mb-6 text-sm text-slate-500">Escolha a senha da sua conta</p>
 
       {sucesso ? (
-        <p className="text-sm text-status-green">Senha definida com sucesso. Entrando...</p>
+        <p className="text-sm text-status-green">Senha definida com sucesso. Entrando…</p>
       ) : aguardandoSessao && !session ? (
-        <p className="text-sm text-slate-400">Carregando convite...</p>
+        <p className="text-sm text-slate-500">Carregando convite…</p>
       ) : !session ? (
         <p className="text-sm text-status-red">
           Link de convite inválido ou expirado. Peça pra quem administra o sistema enviar um novo

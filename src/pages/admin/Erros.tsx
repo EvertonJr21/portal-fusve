@@ -71,7 +71,7 @@ export default function Erros() {
                         {g.ocorrencias} {g.ocorrencias === 1 ? 'vez' : 'vezes'} · {g.usuarios.length} {g.usuarios.length === 1 ? 'pessoa' : 'pessoas'} · última {tempoRelativo(g.ultima)}
                       </span>
                     </span>
-                    <ChevronDown className={`h-4 w-4 shrink-0 text-slate-400 motion-safe:transition-transform ${on ? 'rotate-180' : ''}`} />
+                    <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 motion-safe:transition-transform ${on ? 'rotate-180' : ''}`} />
                   </button>
                   <Button variant="outline" size="sm" className="self-start" onClick={() => void resolver(g.ids, 'Marcar este erro como resolvido?')}>
                     Resolvido

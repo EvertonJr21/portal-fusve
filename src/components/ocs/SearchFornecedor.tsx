@@ -113,12 +113,12 @@ export function SearchFornecedor({ value, onChange, placeholder, uso, rotuloUso 
         <div className="flex items-center gap-1.5 rounded-md border border-slate-300 px-2 py-1.5 text-sm">
           <span className="min-w-0 flex-1">
             <span className="block truncate">{selecionado.nome}</span>
-            {selecionado.cnpj && <span className="block truncate text-[11px] text-slate-400">{selecionado.cnpj}</span>}
+            {selecionado.cnpj && <span className="block truncate text-[11px] text-slate-500">{selecionado.cnpj}</span>}
           </span>
           <button type="button" onClick={() => setAberto(true)} className="text-xs text-blue-700 hover:underline">
             trocar
           </button>
-          <button type="button" onClick={limpar} title="Remover fornecedor" className="text-slate-400 hover:text-status-red">
+          <button type="button" onClick={limpar} title="Remover fornecedor" className="text-slate-500 hover:text-status-red">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
@@ -145,12 +145,12 @@ export function SearchFornecedor({ value, onChange, placeholder, uso, rotuloUso 
       {aberto && (
         <div role="listbox" className="absolute z-30 mt-1 max-h-72 w-full overflow-y-auto rounded-md border border-slate-200 bg-white shadow-soft-lg">
           {!termo && resultados.length > 0 && (
-            <div className="px-3 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">Mais usados em {rotuloUso}</div>
+            <div className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">Mais usados em {rotuloUso}</div>
           )}
           {!termo && resultados.length === 0 ? (
-            <div className="px-3 py-2 text-xs text-slate-400">Digite o nome, código ou CNPJ do fornecedor...</div>
+            <div className="px-3 py-2 text-xs text-slate-500">Digite o nome, código ou CNPJ do fornecedor…</div>
           ) : termo && resultados.length === 0 ? (
-            <div className="px-3 py-2 text-xs text-slate-400">Nenhum fornecedor encontrado.</div>
+            <div className="px-3 py-2 text-xs text-slate-500">Nenhum fornecedor encontrado.</div>
           ) : (
             resultados.map((f, i) => {
               const vezes = uso?.get(f.id) ?? 0

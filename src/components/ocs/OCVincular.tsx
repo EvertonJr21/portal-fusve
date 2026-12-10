@@ -61,14 +61,14 @@ export function OCVincular({ oc, sols, hospitalId, onClose }: OCVincularProps) {
     >
       <input
         type="text"
-        placeholder="Buscar por produto ou nº da solicitação..."
+        placeholder="Buscar por produto ou nº da solicitação…"
         className="mb-3 w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm"
         value={busca}
         onChange={(e) => setBusca(e.target.value)}
         autoFocus
       />
       <div className="max-h-80 overflow-y-auto rounded-md border border-slate-200">
-        {filtradas.length === 0 && <p className="p-4 text-center text-sm text-slate-400">Nenhuma solicitação encontrada.</p>}
+        {filtradas.length === 0 && <p className="p-4 text-center text-sm text-slate-500">Nenhuma solicitação encontrada.</p>}
         {filtradas.map((s) => (
           <button
             key={s.id}

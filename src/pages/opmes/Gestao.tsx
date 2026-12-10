@@ -95,7 +95,7 @@ export default function Gestao() {
       <div className="flex flex-wrap items-center gap-2">
         <input
           type="text"
-          placeholder="Buscar por paciente ou fornecedor..."
+          placeholder="Buscar por paciente ou fornecedor…"
           className="w-full max-w-xs rounded-md border border-slate-300 px-2 py-1.5 text-sm"
           value={busca}
           onChange={(e) => {
@@ -174,7 +174,7 @@ export default function Gestao() {
             <tbody>
               {paginados.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-8 text-center text-sm text-slate-400">
+                  <td colSpan={6} className="px-3 py-8 text-center text-sm text-slate-500">
                     Nenhum OPME encontrado.
                   </td>
                 </tr>

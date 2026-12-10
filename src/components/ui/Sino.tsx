@@ -80,7 +80,7 @@ export function Sino({ variante = 'topo' }: SinoProps) {
         aria-label={`Avisos${novos.length ? ` — ${contar(novos.length, 'novo')}` : ''}`}
         className={
           variante === 'barra'
-            ? `relative flex w-16 flex-col items-center gap-1 rounded-xl py-2 text-[10.5px] font-semibold transition-colors ${aberto ? 'bg-claro/15 text-claro' : 'text-claro/60 hover:bg-claro/10 hover:text-claro'}`
+            ? `relative flex w-16 flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition-colors ${aberto ? 'bg-claro/15 text-claro' : 'text-claro/60 hover:bg-claro/10 hover:text-claro'}`
             : 'relative flex h-8 w-8 items-center justify-center rounded-md text-slate-500 hover:bg-slate-100 hover:text-slate-700'
         }
       >
@@ -88,7 +88,7 @@ export function Sino({ variante = 'topo' }: SinoProps) {
         {variante === 'barra' && 'Avisos'}
         {novos.length > 0 && (
           <span
-            className={`absolute flex h-4 min-w-4 items-center justify-center rounded-full bg-status-red px-1 text-[10px] font-bold leading-none text-white ${variante === 'barra' ? 'right-3 top-1' : '-right-0.5 -top-0.5'}`}
+            className={`absolute flex h-4 min-w-4 items-center justify-center rounded-full bg-status-red px-1 text-[11px] font-bold leading-none text-white ${variante === 'barra' ? 'right-3 top-1' : '-right-0.5 -top-0.5'}`}
           >
             {novos.length > 9 ? '9+' : novos.length}
           </span>
@@ -99,10 +99,10 @@ export function Sino({ variante = 'topo' }: SinoProps) {
         <div className={`absolute z-40 w-[min(22rem,calc(100vw-2rem))] animate-scale-in ${variante === 'barra' ? 'bottom-0 left-full ml-3' : 'right-0 mt-2'} overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft-lg`}>
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5">
             <span className="text-sm font-semibold text-slate-800">Avisos</span>
-            <span className="text-[11px] text-slate-400">hospital ativo</span>
+            <span className="text-[11px] text-slate-500">hospital ativo</span>
           </div>
           {alertas.length === 0 ? (
-            <p className="px-4 py-6 text-center text-sm text-slate-400">Nada pedindo atenção agora.</p>
+            <p className="px-4 py-6 text-center text-sm text-slate-500">Nada pedindo atenção agora.</p>
           ) : (
             <ul className="max-h-96 overflow-y-auto py-1">
               {alertas.map((a) => (

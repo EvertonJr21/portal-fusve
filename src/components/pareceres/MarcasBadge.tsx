@@ -59,13 +59,13 @@ export function MarcasBadge({ marcas, categoria, anexos = [], onAbrirAnexo }: Ma
                 >
                   {ICONE[categoria] ?? ''}
                   {m}
-                  <span className="inline-flex items-center gap-0.5 text-[10px] font-bold"><Paperclip className="h-3 w-3" aria-hidden="true" />{anexosDaMarca.length}</span>
+                  <span className="inline-flex items-center gap-0.5 text-[11px] font-bold"><Paperclip className="h-3 w-3" aria-hidden="true" />{anexosDaMarca.length}</span>
                 </button>
               }
             >
               {anexosDaMarca.map((a) => (
                 <DropdownItem key={a.id} onClick={() => onAbrirAnexo?.(a)}>
-                  <FileText className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" /> {a.nomeArquivo}
+                  <FileText className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" /> {a.nomeArquivo}
                 </DropdownItem>
               ))}
             </Dropdown>

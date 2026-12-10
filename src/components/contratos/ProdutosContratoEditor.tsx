@@ -137,7 +137,7 @@ export function ProdutosContratoEditor({ contratoId, produtos, onChange }: Produ
       <div ref={buscaRef} className="sticky -top-4 z-10 -mx-5 mb-3 border-b border-slate-200 bg-white/95 px-5 pb-3 pt-4 backdrop-blur-sm">
         <div className="mb-2 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <h4 className="text-xs font-bold uppercase tracking-wide text-slate-400">Produtos do contrato</h4>
+            <h3 className="text-xs font-bold uppercase tracking-wide text-slate-500">Produtos do contrato</h3>
             <p className="mt-0.5 text-xs text-slate-500">
               {produtos.length === 0 ? 'Nenhum item ainda' : `${produtos.length} ${produtos.length === 1 ? 'item' : 'itens'}`}
               {semPreco > 0 && <span className="ml-2 text-status-amber">· {semPreco} sem preço</span>}
@@ -167,7 +167,7 @@ export function ProdutosContratoEditor({ contratoId, produtos, onChange }: Produ
               fill="none"
               stroke="currentColor"
               strokeWidth="2"
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
             >
               <circle cx="11" cy="11" r="7" />
               <path strokeLinecap="round" d="M20 20l-3.5-3.5" />
@@ -203,7 +203,7 @@ export function ProdutosContratoEditor({ contratoId, produtos, onChange }: Produ
       {produtos.length === 0 ? (
         <div className="rounded-lg border-2 border-dashed border-slate-200 px-4 py-8 text-center">
           <p className="text-sm font-medium text-slate-600">Busque um produto acima pra adicionar ao contrato</p>
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-slate-500">
             Ou cole de uma vez a lista de códigos (e preços) da proposta do fornecedor em "Colar lista de códigos".
           </p>
         </div>
@@ -393,7 +393,7 @@ function ItemProduto({ indice, produto: p, doCatalogo, focar, onFocado, onCampo,
                 <span className="rounded bg-status-green-bg px-1.5 py-0.5 font-medium text-status-green">Catálogo</span>
                 <button
                   type="button"
-                  className="text-slate-400 hover:text-blue-600 hover:underline"
+                  className="text-slate-500 hover:text-blue-600 hover:underline"
                   onClick={() => setEditando(true)}
                   title="Editar código/descrição deste item"
                 >

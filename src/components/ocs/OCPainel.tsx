@@ -58,12 +58,12 @@ export function OCPainel({ linha, forn, hospitalId, onClose, onAcao }: OCPainelP
         <header className="flex items-start justify-between gap-3 border-b border-slate-100 px-5 py-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h3 className="font-mono text-base font-bold text-slate-800">OC {oc.id}</h3>
+              <h2 className="font-mono text-base font-bold text-slate-800">OC {oc.id}</h2>
               <BadgePrazo linha={linha} />
               {linha.prioridade && <BadgePrioridade prioridade={linha.prioridade} />}
             </div>
             <p className="mt-0.5 truncate text-sm text-slate-600">{oc.fornecedorNome}</p>
-            {aberta && linha.acao && <p className="mt-1 flex items-start gap-1 text-xs font-medium text-slate-700"><CornerDownRight className="mt-px h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />{linha.acao}</p>}
+            {aberta && linha.acao && <p className="mt-1 flex items-start gap-1 text-xs font-medium text-slate-700"><CornerDownRight className="mt-px h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" />{linha.acao}</p>}
           </div>
           <div className="flex shrink-0 items-center gap-1">
           <button
@@ -71,7 +71,7 @@ export function OCPainel({ linha, forn, hospitalId, onClose, onAcao }: OCPainelP
             onClick={() => navigate(`/ocs/ordens/${oc.id}`)}
             title="Abrir a página completa da OC"
             aria-label="Abrir página da OC"
-            className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-full p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-600"
           >
             <Maximize2 className="h-4 w-4" />
           </button>
@@ -79,7 +79,7 @@ export function OCPainel({ linha, forn, hospitalId, onClose, onAcao }: OCPainelP
             type="button"
             onClick={guarda.fechar}
             aria-label="Fechar"
-            className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-full p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-600"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -129,7 +129,7 @@ export function OCPainel({ linha, forn, hospitalId, onClose, onAcao }: OCPainelP
               ) : oc.solicitacaoId ? (
                 `#${oc.solicitacaoId}`
               ) : (
-                <span className="text-slate-400">não vinculada</span>
+                <span className="text-slate-500">não vinculada</span>
               )}
             </Info>
             <Info rotulo="Estoque">{oc.estoque || '—'}</Info>
@@ -163,12 +163,12 @@ export function OCPainel({ linha, forn, hospitalId, onClose, onAcao }: OCPainelP
           </dl>
 
           <section className="mt-5 rounded-lg border border-slate-200 p-3">
-            <h4 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-400">Registrar</h4>
+            <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-500">Registrar</h3>
             <RegistroOC oc={oc} hospitalId={hospitalId} alterado={guarda.alterado} marcar={guarda.marcar} limpar={guarda.limpar} />
           </section>
 
           <section className="mt-5">
-            <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">Linha do tempo</h4>
+            <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Linha do tempo</h3>
             <LinhaDoTempoOC linha={linha} />
           </section>
 
@@ -184,7 +184,7 @@ export function OCPainel({ linha, forn, hospitalId, onClose, onAcao }: OCPainelP
 function Info({ rotulo, children }: { rotulo: string; children: ReactNode }) {
   return (
     <div className="min-w-0">
-      <dt className="text-[11px] text-slate-400">{rotulo}</dt>
+      <dt className="text-[11px] text-slate-500">{rotulo}</dt>
       <dd className="mt-0.5 break-words text-slate-700">{children}</dd>
     </div>
   )

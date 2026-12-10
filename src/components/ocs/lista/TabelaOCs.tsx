@@ -161,13 +161,13 @@ function BlocoTabela(
               >
                 {o.id}
               </Link>
-              <div className="text-[11px] text-slate-400">{fmt(l.avaliacao.dataOC)}</div>
+              <div className="text-[11px] text-slate-500">{fmt(l.avaliacao.dataOC)}</div>
             </td>
             <td className="px-3 py-2 text-xs">
               <div className="truncate font-medium text-slate-800" title={o.fornecedorNome}>
                 {o.fornecedorNome}
               </div>
-              {o.estoque && <div className="truncate text-[11px] text-slate-400">{o.estoque}</div>}
+              {o.estoque && <div className="truncate text-[11px] text-slate-500">{o.estoque}</div>}
             </td>
             {tem('produto') && (
               <td className="px-3 py-2 text-xs">
@@ -193,7 +193,7 @@ function BlocoTabela(
                 {l.prioridade ? (
                   <>
                     <BadgePrioridade prioridade={l.prioridade} />
-                    <div className="line-clamp-2 text-[11px] leading-snug text-slate-500" title={l.acao}>
+                    <div className="line-clamp-2 text-xs leading-snug text-slate-500" title={l.acao}>
                       {l.acao}
                     </div>
                   </>
@@ -267,10 +267,10 @@ function Produto({ linha: l, onVincular }: { linha: LinhaOC; onVincular: (oc: OC
         <div className="line-clamp-2 leading-snug text-slate-700" title={l.sol.produto}>
           {l.sol.produto || '—'}
         </div>
-        <div className="text-[11px] text-slate-400">Sol. #{l.sol.id}</div>
+        <div className="text-[11px] text-slate-500">Sol. #{l.sol.id}</div>
       </>
     )
-  if (l.oc.solicitacaoId) return <span className="text-[11px] text-slate-400">Sol. #{l.oc.solicitacaoId}</span>
+  if (l.oc.solicitacaoId) return <span className="text-[11px] text-slate-500">Sol. #{l.oc.solicitacaoId}</span>
   return (
     <button
       type="button"
@@ -278,7 +278,7 @@ function Produto({ linha: l, onVincular }: { linha: LinhaOC; onVincular: (oc: OC
         e.stopPropagation()
         onVincular(l.oc)
       }}
-      className="text-[11px] text-slate-400 hover:text-blue-700 hover:underline"
+      className="text-[11px] text-slate-500 hover:text-blue-700 hover:underline"
     >
       + vincular solicitação
     </button>
@@ -343,7 +343,7 @@ function CelulaPrevisao({ linha: l, onPrevisao }: { linha: LinhaOC; onPrevisao: 
         type="button"
         onClick={() => setEditando(true)}
         title="Registrar a previsão do fornecedor"
-        className="whitespace-nowrap rounded border border-dashed border-slate-300 px-1.5 py-0.5 text-[11px] text-slate-400 hover:border-status-purple hover:text-status-purple"
+        className="whitespace-nowrap rounded border border-dashed border-slate-300 px-1.5 py-0.5 text-[11px] text-slate-500 hover:border-status-purple hover:text-status-purple"
       >
         + previsão
       </button>

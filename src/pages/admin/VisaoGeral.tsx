@@ -63,7 +63,7 @@ export default function VisaoGeral() {
               const Icone = a.nivel === 'alto' ? AlertTriangle : a.nivel === 'medio' ? ShieldAlert : Info
               const cor = a.nivel === 'alto' ? 'text-status-red bg-status-red-bg' : a.nivel === 'medio' ? 'text-status-amber bg-status-amber-bg' : 'text-status-blue bg-status-blue-bg'
               return (
-                <li key={a.texto} className="flex flex-col gap-2 rounded-lg border border-slate-100 p-3 sm:flex-row sm:items-center">
+                <li key={a.texto} className="flex flex-col gap-2 rounded-lg bg-slate-50 p-3 sm:flex-row sm:items-center">
                   <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${cor}`}>
                     <Icone className="h-4 w-4" />
                   </span>
@@ -132,7 +132,7 @@ export default function VisaoGeral() {
           ) : (
             <p className="text-sm text-slate-500">Nenhuma alteração em OCs ou contratos nos últimos 30 dias.</p>
           )}
-          <p className="mt-3 text-xs text-slate-400">Conta as alterações registradas automaticamente em OCs e contratos.</p>
+          <p className="mt-3 text-xs text-slate-500">Conta as alterações registradas automaticamente em OCs e contratos.</p>
         </section>
       </div>
 
@@ -145,7 +145,7 @@ export default function VisaoGeral() {
           {acessoModulo.map((m) => {
             const total = Math.max(1, m.editam + m.veem + m.sem)
             return (
-              <div key={m.chave} className="rounded-lg border border-slate-100 p-3">
+              <div key={m.chave} className="rounded-lg bg-slate-50 p-3">
                 <p className="text-sm font-medium text-slate-800">{m.label}</p>
                 <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-slate-100" role="img" aria-label={`${m.editam} editam, ${m.veem} só veem, ${m.sem} sem acesso`}>
                   <div className="bg-blue-700" style={{ width: `${(m.editam / total) * 100}%` }} />
@@ -158,7 +158,7 @@ export default function VisaoGeral() {
             )
           })}
         </div>
-        <p className="mt-3 text-xs text-slate-400">Administradores acessam tudo e não entram nessa conta.</p>
+        <p className="mt-3 text-xs text-slate-500">Administradores acessam tudo e não entram nessa conta.</p>
       </section>
     </>
   )

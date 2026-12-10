@@ -39,12 +39,12 @@ export function Modal({ title, onClose, children, footer, size = 'md', closeOnBa
         className={`flex max-h-[90vh] w-full ${SIZE_CLASS[size]} flex-col rounded-xl bg-white shadow-soft-lg animate-scale-in`}
       >
         <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-          <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
+          <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Fechar"
-            className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
+            className="rounded-full p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-600"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

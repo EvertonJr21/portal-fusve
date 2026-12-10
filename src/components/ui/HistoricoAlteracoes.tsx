@@ -18,21 +18,21 @@ export function HistoricoAlteracoes({ tabela, registroId, limite = 30 }: Props) 
   const itens = data ?? []
   return (
     <div>
-      <h4 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-400">Histórico de alterações</h4>
+      <h3 className="mb-2 text-xs font-bold uppercase tracking-wide text-slate-500">Histórico de alterações</h3>
       {itens.length === 0 ? (
-        <p className="text-xs text-slate-400">Nenhuma alteração registrada ainda.</p>
+        <p className="text-xs text-slate-500">Nenhuma alteração registrada ainda.</p>
       ) : (
         <ul className="flex flex-col gap-1.5">
           {itens.slice(0, limite).map((a) => (
             <li key={a.id} className="rounded-md border border-slate-100 bg-slate-50/60 px-2.5 py-1.5 text-xs">
               <div className="text-slate-700">{descreverAlteracao(a)}</div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-slate-500">
                 {dataHora(a.em)}
                 {a.userEmail && ` · ${a.userEmail}`}
               </div>
             </li>
           ))}
-          {itens.length > limite && <li className="text-[11px] text-slate-400">+ {itens.length - limite} alterações mais antigas</li>}
+          {itens.length > limite && <li className="text-[11px] text-slate-500">+ {itens.length - limite} alterações mais antigas</li>}
         </ul>
       )}
     </div>

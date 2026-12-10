@@ -73,7 +73,7 @@ function novoHeader(hospitalId: HospitalId): ContratoHeader {
 
 const inputClass = 'rounded-md border border-slate-300 px-2 py-1.5 text-sm'
 const labelClass = 'flex flex-col gap-1 text-sm'
-const sectionTitleClass = 'mb-2 text-xs font-bold uppercase tracking-wide text-slate-400'
+const sectionTitleClass = 'mb-2 text-xs font-bold uppercase tracking-wide text-slate-500'
 
 export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFormProps) {
   const isNovo = !contrato
@@ -260,7 +260,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
       <form id="contrato-form" onSubmit={handleSubmit} className="flex flex-col gap-6">
         {/* Cabeçalho */}
         <section>
-          <h4 className={sectionTitleClass}>Cabeçalho</h4>
+          <h3 className={sectionTitleClass}>Cabeçalho</h3>
           <label className={`${labelClass} mb-3`}>
             <span className="font-medium text-slate-700">Título do contrato/acordo</span>
             <input
@@ -320,7 +320,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
 
         {/* Fornecedor */}
         <section>
-          <h4 className={sectionTitleClass}>Fornecedor</h4>
+          <h3 className={sectionTitleClass}>Fornecedor</h3>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             <label className={`${labelClass} col-span-2`}>
               <span className="font-medium text-slate-700">Nome / Razão Social *</span>
@@ -376,7 +376,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
 
         {/* Logística */}
         <section>
-          <h4 className={sectionTitleClass}>Logística</h4>
+          <h3 className={sectionTitleClass}>Logística</h3>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
             <label className={labelClass}>
               <span className="font-medium text-slate-700">Frete</span>
@@ -417,7 +417,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
 
         {/* Comercial */}
         <section>
-          <h4 className={sectionTitleClass}>Condições Comerciais e Renovação</h4>
+          <h3 className={sectionTitleClass}>Condições Comerciais e Renovação</h3>
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <label className={labelClass}>
               <span className="font-medium text-slate-700">Condição de pagamento</span>
@@ -452,7 +452,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
 
         {/* Contrato assinado (PDF) — item 98 */}
         <section>
-          <h4 className={sectionTitleClass}>Contrato assinado (PDF)</h4>
+          <h3 className={sectionTitleClass}>Contrato assinado (PDF)</h3>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <label className="cursor-pointer rounded-md border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50">
               {pdfNovo || (header.pdfPath && !pdfRemover) ? 'Trocar arquivo' : 'Anexar PDF'}
@@ -479,7 +479,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
                 </button>
               </>
             ) : (
-              <span className="text-xs text-slate-400">{pdfRemover ? 'O PDF será desvinculado ao salvar.' : 'Nenhum arquivo anexado.'}</span>
+              <span className="text-xs text-slate-500">{pdfRemover ? 'O PDF será desvinculado ao salvar.' : 'Nenhum arquivo anexado.'}</span>
             )}
           </div>
         </section>

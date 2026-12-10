@@ -206,15 +206,15 @@ export default function FornecedorDetalhe() {
             }
           >
             {abertas.length === 0 ? (
-              <p className="text-xs text-slate-400">Nenhuma OC aberta com este fornecedor no {HOSPITAIS[hospitalId].sigla}.</p>
+              <p className="text-xs text-slate-500">Nenhuma OC aberta com este fornecedor no {HOSPITAIS[hospitalId].sigla}.</p>
             ) : (
               <ul className="flex flex-col divide-y divide-slate-100">
                 {abertas.slice(0, LIMITE_ABERTAS).map((l) => (
                   <li key={l.oc.id}>
                     <Link to={`/ocs/ordens/${l.oc.id}`} className="flex flex-col gap-1 py-2.5 hover:text-blue-700 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
-                      <span className="min-w-0">
+                      <span className="flex min-w-0 items-baseline">
                         <span className="whitespace-nowrap font-mono text-sm font-semibold text-slate-800">OC {l.oc.id}</span>
-                        <span className="ml-2 truncate text-xs text-slate-500">{l.sol?.produto ?? l.oc.sit}</span>
+                        <span className="ml-2 min-w-0 truncate text-xs text-slate-500">{l.sol?.produto ?? l.oc.sit}</span>
                       </span>
                       <span className="flex shrink-0 flex-wrap items-center gap-2 text-xs text-slate-500">
                         {l.oc.previsaoForn ? <span>prev. {l.oc.previsaoForn}</span> : <span className="text-status-amber">sem previsão</span>}
@@ -230,22 +230,22 @@ export default function FornecedorDetalhe() {
 
           <Secao titulo="Desempenho de entrega">
             {!r ? (
-              <p className="text-xs text-slate-400">Nenhuma OC deste fornecedor no hospital ativo.</p>
+              <p className="text-xs text-slate-500">Nenhuma OC deste fornecedor no hospital ativo.</p>
             ) : (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
-                <KpiCard label="OTIF" value={formatarPct(r.otif)} sub={`${r.perfeitas} de ${r.avaliadas}`} tone={tomPct(r.otif)} />
-                <KpiCard label="No prazo" value={formatarPct(r.onTime)} tone={tomPct(r.onTime)} />
-                <KpiCard label="Completa (por OC)" value={formatarPct(r.inFull)} tone={tomPct(r.inFull)} />
-                <KpiCard label="Tempo de entrega" value={formatarDias(r.leadTimeMediana)} sub={`mediana · P90 ${formatarDias(r.leadTimeP90)}`} tone="blue" />
-                <KpiCard label="Previsões cumpridas" value={formatarPct(previsao.pct)} sub={`${previsao.total} com previsão`} tone={tomPct(previsao.pct)} />
-                <KpiCard label="Abertas vencidas" value={r.abertasVencidas} sub={`${r.abertasNoPrazo} abertas no prazo`} tone={r.abertasVencidas ? 'red' : 'gray'} />
+                <KpiCard embutido label="OTIF" value={formatarPct(r.otif)} sub={`${r.perfeitas} de ${r.avaliadas}`} tone={tomPct(r.otif)} />
+                <KpiCard embutido label="No prazo" value={formatarPct(r.onTime)} tone={tomPct(r.onTime)} />
+                <KpiCard embutido label="Completa (por OC)" value={formatarPct(r.inFull)} tone={tomPct(r.inFull)} />
+                <KpiCard embutido label="Tempo de entrega" value={formatarDias(r.leadTimeMediana)} sub={`mediana · P90 ${formatarDias(r.leadTimeP90)}`} tone="blue" />
+                <KpiCard embutido label="Previsões cumpridas" value={formatarPct(previsao.pct)} sub={`${previsao.total} com previsão`} tone={tomPct(previsao.pct)} />
+                <KpiCard embutido label="Abertas vencidas" value={r.abertasVencidas} sub={`${r.abertasNoPrazo} abertas no prazo`} tone={r.abertasVencidas ? 'red' : 'gray'} />
               </div>
             )}
           </Secao>
 
           <Secao titulo={`Entregas recentes (${entregues.length})`}>
             {entregues.length === 0 ? (
-              <p className="text-xs text-slate-400">Nenhuma entrega registrada ainda.</p>
+              <p className="text-xs text-slate-500">Nenhuma entrega registrada ainda.</p>
             ) : (
               <ul className="flex flex-col divide-y divide-slate-100">
                 {entregues.slice(0, LIMITE_ENTREGUES).map((a) => {
@@ -259,7 +259,7 @@ export default function FornecedorDetalhe() {
                           <span className="text-slate-500">{st.label}</span>
                           {a.inFull === false && <span className="text-status-amber">· fracionada</span>}
                         </span>
-                        <span className="flex flex-wrap gap-3 text-slate-400">
+                        <span className="flex flex-wrap gap-3 text-slate-500">
                           <span>Prometida {fmt(a.dataPrometida)}</span>
                           <span>
                             Entrada {fmt(a.dataEntrega)} ({ORIGEM_ENTREGA[a.oc.dataEntregaOrigem ?? 'estimada']})
@@ -306,7 +306,7 @@ export default function FornecedorDetalhe() {
 
           <Secao titulo={`Contratos e acordos (${contratosForn.length})`}>
             {contratosForn.length === 0 ? (
-              <p className="text-xs text-slate-400">Nenhum contrato com este fornecedor (casamento por CNPJ ou nome).</p>
+              <p className="text-xs text-slate-500">Nenhum contrato com este fornecedor (casamento por CNPJ ou nome).</p>
             ) : (
               <ul className="flex flex-col divide-y divide-slate-100">
                 {contratosForn.map((c) => {
@@ -336,15 +336,15 @@ export default function FornecedorDetalhe() {
 
           <Secao titulo="Cirurgias com OPME">
             {opmesForn.length === 0 ? (
-              <p className="text-xs text-slate-400">Nenhuma cirurgia com OPME deste fornecedor no {HOSPITAIS[hospitalId].sigla}.</p>
+              <p className="text-xs text-slate-500">Nenhuma cirurgia com OPME deste fornecedor no {HOSPITAIS[hospitalId].sigla}.</p>
             ) : (
               <ul className="flex flex-col divide-y divide-slate-100">
                 {opmesForn.map((o) => (
                   <li key={o.id}>
                     <Link to={`/opmes/${o.id}`} className="flex items-center justify-between gap-2 py-2 text-sm hover:text-blue-700">
-                      <span className="min-w-0">
-                        <span className="font-medium text-slate-800">{dataISO(o.dataCirurgia)}</span>
-                        <span className="ml-2 truncate text-xs text-slate-500">{o.paciente}</span>
+                      <span className="flex min-w-0 items-baseline">
+                        <span className="whitespace-nowrap font-medium text-slate-800">{dataISO(o.dataCirurgia)}</span>
+                        <span className="ml-2 min-w-0 truncate text-xs text-slate-500">{o.paciente}</span>
                       </span>
                       <Badge tone={STATUS_OPME_TONE[o.status]}>{STATUS_OPME_LABEL[o.status]}</Badge>
                     </Link>

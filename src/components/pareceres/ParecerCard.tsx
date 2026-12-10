@@ -27,7 +27,7 @@ export function ParecerCard({ produto, parecer, marcasSugeridas }: ParecerCardPr
         </span>
         <div className="min-w-0">
           <div className="text-sm font-semibold text-slate-800">{produto.nome}</div>
-          <div className="text-xs text-slate-400">{produto.cat}</div>
+          <div className="text-xs text-slate-500">{produto.cat}</div>
         </div>
         {parecer && (
           <Link
@@ -84,7 +84,7 @@ export function ParecerCard({ produto, parecer, marcasSugeridas }: ParecerCardPr
                 {CATEGORIAS_MARCA.map(({ key, label, descricao }) => (
                   <div key={key}>
                     <div className="mb-1 text-xs font-semibold text-slate-600">
-                      {label} <span className="font-normal text-slate-400">— {descricao}</span>
+                      {label} <span className="font-normal text-slate-500">— {descricao}</span>
                     </div>
                     <MarcasBadge marcas={parecer![key]} categoria={key} anexos={anexos} onAbrirAnexo={(a) => abrirAnexo.abrir(a.pdfPath)} />
                   </div>
@@ -97,7 +97,7 @@ export function ParecerCard({ produto, parecer, marcasSugeridas }: ParecerCardPr
             )}
             {parecer!.observacao && (
               <div className="flex gap-1.5 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
-                <StickyNote className="mt-px h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" /> {parecer!.observacao}
+                <StickyNote className="mt-px h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" /> {parecer!.observacao}
               </div>
             )}
           </div>

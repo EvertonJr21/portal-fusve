@@ -234,7 +234,7 @@ export default function TabelaMestre() {
         </select>
         <input
           type="text"
-          placeholder="Buscar por título, fornecedor ou CNPJ..."
+          placeholder="Buscar por título, fornecedor ou CNPJ…"
           className="min-w-0 flex-1 basis-48 rounded-md border border-slate-300 px-2 py-1.5 text-sm"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
@@ -255,7 +255,7 @@ export default function TabelaMestre() {
                     {c.titulo || c.fornecedorNome}
                   </Link>
                   {c.titulo && <div className="truncate text-xs text-slate-600">{c.fornecedorNome}</div>}
-                  <div className="text-[11px] text-slate-400">
+                  <div className="text-[11px] text-slate-500">
                     {c.tipo} · {c.hospitalId === 'ambos' ? 'Ambos' : HOSPITAIS[c.hospitalId].sigla}
                   </div>
                 </div>
@@ -305,9 +305,9 @@ export default function TabelaMestre() {
                       {c.fornecedorNome}
                     </Link>
                   )}
-                  {c.fornecedorCnpj && <div className="text-[11px] text-slate-400">{c.fornecedorCnpj}</div>}
+                  {c.fornecedorCnpj && <div className="text-[11px] text-slate-500">{c.fornecedorCnpj}</div>}
                   {!!comodatos?.get(c.id) && (
-                    <span className="mt-0.5 inline-block rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-medium text-violet-700">
+                    <span className="mt-0.5 inline-block rounded bg-violet-50 px-1.5 py-0.5 text-[11px] font-medium text-violet-700">
                       {comodatos.get(c.id)} equip. em comodato
                     </span>
                   )}

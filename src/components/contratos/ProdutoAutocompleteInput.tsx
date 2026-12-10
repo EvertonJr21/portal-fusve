@@ -150,9 +150,9 @@ export function ProdutoAutocompleteInput({
             style={{ top: pos.top, bottom: pos.bottom, left: pos.left, width: pos.width }}
             className="fixed z-[60] max-h-72 overflow-y-auto rounded-md border border-slate-200 bg-white text-sm shadow-soft-lg"
           >
-            {isLoading && <div className="px-3 py-2 text-xs text-slate-400">Carregando catálogo…</div>}
+            {isLoading && <div className="px-3 py-2 text-xs text-slate-500">Carregando catálogo…</div>}
             {!isLoading && resultados.length === 0 && (
-              <div className="px-3 py-2 text-xs text-slate-400">
+              <div className="px-3 py-2 text-xs text-slate-500">
                 Nenhum produto do catálogo encontrado — o texto digitado será mantido.
               </div>
             )}
@@ -171,10 +171,10 @@ export function ProdutoAutocompleteInput({
                   i === ativo ? 'bg-blue-50' : 'hover:bg-slate-50'
                 }`}
               >
-                <span className="w-12 shrink-0 font-mono text-xs text-slate-400">{p.cod}</span>
+                <span className="w-12 shrink-0 font-mono text-xs text-slate-500">{p.cod}</span>
                 <span>
                   <div className="text-slate-800">{destacar(p.nome, termo)}</div>
-                  <div className="text-[11px] text-slate-400">{p.cat}</div>
+                  <div className="text-[11px] text-slate-500">{p.cat}</div>
                 </span>
               </button>
             ))}

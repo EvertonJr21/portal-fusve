@@ -83,7 +83,7 @@ export default function RankingFornecedores() {
         </select>
         <input
           type="text"
-          placeholder="Buscar fornecedor..."
+          placeholder="Buscar fornecedor…"
           className="min-w-48 flex-1 rounded-md border border-slate-300 px-2 py-1.5 text-sm"
           value={busca}
           onChange={(e) => setBusca(e.target.value)}
@@ -116,7 +116,7 @@ export default function RankingFornecedores() {
           <tbody>
             {filtrados.map((d, i) => (
               <tr key={d.fornecedorId} className="border-t border-slate-100 hover:bg-slate-50">
-                <td className="px-3 py-2 text-xs text-slate-400">{i + 1}</td>
+                <td className="px-3 py-2 text-xs text-slate-500">{i + 1}</td>
                 <td className="px-3 py-2 text-xs">
                   {d.fornecedorId ? (
                     <Link to={`/ocs/fornecedores/${d.fornecedorId}`} className="font-medium text-blue-700 hover:underline">

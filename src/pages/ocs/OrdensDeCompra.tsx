@@ -222,7 +222,7 @@ function TelaOrdensDeCompra() {
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Ordens de Compra</h1>
           <p className="text-sm text-slate-500">
             {isLoading
-              ? 'Carregando...'
+              ? 'Carregando…'
               : `${contar(abertas, 'aberta')} · ${contagem.acao} ${plural(contagem.acao, 'precisa', 'precisam')} de ação · ${contar(contagem.vencidas, 'vencida')}`}
           </p>
         </div>
@@ -263,7 +263,7 @@ function TelaOrdensDeCompra() {
           )
         })}
       </nav>
-      {visaoAtual && <p className="-mt-2 text-xs text-slate-400">{visaoAtual.dica}</p>}
+      {visaoAtual && <p className="-mt-2 text-xs text-slate-500">{visaoAtual.dica}</p>}
 
       <BarraFiltrosOC
         filtros={estado.filtros}
@@ -346,7 +346,7 @@ function TelaOrdensDeCompra() {
             totalItems={grupos ? grupos.length : daVisao.length}
             onPageChange={setPagina}
           />
-          {grupos && <p className="-mt-2 text-xs text-slate-400">Agrupado: a paginação conta fornecedores.</p>}
+          {grupos && <p className="-mt-2 text-xs text-slate-500">Agrupado: a paginação conta fornecedores.</p>}
         </>
       )}
 

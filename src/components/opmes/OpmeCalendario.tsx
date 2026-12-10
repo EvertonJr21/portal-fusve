@@ -46,7 +46,7 @@ export function OpmeCalendario({ modo, referencia, opmesPorDia, nomeFornecedor, 
     <div className="overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-soft-sm">
       <div className={`grid-cols-7 border-b border-slate-100 bg-slate-50 ${semana ? 'hidden md:grid' : 'grid'}`}>
         {DIAS_SEMANA.map((d) => (
-          <div key={d} className="px-1 py-2 text-center text-[10px] font-bold uppercase tracking-wide text-slate-500 md:px-2 md:text-[11px]">
+          <div key={d} className="px-1 py-2 text-center text-[11px] font-bold uppercase tracking-wide text-slate-500 md:px-2 md:text-[11px]">
             {d}
           </div>
         ))}
@@ -142,10 +142,10 @@ export function OpmeCalendario({ modo, referencia, opmesPorDia, nomeFornecedor, 
                     <span className="min-w-0 flex-1">
                       <span className="block truncate">{o.paciente}</span>
                       {semana && (
-                        <span className="block truncate text-[10px] font-normal text-slate-500">{nomeFornecedor(o.fornecedorId)}</span>
+                        <span className="block truncate text-[11px] font-normal text-slate-500">{nomeFornecedor(o.fornecedorId)}</span>
                       )}
                     </span>
-                    <GripVertical className="mt-0.5 hidden h-3 w-3 shrink-0 text-slate-400 opacity-0 group-hover:opacity-100 md:block" />
+                    <GripVertical className="mt-0.5 hidden h-3 w-3 shrink-0 text-slate-500 opacity-0 group-hover:opacity-100 md:block" />
                   </span>
                 ))}
                 {!semana && opmesDoDia.length > 3 && (
@@ -222,7 +222,7 @@ function ListaDoDia({ data, x, y, opmes, nomeFornecedor, onAbrir, onFechar }: Li
       >
         <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2">
           <span className="text-sm font-semibold text-slate-800">{titulo.charAt(0).toUpperCase() + titulo.slice(1)}</span>
-          <button type="button" onClick={onFechar} aria-label="Fechar" className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
+          <button type="button" onClick={onFechar} aria-label="Fechar" className="rounded p-1 text-slate-500 hover:bg-slate-100 hover:text-slate-600">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>

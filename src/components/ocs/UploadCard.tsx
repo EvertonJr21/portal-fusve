@@ -1,3 +1,4 @@
+import { Loader2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 
 export type UploadStatus = { state: 'idle' | 'processing' | 'done' | 'warn' | 'error'; message?: string }
@@ -84,14 +85,14 @@ export function UploadCard({
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-medium ${STATUS_BADGE_CLASS[status.state]}`}
           >
-            {status.state === 'processing' && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-status-blue" />}
+            {status.state === 'processing' && <Loader2 className="h-3.5 w-3.5 animate-spin text-status-blue" aria-hidden="true" />}
             {STATUS_LABEL[status.state]}
           </span>
         )}
       </div>
 
       <div>
-        <h3 className="text-sm font-semibold text-slate-800">{title}</h3>
+        <h2 className="text-sm font-semibold text-slate-800">{title}</h2>
         <p className="mt-0.5 text-xs text-slate-500">{description}</p>
       </div>
 
@@ -111,13 +112,13 @@ export function UploadCard({
             e.target.value = ''
           }}
         />
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-5 w-5 text-slate-400">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-5 w-5 text-slate-500">
           <path strokeLinecap="round" strokeLinejoin="round" d="M12 16V4m0 0L7 9m5-5l5 5M5 20h14" />
         </svg>
         <span className="text-xs font-medium text-slate-600">
           <span className="text-blue-700 group-hover:underline">{multiple ? 'Escolher arquivos' : 'Escolher arquivo'}</span> ou arraste aqui
         </span>
-        <span className="text-[11px] text-slate-400">{filenameHint}</span>
+        <span className="text-[11px] text-slate-500">{filenameHint}</span>
       </label>
 
       {status.message && (

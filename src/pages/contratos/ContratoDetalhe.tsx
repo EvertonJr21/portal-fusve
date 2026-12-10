@@ -58,9 +58,9 @@ function DatasChave({ c }: { c: ContratoHeader }) {
   return (
     <section className="rounded-xl border border-slate-200/80 bg-white p-4 shadow-soft-sm md:p-5">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
-          <CalendarClock className="h-4 w-4 text-slate-400" /> Vigência e datas-chave
-        </h3>
+        <h2 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+          <CalendarClock className="h-4 w-4 text-slate-500" /> Vigência e datas-chave
+        </h2>
         <VigenciaBadge contrato={c} />
       </div>
       {m.pctDecorrido !== null && (
@@ -68,7 +68,7 @@ function DatasChave({ c }: { c: ContratoHeader }) {
           <div className="h-2 overflow-hidden rounded-full bg-slate-100">
             <div className={`h-full rounded-full ${barra}`} style={{ width: `${m.pctDecorrido}%` }} />
           </div>
-          <div className="mt-1 text-[11px] text-slate-400">
+          <div className="mt-1 text-[11px] text-slate-500">
             {m.pctDecorrido}% do prazo decorrido · {m.duracaoDias} dias de vigência
           </div>
         </div>
@@ -155,7 +155,7 @@ export default function ContratoDetalhe() {
         <p className="text-sm text-slate-600">
           Contrato não encontrado no {HOSPITAIS[hospitalId].sigla}. Ele pode ser do outro hospital ou ter sido excluído.
         </p>
-        <Link to="/contratos" className="text-sm font-medium text-blue-700 hover:underline">
+        <Link to="/contratos" className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:underline">
           <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar para a tabela mestre
         </Link>
       </div>
@@ -385,7 +385,7 @@ export default function ContratoDetalhe() {
                     )}
                   </ul>
                 ) : (
-                  <p className="text-xs text-slate-400">Nenhum contato cadastrado.</p>
+                  <p className="text-xs text-slate-500">Nenhum contato cadastrado.</p>
                 )}
                 {entregas && (
                   <Link to={`/ocs/fornecedores/${entregas.fornId}`} className="text-xs font-medium text-blue-700 hover:underline">
@@ -405,7 +405,7 @@ export default function ContratoDetalhe() {
                   <span className="truncate text-slate-700">{c.pdfNome || 'Contrato assinado.pdf'}</span>
                 </button>
               ) : (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500">
                   Sem PDF do contrato assinado.{' '}
                   <button type="button" onClick={() => setEditando(true)} className="font-medium text-blue-700 hover:underline">
                     Anexar
@@ -421,7 +421,7 @@ export default function ContratoDetalhe() {
         <section className="flex flex-col gap-3">
           {produtos.length > 5 && (
             <label className="flex max-w-md items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-1.5">
-              <Search className="h-4 w-4 text-slate-400" />
+              <Search className="h-4 w-4 text-slate-500" />
               <input
                 value={buscaProduto}
                 onChange={(e) => setBuscaProduto(e.target.value)}
@@ -456,7 +456,7 @@ export default function ContratoDetalhe() {
                       <td className="px-3 py-2 font-mono text-xs text-slate-600"><Valor>{p.codSoulmv}</Valor></td>
                       <td className="min-w-[16rem] px-3 py-2 text-slate-800">
                         {p.descricao}
-                        {p.sku && <div className="text-[11px] text-slate-400">SKU {p.sku}</div>}
+                        {p.sku && <div className="text-[11px] text-slate-500">SKU {p.sku}</div>}
                       </td>
                       <td className="px-3 py-2 text-xs text-slate-600"><Valor>{p.unidade}</Valor></td>
                       <td className="whitespace-nowrap px-3 py-2 text-right font-medium">
@@ -471,7 +471,7 @@ export default function ContratoDetalhe() {
                           <Link
                             to={`/pareceres/produto/${encodeURIComponent(p.codSoulmv)}`}
                             title="Ver o produto: parecer técnico, outros contratos e solicitações"
-                            className="inline-flex text-slate-400 hover:text-blue-700"
+                            className="inline-flex text-slate-500 hover:text-blue-700"
                           >
                             <Stethoscope className="h-4 w-4" />
                           </Link>

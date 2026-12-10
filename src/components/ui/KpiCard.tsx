@@ -28,18 +28,20 @@ interface KpiCardProps {
   tone?: KpiTone
   active?: boolean
   onClick?: () => void
+  /** Dentro de outro cartão: fundo cinza-claro sem borda, pra não virar cartão dentro de cartão. */
+  embutido?: boolean
 }
 
-export function KpiCard({ label, value, sub, tone = 'gray', active, onClick }: KpiCardProps) {
+export function KpiCard({ label, value, sub, tone = 'gray', active, onClick, embutido }: KpiCardProps) {
   const Tag = onClick ? 'button' : 'div'
   return (
     <Tag
       type={onClick ? 'button' : undefined}
       onClick={onClick}
       aria-pressed={onClick ? !!active : undefined}
-      className={`flex flex-col gap-1 rounded-xl border bg-white p-4 text-left transition-[border-color,box-shadow] duration-150 ${
-        active ? 'border-blue-300 ring-2 ring-blue-500/20' : 'border-slate-200'
-      } ${onClick ? 'cursor-pointer hover:border-slate-300 hover:shadow-soft-md' : ''}`}
+      className={`flex flex-col gap-1 border p-4 text-left transition-[border-color,box-shadow] duration-150 ${
+        embutido ? 'rounded-lg bg-slate-50' : 'rounded-xl bg-white'
+      } ${active ? 'border-blue-300 ring-2 ring-blue-500/20' : embutido ? 'border-transparent' : 'border-slate-200'} ${onClick ? 'cursor-pointer hover:border-slate-300 hover:shadow-soft-md' : ''}`}
     >
       <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
         <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT_CLASS[tone]}`} aria-hidden="true" />

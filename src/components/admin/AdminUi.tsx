@@ -20,7 +20,7 @@ export function Avatar({ email, tamanho = 'md' }: { email: string; tamanho?: 'md
 }
 
 export function SeloStatus({ status }: { status: StatusConta | null }) {
-  if (!status) return <span className="text-xs text-slate-400">—</span>
+  if (!status) return <span className="text-xs text-slate-500">—</span>
   const s = STATUS_CONTA[status]
   return (
     <span title={s.descricao} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${s.tom}`}>

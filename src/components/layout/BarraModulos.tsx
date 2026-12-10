@@ -11,7 +11,7 @@ function Contador({ valor, className }: { valor: number; className: string }) {
   if (!valor) return null
   return (
     <span
-      className={`absolute flex h-4 min-w-4 items-center justify-center rounded-full bg-status-red px-1 text-[10px] font-bold leading-none text-white ${className}`}
+      className={`absolute flex h-4 min-w-4 items-center justify-center rounded-full bg-status-red px-1 text-[11px] font-bold leading-none text-white ${className}`}
     >
       {valor > 99 ? '99+' : valor}
     </span>
@@ -33,11 +33,11 @@ export function BarraModulos() {
   const noAdmin = pathname === '/admin' || pathname.startsWith('/admin/')
 
   const itemClasse = (selecionado: boolean) =>
-    `relative flex w-16 flex-col items-center gap-1 rounded-xl py-2 text-[10.5px] font-semibold transition-colors ${
+    `relative flex w-16 flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition-colors ${
       selecionado ? 'bg-claro/15 text-claro' : 'text-claro/60 hover:bg-claro/10 hover:text-claro'
     }`
   const itemCelular = (selecionado: boolean) =>
-    `relative flex min-w-0 flex-1 flex-col items-center gap-0.5 py-1.5 text-[10.5px] font-semibold ${
+    `relative flex min-w-0 flex-1 flex-col items-center gap-0.5 py-1.5 text-[11px] font-semibold ${
       selecionado ? 'text-blue-700' : 'text-slate-500'
     }`
 

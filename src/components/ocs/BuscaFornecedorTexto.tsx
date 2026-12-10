@@ -113,7 +113,7 @@ export function BuscaFornecedorTexto({
       />
       {mostrar && (
         <ul role="listbox" className="absolute left-0 right-0 z-30 mt-1 max-h-72 overflow-y-auto rounded-lg border border-slate-200 bg-white py-1 shadow-soft-lg">
-          {!termo && <li className="px-3 pb-1 pt-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">Mais usados em {rotuloUso}</li>}
+          {!termo && <li className="px-3 pb-1 pt-1.5 text-[11px] font-bold uppercase tracking-wide text-slate-500">Mais usados em {rotuloUso}</li>}
           {opcoes.map((f, i) => {
             const vezes = uso.get(f.id) ?? 0
             return (

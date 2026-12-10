@@ -7,8 +7,8 @@ const PRAZO_CLASS: Record<StatusPrazoLista, string> = {
   urgente: 'bg-status-amber-bg text-status-amber',
   ok: 'bg-status-gray-bg text-status-gray',
   entregue: 'bg-status-green-bg text-status-green',
-  cancelada: 'bg-status-gray-bg text-slate-400',
-  sem_data: 'bg-status-gray-bg text-slate-400',
+  cancelada: 'bg-status-gray-bg text-slate-500',
+  sem_data: 'bg-status-gray-bg text-slate-500',
 }
 
 /** Badge de prazo — data prometida (contrato ou padrão), com o institucional no tooltip. */

@@ -146,7 +146,7 @@ export default function LinksPareceres() {
               </ul>
             </section>
           )}
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-slate-500">
             Os PDFs das marcas abrem pela Edge Function <code>consulta-pareceres-pdf</code> — sem ela publicada, a lista aparece mas o PDF não abre.
           </p>
         </>

@@ -52,8 +52,8 @@ export function MenuUsuario({ variante = 'topo' }: MenuUsuarioProps) {
         <div className={`absolute z-40 w-60 animate-scale-in overflow-hidden rounded-xl border border-slate-200 bg-white shadow-soft-lg ${variante === 'barra' ? 'bottom-0 left-full ml-3' : 'right-0 mt-2'}`}>
           <div className="border-b border-slate-100 px-3 py-2.5">
             <div className="truncate text-sm font-semibold text-slate-800">{nome}</div>
-            <div className="truncate text-xs text-slate-400">{email}</div>
-            {perfil?.role === 'admin' && <div className="mt-1 text-[10px] font-bold uppercase tracking-wide text-status-blue">Administrador</div>}
+            <div className="truncate text-xs text-slate-500">{email}</div>
+            {perfil?.role === 'admin' && <div className="mt-1 text-[11px] font-bold uppercase tracking-wide text-status-blue">Administrador</div>}
           </div>
           <button type="button" className={itemClass} onClick={alternar}>
             {tema === 'escuro' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}

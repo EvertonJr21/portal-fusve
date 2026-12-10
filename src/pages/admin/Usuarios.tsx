@@ -137,7 +137,7 @@ export default function Usuarios() {
         <div className="flex gap-2">
           <label className="relative min-w-0 flex-1 lg:w-64 lg:flex-none">
             <span className="sr-only">Buscar por e-mail</span>
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-400" />
+            <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-slate-500" />
             <input
               type="search"
               value={busca}
@@ -200,8 +200,8 @@ export default function Usuarios() {
                         <span
                           key={m.chave}
                           title={`${m.label}: ${m.nivel === 'editar' ? 'ver e editar' : m.nivel === 'ver' ? 'só ver' : 'sem acesso'}`}
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold ${
-                            m.nivel === 'editar' ? 'bg-blue-700 text-white' : m.nivel === 'ver' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-400 line-through'
+                          className={`rounded px-1.5 py-0.5 text-[11px] font-bold ${
+                            m.nivel === 'editar' ? 'bg-blue-700 text-white' : m.nivel === 'ver' ? 'bg-blue-100 text-blue-800' : 'bg-slate-100 text-slate-500 line-through'
                           }`}
                         >
                           {rotuloCurto(m.chave)}
@@ -258,7 +258,7 @@ export default function Usuarios() {
 
       <p className="text-xs text-slate-500">
         Legenda dos módulos: <span className="rounded bg-blue-700 px-1 font-bold text-white">azul</span> ver e editar ·{' '}
-        <span className="rounded bg-blue-100 px-1 font-bold text-blue-800">claro</span> só ver · <span className="rounded bg-slate-100 px-1 text-slate-400 line-through">riscado</span> sem acesso.
+        <span className="rounded bg-blue-100 px-1 font-bold text-blue-800">claro</span> só ver · <span className="rounded bg-slate-100 px-1 text-slate-500 line-through">riscado</span> sem acesso.
         {contas && ' Último acesso vem do login no portal.'}
       </p>
 

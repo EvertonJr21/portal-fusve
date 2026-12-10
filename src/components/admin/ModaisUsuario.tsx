@@ -48,7 +48,7 @@ export function ModalReatribuir({ usuario, outros, onClose }: { usuario: Perfil;
             Cancelar
           </Button>
           <Button onClick={handleConfirmar} disabled={!destino || reatribuir.isPending}>
-            {reatribuir.isPending ? 'Reatribuindo...' : 'Reatribuir'}
+            {reatribuir.isPending ? 'Reatribuindo…' : 'Reatribuir'}
           </Button>
         </div>
       }
@@ -64,7 +64,7 @@ export function ModalReatribuir({ usuario, outros, onClose }: { usuario: Perfil;
           value={destino}
           onChange={(e) => setDestino(e.target.value)}
         >
-          <option value="">Escolha a conta de destino...</option>
+          <option value="">Escolha a conta de destino…</option>
           {outros.map((o) => (
             <option key={o.id} value={o.id}>
               {o.email}
@@ -109,7 +109,7 @@ export function ModalResetarSenha({ usuario, onClose }: { usuario: Perfil; onClo
             Cancelar
           </Button>
           <Button onClick={handleConfirmar} disabled={senha.length < 8 || resetar.isPending}>
-            {resetar.isPending ? 'Salvando...' : 'Redefinir senha'}
+            {resetar.isPending ? 'Salvando…' : 'Redefinir senha'}
           </Button>
         </div>
       }

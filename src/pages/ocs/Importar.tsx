@@ -1,4 +1,4 @@
-import { AlertTriangle, CornerDownRight, Files, FileText, Info, XCircle } from 'lucide-react'
+import { AlertTriangle, CornerDownRight, Files, FileText, Info, Loader2, XCircle } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { UploadCard, type UploadStatus } from '@/components/ocs/UploadCard'
@@ -488,7 +488,7 @@ export default function Importar() {
         const file = files[i]
         const ehPdf = /\.pdf$/i.test(file.name)
         const prefixo = files.length > 1 ? `[${i + 1}/${files.length}] ` : ''
-        addLog(`📄 ${prefixo}${file.name} — ${ehPdf ? 'extraindo texto do PDF (só vínculo)...' : 'lendo relatório...'}`)
+        addLog(`📄 ${prefixo}${file.name} — ${ehPdf ? 'extraindo texto do PDF (só vínculo)…' : 'lendo relatório…'}`)
         try {
           const c = ehPdf ? await importarAcompPdf(file, base) : await importarAcompMv(file, base)
           somarContagem(total, c)
@@ -577,10 +577,10 @@ export default function Importar() {
             <span className="h-2.5 w-2.5 rounded-full bg-status-red/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-status-amber/70" />
             <span className="h-2.5 w-2.5 rounded-full bg-status-green/70" />
-            <span className="ml-2 font-mono text-[11px] text-slate-400">log de importação</span>
+            <span className="ml-2 font-mono text-[11px] text-slate-500">log de importação</span>
             {processando && (
               <span className="ml-auto flex items-center gap-1.5 font-mono text-[11px] text-status-blue">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-status-blue" />
+                <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
                 processando…
               </span>
             )}
@@ -620,7 +620,7 @@ function PainelPrevia({ previa, onConfirmar, onCancelar }: PainelPreviaProps) {
     <div className="rounded-xl border border-status-blue/30 bg-status-blue-bg/40 p-4 shadow-soft-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-sm font-semibold text-slate-800">Prévia da importação — nada foi gravado ainda</h3>
+          <h2 className="text-sm font-semibold text-slate-800">Prévia da importação — nada foi gravado ainda</h2>
           <p className="mt-0.5 text-xs text-slate-500">{previa.arquivo}</p>
         </div>
         <div className="flex gap-2">
@@ -673,7 +673,7 @@ const PREFIXOS_LOG: { prefixo: string; icone: typeof Info; classe: string }[] = 
   { prefixo: '❌ ', icone: XCircle, classe: 'text-red-300' },
   { prefixo: '📄 ', icone: FileText, classe: 'text-sky-300' },
   { prefixo: '📚 ', icone: Files, classe: 'text-sky-300' },
-  { prefixo: '  ↳ ', icone: CornerDownRight, classe: 'text-slate-400' },
+  { prefixo: '  ↳ ', icone: CornerDownRight, classe: 'text-slate-500' },
   { prefixo: 'ℹ ', icone: Info, classe: 'text-sky-300' },
 ]
 

@@ -122,7 +122,7 @@ export function ParecerForm({ produto, parecerExistente, onSalvo }: ParecerFormP
         </span>
         <div>
           <div className="text-sm font-semibold text-slate-800">{produto.nome}</div>
-          <div className="text-xs text-slate-400">{produto.cat}</div>
+          <div className="text-xs text-slate-500">{produto.cat}</div>
         </div>
       </div>
 

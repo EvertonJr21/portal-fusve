@@ -152,7 +152,7 @@ export default function Solicitacoes() {
           <tbody>
             {filtradas.length === 0 && (
               <tr>
-                <td colSpan={9} className="px-3 py-8 text-center text-sm text-slate-400">
+                <td colSpan={9} className="px-3 py-8 text-center text-sm text-slate-500">
                   Nenhuma solicitação encontrada.
                 </td>
               </tr>
@@ -179,7 +179,7 @@ export default function Solicitacoes() {
                   <td className="px-3 py-2 text-xs">{fmt(dp)}</td>
                   <td className="px-3 py-2 text-xs">
                     <div className="font-medium text-slate-800">{s.motivo || '—'}</div>
-                    <div className="max-w-xs truncate text-[11px] text-slate-400" title={s.produto}>
+                    <div className="max-w-xs truncate text-[11px] text-slate-500" title={s.produto}>
                       {s.produto}
                     </div>
                   </td>
@@ -210,7 +210,7 @@ export default function Solicitacoes() {
                             key={o.id}
                             to={`/ocs/ordens/${o.id}`}
                             title={`${o.fornecedorNome} · ${o.sit}`}
-                            className="rounded-full bg-status-blue-bg px-1.5 py-0.5 text-[10px] font-semibold text-status-blue hover:underline"
+                            className="rounded-full bg-status-blue-bg px-1.5 py-0.5 text-[11px] font-semibold text-status-blue hover:underline"
                           >
                             {o.id}
                           </Link>
