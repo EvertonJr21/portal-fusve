@@ -44,24 +44,24 @@ describe('mensagens de cobrança', () => {
     expect(m).toBe('Prezados, bom dia!\n\nPodem me passar a previsão de entrega do Pedido de Compra nº 80000, por favor?\n\nFico no aguardo.\n\nAtenciosamente,')
   })
 
-  it('prazo vencido: tom firme com a data', () => {
+  it('prazo passado: tom leve com a data', () => {
     const venc = addDias(getHoje(), -3)
     const m = gerarMensagemCobranca(oc(), [], 'HUV', venc, manha)
-    expect(m).toContain(`venceu em ${fmt(venc).slice(0, 5)}`)
-    expect(m).toContain('confirmação imediata')
+    expect(m).toContain(`Já passou a previsão de entrega (${fmt(venc).slice(0, 5)})`)
+    expect(m).toContain('ainda não deu entrada em nosso sistema')
   })
 
   it('previsão descumprida tem prioridade sobre prazo', () => {
     const prev = fmt(addDias(getHoje(), -2))
     const m = gerarMensagemCobranca(oc({ previsaoForn: prev }), [], 'HUV', addDias(getHoje(), 5), manha)
-    expect(m).toContain(`(${prev.slice(0, 5)}) não foi cumprida`)
+    expect(m).toContain(`(${prev.slice(0, 5)}) já passou`)
   })
 
   it('lote lista os pedidos', () => {
     const m = gerarMensagemCobrancaLote('F', [{ oc: oc({ id: 1 }), prazoEntrega: addDias(getHoje(), -1) }, { oc: oc({ id: 2 }), prazoEntrega: null }], 'HUV', manha)
-    expect(m).toContain('• Pedido de Compra nº 1 — prazo vencido')
+    expect(m).toContain('• Pedido de Compra nº 1 — previsão era')
     expect(m).toContain('• Pedido de Compra nº 2\n')
-    expect(m).toContain('providências')
+    expect(m).toContain('poderiam verificar')
   })
 
   it('assunto no padrão do pedido', () => {

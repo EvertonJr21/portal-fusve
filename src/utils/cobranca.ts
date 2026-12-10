@@ -6,7 +6,8 @@ import { contar } from '@/utils/texto'
  * Mensagens de cobrança no estilo dos e-mails do próprio comprador (item 127):
  * curtas, "Prezados, bom dia!", pedido da previsão, "Fico no aguardo." e
  * "Atenciosamente," — a assinatura o Outlook coloca sozinho. Três tons:
- * normal (dentro do prazo), prazo vencido e previsão anterior não cumprida.
+ * normal (dentro do prazo), prazo passado e previsão anterior passada —
+ * sempre em tom leve ("poderiam verificar…", item 128).
  * `prazoEntrega` é a data prometida (data da OC + contrato ou padrão, item 82).
  */
 export function saudacao(agora: Date = new Date()): string {
@@ -43,15 +44,15 @@ export function gerarMensagemCobranca(
 
   if (previsaoVencida && oc.previsaoForn) {
     linhas.push(
-      `A previsão de entrega informada para o Pedido de Compra nº ${oc.id} (${oc.previsaoForn.slice(0, 5)}) não foi cumprida e o material ainda não foi recebido.`,
+      `Poderiam verificar o Pedido de Compra nº ${oc.id}, por gentileza? A previsão de entrega informada (${oc.previsaoForn.slice(0, 5)}) já passou e o material ainda não deu entrada em nosso sistema.`,
       '',
-      'Solicito, por gentileza, a confirmação imediata de uma nova previsão de entrega e das providências adotadas.',
+      'Se possível, me passem uma nova previsão de entrega.',
     )
   } else if (dr !== null && dr < 0 && prazoEntrega) {
     linhas.push(
-      `O prazo de entrega do Pedido de Compra nº ${oc.id} venceu em ${dataCurta(prazoEntrega)} e o material ainda não foi recebido.`,
+      `Poderiam verificar o Pedido de Compra nº ${oc.id}, por gentileza? Já passou a previsão de entrega (${dataCurta(prazoEntrega)}) e o material ainda não deu entrada em nosso sistema.`,
       '',
-      'Solicito, por gentileza, a confirmação imediata da previsão de entrega e das providências adotadas para o atendimento.',
+      'Se possível, me passem a nova previsão de entrega.',
     )
   } else {
     linhas.push(`Podem me passar a previsão de entrega do Pedido de Compra nº ${oc.id}, por favor?`)
@@ -83,11 +84,11 @@ export function gerarMensagemCobrancaLote(
 
   for (const { oc, prazoEntrega } of itens) {
     const dr = prazoEntrega ? diasEntre(hoje, prazoEntrega) : null
-    const obs = dr !== null && dr < 0 && prazoEntrega ? ` — prazo vencido em ${dataCurta(prazoEntrega)}` : oc.sit === 'Parcialmente Atendida' ? ' — saldo pendente' : ''
+    const obs = dr !== null && dr < 0 && prazoEntrega ? ` — previsão era ${dataCurta(prazoEntrega)}` : oc.sit === 'Parcialmente Atendida' ? ' — saldo pendente' : ''
     linhas.push(`• Pedido de Compra nº ${oc.id}${obs}`)
   }
 
-  if (algumVencido) linhas.push('', 'Para os pedidos com prazo vencido, solicito também as providências adotadas para o atendimento.')
+  if (algumVencido) linhas.push('', 'Nos pedidos marcados, a previsão de entrega já passou e o material ainda não deu entrada em nosso sistema — poderiam verificar, por gentileza?')
   linhas.push('', 'Fico no aguardo.', '', 'Atenciosamente,')
   return linhas.join('\n')
 }
