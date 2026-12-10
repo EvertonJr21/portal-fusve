@@ -111,7 +111,14 @@ export function gerarMensagemCobrancaLote(
 ): string {
   const hoje = getHoje()
   const wpp = canal === 'wpp'
-  const algumVencido = itens.some(({ prazoEntrega }) => prazoEntrega && diasEntre(hoje, prazoEntrega) < 0)
+  // Data que já passou: a previsão informada pelo fornecedor, senão a data prometida.
+  const dataPassada = ({ oc, prazoEntrega }: { oc: OC; prazoEntrega: Date | null }): string | null => {
+    const previsao = oc.previsaoForn ? parseDMY(oc.previsaoForn) : null
+    if (previsao && previsao < hoje && oc.previsaoForn) return oc.previsaoForn.slice(0, 5)
+    if (prazoEntrega && diasEntre(hoje, prazoEntrega) < 0) return dataCurta(prazoEntrega)
+    return null
+  }
+  const algumVencido = itens.some((i) => dataPassada(i) !== null)
   const um = itens.length === 1
   const linhas = [
     ...abertura(canal, agora, contatoNome),
@@ -121,9 +128,10 @@ export function gerarMensagemCobrancaLote(
     '',
   ]
 
-  for (const { oc, prazoEntrega } of itens) {
-    const dr = prazoEntrega ? diasEntre(hoje, prazoEntrega) : null
-    const obs = dr !== null && dr < 0 && prazoEntrega ? ` — previsão era ${dataCurta(prazoEntrega)}` : oc.sit === 'Parcialmente Atendida' ? ' — saldo pendente' : ''
+  for (const item of itens) {
+    const { oc } = item
+    const passou = dataPassada(item)
+    const obs = passou ? ` — previsão era ${passou}` : oc.sit === 'Parcialmente Atendida' ? ' — saldo pendente' : ''
     linhas.push(`• ${wpp ? 'Pedido' : 'Pedido de Compra'} nº ${oc.id}${obs}`)
   }
 

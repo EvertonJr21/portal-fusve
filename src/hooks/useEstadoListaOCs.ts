@@ -96,7 +96,8 @@ export function useEstadoListaOCs() {
   )
 
   const setVisao = (visao: VisaoOC) => {
-    setEstado((e) => ({ ...e, visao }))
+    // "Cobrar hoje" já abre agrupado por fornecedor: uma cobrança por fornecedor.
+    setEstado((e) => ({ ...e, visao, agrupar: visao === 'cobrar' ? true : e.agrupar }))
     sincronizarUrl(visao, estado.filtros.busca)
   }
   const setFiltros = (filtros: FiltrosOC) => {

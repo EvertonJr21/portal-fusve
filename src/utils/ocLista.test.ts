@@ -4,6 +4,7 @@ import { avaliarOC } from './kpis'
 import {
   agruparPorFornecedor,
   contarVisoes,
+  diasUteisEntre,
   FILTROS_VAZIOS,
   filtrarLinhas,
   montarLinhas,
@@ -109,6 +110,35 @@ describe('montarLinhas — prazo igual ao do Desempenho de Entrega', () => {
     expect(aberta.cobrancaPendente).toBe(true)
     expect(aberta.prioridade).toBe('critica') // 5 dias sem resposta
     expect(fechada.ultimaCobranca).toBeNull()
+  })
+})
+
+describe('Cobrar hoje', () => {
+  const cob = (ocId: number, dia: number): HistOC => ({ hid: ocId, ocId, ts: new Date(2026, 10, dia, 10).getTime(), canal: 'mail', resposta: '', tipo: 'individual', respondidoEm: null })
+
+  it('dias úteis pulam o fim de semana', () => {
+    expect(diasUteisEntre(new Date(2026, 10, 6), new Date(2026, 10, 9))).toBe(1) // sexta → segunda
+    expect(diasUteisEntre(new Date(2026, 10, 2), new Date(2026, 10, 6))).toBe(4)
+    expect(diasUteisEntre(new Date(2026, 10, 6, 15), new Date(2026, 10, 6))).toBe(0)
+  })
+
+  it('previsão vencida sem entrada, respeitando 3 dias úteis desde a última cobrança', () => {
+    const ls = linhas(
+      [
+        oc({ id: 1, previsaoForn: '04/11/2026' }), // nunca cobrada → entra
+        oc({ id: 2, previsaoForn: '04/11/2026' }), // cobrada ontem → fica de fora
+        oc({ id: 3, previsaoForn: '04/11/2026' }), // cobrada há 4 dias úteis → entra
+        oc({ id: 4, previsaoForn: '20/11/2026' }), // previsão no futuro
+        oc({ id: 5, previsaoForn: null }), // sem previsão
+        oc({ id: 6, previsaoForn: '04/11/2026', sit: 'Atendida', dataEntregaReal: '05/11/2026' }),
+      ],
+      [],
+      new Map([
+        [2, cob(2, 5)],
+        [3, cob(3, 2)],
+      ]),
+    )
+    expect(ls.filter((l) => naVisao(l, 'cobrar')).map((l) => l.oc.id)).toEqual([1, 3])
   })
 })
 

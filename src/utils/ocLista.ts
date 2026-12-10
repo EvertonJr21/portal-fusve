@@ -1,6 +1,6 @@
 import { FINAL_SIT, PRAZO } from '@/constants'
 import type { HistOC, OC, Solicitacao } from '@/types'
-import { addDias, diasEntre, toInput } from './date'
+import { addDias, diasEntre, parseDMY, toInput } from './date'
 import type { AvaliacaoOC } from './kpis'
 import { dataPrazo, diasSemMovimentacao, isPrevisaoDescumprida } from './oc'
 import { avaliarPrioridade, type Prioridade } from './prioridade'
@@ -13,9 +13,10 @@ import { avaliarPrioridade, type Prioridade } from './prioridade'
  * continua calculado, mas só como informação secundária.
  */
 
-export type VisaoOC = 'acao' | 'vencidas' | 'sem_previsao' | 'parciais' | 'a_confirmar' | 'abertas' | 'todas'
+export type VisaoOC = 'cobrar' | 'acao' | 'vencidas' | 'sem_previsao' | 'parciais' | 'a_confirmar' | 'abertas' | 'todas'
 
 export const VISOES_OC: { id: VisaoOC; label: string; dica: string }[] = [
+  { id: 'cobrar', label: 'Cobrar hoje', dica: 'Previsão do fornecedor já passou, sem entrada, e sem cobrança nos últimos 3 dias úteis' },
   { id: 'acao', label: 'Precisa de ação', dica: 'OCs abertas com prioridade crítica ou alta — da mais urgente pra menos' },
   { id: 'vencidas', label: 'Vencidas', dica: 'Abertas além da data prometida' },
   { id: 'sem_previsao', label: 'Sem previsão', dica: 'Abertas sem previsão do fornecedor registrada' },
@@ -31,6 +32,22 @@ export type StatusPrazoLista = 'vencida' | 'urgente' | 'ok' | 'entregue' | 'canc
 export const DIAS_URGENTE = 3
 
 /** Rótulo da origem da data de entrega (`ocs.data_entrega_origem`). */
+/** Intervalo mínimo entre duas cobranças da mesma OC na visão "Cobrar hoje". */
+export const DIAS_UTEIS_ENTRE_COBRANCAS = 3
+
+/** Dias úteis (seg–sex) depois de `desde` até `ate`, inclusive `ate`. */
+export function diasUteisEntre(desde: Date, ate: Date): number {
+  const d = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate())
+  const fim = new Date(ate.getFullYear(), ate.getMonth(), ate.getDate())
+  let n = 0
+  while (d < fim) {
+    d.setDate(d.getDate() + 1)
+    const dia = d.getDay()
+    if (dia !== 0 && dia !== 6) n++
+  }
+  return n
+}
+
 export const ORIGEM_ENTREGA: Record<string, string> = { mv: 'entrada do MV', manual: 'digitada', estimada: 'estimada' }
 
 export interface LinhaOC {
@@ -48,6 +65,8 @@ export interface LinhaOC {
   prioridade: Prioridade | null
   acao: string
   previsaoDescumprida: boolean
+  /** Previsão passou, sem entrada, e sem cobrança há pelo menos 3 dias úteis. */
+  cobrarHoje: boolean
 }
 
 const ehFinal = (sit: string) => (FINAL_SIT as readonly string[]).includes(sit)
@@ -79,6 +98,13 @@ export function montarLinhas(
     const ultimaCobranca = aberta ? (ultimas.get(oc.id) ?? null) : null
     const dpInst = dataPrazo(oc, sols)
     const prio = aberta ? avaliarPrioridade(oc, diasPrazo, ultimaCobranca) : null
+    const previsao = oc.previsaoForn ? parseDMY(oc.previsaoForn) : null
+    const cobrarHoje =
+      aberta &&
+      !oc.dataEntregaReal &&
+      !!previsao &&
+      previsao < hoje &&
+      (!ultimaCobranca || diasUteisEntre(new Date(ultimaCobranca.ts), hoje) >= DIAS_UTEIS_ENTRE_COBRANCAS)
     return {
       oc,
       avaliacao,
@@ -93,12 +119,15 @@ export function montarLinhas(
       prioridade: prio?.prioridade ?? null,
       acao: prio?.acao ?? '',
       previsaoDescumprida: aberta && isPrevisaoDescumprida(oc),
+      cobrarHoje,
     }
   })
 }
 
 export function naVisao(l: LinhaOC, visao: VisaoOC): boolean {
   switch (visao) {
+    case 'cobrar':
+      return l.cobrarHoje
     case 'acao':
       return l.aberta && (l.prioridade === 'critica' || l.prioridade === 'alta')
     case 'vencidas':
@@ -117,7 +146,7 @@ export function naVisao(l: LinhaOC, visao: VisaoOC): boolean {
 }
 
 export function contarVisoes(linhas: LinhaOC[]): Record<VisaoOC, number> {
-  const c = { acao: 0, vencidas: 0, sem_previsao: 0, parciais: 0, a_confirmar: 0, abertas: 0, todas: 0 }
+  const c = { cobrar: 0, acao: 0, vencidas: 0, sem_previsao: 0, parciais: 0, a_confirmar: 0, abertas: 0, todas: 0 }
   for (const l of linhas) for (const v of VISOES_OC) if (naVisao(l, v.id)) c[v.id]++
   return c
 }

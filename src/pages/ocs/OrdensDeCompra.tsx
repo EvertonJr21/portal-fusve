@@ -240,7 +240,7 @@ function TelaOrdensDeCompra() {
         {VISOES_OC.map((v) => {
           const ativa = estado.visao === v.id
           const n = contagem[v.id]
-          const alerta = (v.id === 'acao' || v.id === 'vencidas') && n > 0
+          const alerta = (v.id === 'cobrar' || v.id === 'acao' || v.id === 'vencidas') && n > 0
           return (
             <button
               key={v.id}

@@ -90,4 +90,10 @@ describe('mensagens de cobrança', () => {
   it('assunto no padrão do pedido', () => {
     expect(assuntoCobranca(82112, 'FORNECEDOR')).toBe('PEDIDO DE COMPRAS 82112 - FORNECEDOR | Previsão de entrega')
   })
+  it('lote usa a previsão do fornecedor quando ela já passou', () => {
+    const prev = fmt(addDias(getHoje(), -3))
+    const m = gerarMensagemCobrancaLote('F', [{ oc: oc({ id: 7, previsaoForn: prev }), prazoEntrega: addDias(getHoje(), 10) }], 'HUV', manha)
+    expect(m).toContain(`• Pedido de Compra nº 7 — previsão era ${prev.slice(0, 5)}`)
+    expect(m).toContain('poderiam verificar')
+  })
 })
