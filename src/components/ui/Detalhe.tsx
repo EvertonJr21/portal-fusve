@@ -1,3 +1,4 @@
+import { ArrowLeft } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -56,7 +57,7 @@ export function NaoEncontrado({ texto, voltarPara, voltarRotulo }: { texto: stri
     <div className="flex flex-col items-start gap-3 py-10">
       <p className="text-sm text-slate-600">{texto}</p>
       <Link to={voltarPara} className="text-sm font-medium text-blue-700 hover:underline">
-        ← {voltarRotulo}
+        <ArrowLeft className="h-4 w-4" aria-hidden="true" /> {voltarRotulo}
       </Link>
     </div>
   )

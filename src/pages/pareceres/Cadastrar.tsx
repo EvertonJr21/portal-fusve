@@ -13,7 +13,7 @@ export default function Cadastrar() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800">Cadastrar Parecer</h2>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Cadastrar Parecer</h1>
         <p className="text-sm text-slate-500">Busque o produto e vincule as marcas por categoria</p>
       </div>
 

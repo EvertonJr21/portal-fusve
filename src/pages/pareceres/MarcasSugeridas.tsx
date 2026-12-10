@@ -1,4 +1,4 @@
-import { Tags } from 'lucide-react'
+import { Tags, X } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -53,7 +53,7 @@ function CategoriaCard({ cat, marcas }: CategoriaCardProps) {
               className="text-status-purple/60 hover:text-status-red"
               aria-label={`Remover ${m}`}
             >
-              ✕
+              <X className="h-3 w-3" aria-hidden="true" />
             </button>
           </span>
         ))}
@@ -104,7 +104,7 @@ export default function MarcasSugeridas() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800">Marcas Sugeridas</h2>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Marcas Sugeridas</h1>
         <p className="text-sm text-slate-500">
           Recomendação de mercado por categoria, mostrada na Consulta quando um produto ainda não tem parecer técnico cadastrado.
         </p>

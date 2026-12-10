@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { GripVertical } from 'lucide-react'
+import { GripVertical, X } from 'lucide-react'
 import type { Opme } from '@/types'
 import { construirGradeCalendario, construirSemana, STATUS_OPME_LABEL } from '@/utils/opme'
 
@@ -223,7 +223,7 @@ function ListaDoDia({ data, x, y, opmes, nomeFornecedor, onAbrir, onFechar }: Li
         <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-3 py-2">
           <span className="text-sm font-semibold text-slate-800">{titulo.charAt(0).toUpperCase() + titulo.slice(1)}</span>
           <button type="button" onClick={onFechar} aria-label="Fechar" className="rounded p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600">
-            ✕
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         <ul className="flex flex-col overflow-y-auto p-1.5">

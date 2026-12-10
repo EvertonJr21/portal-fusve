@@ -21,6 +21,7 @@ import { useConfirm } from '@/hooks/useConfirm'
 import { statusVigencia } from '@/utils/contrato'
 import { desempenhoPorFornecedor, ligarContratosFornecedores, type DesempenhoFornecedor } from '@/utils/kpis'
 import { textoErro } from '@/utils/erro'
+import { contar } from '@/utils/texto'
 
 const PG = 15
 type VigenciaFiltro = '' | 'vencendo' | 'vencido'
@@ -130,7 +131,7 @@ export default function TabelaMestre() {
     const x = desempenhoDoContrato.get(c.id)
     if (!x?.d) return null
     return (
-      <span className="inline-flex items-center gap-1" title={`Entregas do fornecedor: ${x.d.resumo.avaliadas} OC(s) avaliadas`}>
+      <span className="inline-flex items-center gap-1" title={`Entregas do fornecedor: ${contar(x.d.resumo.avaliadas, 'OC avaliada')}`}>
         <ClasseBadge classe={x.d.classe} avaliadas={x.d.resumo.avaliadas} />
       </span>
     )
@@ -163,7 +164,7 @@ export default function TabelaMestre() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold text-slate-800">Contratos</h2>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Contratos</h1>
           <p className="text-sm text-slate-500">Contratos e acordos comerciais com fornecedores</p>
         </div>
         <div className="flex flex-wrap gap-2">

@@ -1,23 +1,5 @@
 import { abrirPdfGerado } from '@/utils/pdfDataUrl'
-import {
-  ArrowLeft,
-  CalendarClock,
-  CopyPlus,
-  FileText,
-  Gauge,
-  Mail,
-  MessageCircle,
-  Package,
-  Pencil,
-  Phone,
-  Printer,
-  Search,
-  Stethoscope,
-  Trash2,
-  Truck,
-  Wallet,
-  Wrench,
-} from 'lucide-react'
+import { ArrowLeft, CalendarClock, CopyPlus, FileText, Gauge, Mail, MessageCircle, Package, Pencil, Phone, Printer, Search, Stethoscope, Trash2, Truck, Wallet, Wrench } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { ContratoForm } from '@/components/contratos/ContratoForm'
@@ -53,6 +35,7 @@ import {
   STATUS_ENTREGA_INFO,
 } from '@/utils/kpis'
 import { textoErro } from '@/utils/erro'
+import { contar } from '@/utils/texto'
 
 type Aba = 'geral' | 'produtos' | 'comodatos' | 'entregas' | 'historico'
 
@@ -173,7 +156,7 @@ export default function ContratoDetalhe() {
           Contrato não encontrado no {HOSPITAIS[hospitalId].sigla}. Ele pode ser do outro hospital ou ter sido excluído.
         </p>
         <Link to="/contratos" className="text-sm font-medium text-blue-700 hover:underline">
-          ← Voltar para a tabela mestre
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar para a tabela mestre
         </Link>
       </div>
     )
@@ -304,8 +287,8 @@ export default function ContratoDetalhe() {
         <Destaque
           icone={<Package className="h-4 w-4" />}
           rotulo="Produtos"
-          valor={produtosQ.isLoading ? '…' : `${produtos.length} item(ns)`}
-          detalhe={semPreco ? `${semPreco} sem preço` : comodatos.length ? `${comodatos.length} equipamento(s) em comodato` : undefined}
+          valor={produtosQ.isLoading ? '…' : contar(produtos.length, 'item')}
+          detalhe={semPreco ? `${semPreco} sem preço` : comodatos.length ? `${contar(comodatos.length, 'equipamento')} em comodato` : undefined}
         />
         <Destaque
           icone={<Gauge className="h-4 w-4" />}
@@ -569,9 +552,9 @@ export default function ContratoDetalhe() {
                   <span>OTIF <strong className="text-slate-800">{formatarPct(entregas.d.resumo.otif)}</strong></span>
                   <span>No prazo <strong className="text-slate-800">{formatarPct(entregas.d.resumo.onTime)}</strong></span>
                   <span>Lead time <strong className="text-slate-800">{formatarDias(entregas.d.resumo.leadTimeMediana)}</strong></span>
-                  <span>{entregas.d.resumo.avaliadas} OC(s) avaliadas</span>
+                  <span>{contar(entregas.d.resumo.avaliadas, 'OC avaliada')}</span>
                   {entregas.d.resumo.abertasVencidas > 0 && (
-                    <span className="text-status-red">{entregas.d.resumo.abertasVencidas} aberta(s) vencida(s)</span>
+                    <span className="text-status-red">{contar(entregas.d.resumo.abertasVencidas, 'aberta vencida')}</span>
                   )}
                 </div>
               )}
@@ -615,7 +598,7 @@ export default function ContratoDetalhe() {
                 <span>
                   {entregas.total > entregas.recentes.length
                     ? `Mostrando as ${entregas.recentes.length} OCs mais recentes de ${entregas.total}.`
-                    : `${entregas.total} OC(s) deste fornecedor no ${HOSPITAIS[hospitalId].sigla}.`}
+                    : `${contar(entregas.total, 'OC')} deste fornecedor no ${HOSPITAIS[hospitalId].sigla}.`}
                 </span>
                 <Link to={`/ocs/fornecedores/${entregas.fornId}`} className="font-medium text-blue-700 hover:underline">
                   Ficha completa do fornecedor →

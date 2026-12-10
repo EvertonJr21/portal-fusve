@@ -1,4 +1,4 @@
-import { AlertTriangle, FileText, Search, Stethoscope } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, FileText, Search, Stethoscope, Wrench } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useConsultaPublica } from '@/hooks/useConsultaPublica'
 import { urlPdfPublico, type ParecerPublico } from '@/repositories/consultaPublicaRepository'
@@ -90,7 +90,7 @@ export default function ConsultaPareceres({ token }: { token: string }) {
         ) : (
           <>
             <div className="flex flex-col gap-2 text-xs text-slate-600 sm:text-sm">
-              <p>Marcas avaliadas por produto. Marcas com 📎 têm o parecer em PDF — toque na marca para abrir.</p>
+              <p>Marcas avaliadas por produto. Marcas com o clipe têm o parecer em PDF — toque na marca para abrir.</p>
               <ul className="flex flex-wrap gap-1.5">
                 {CATEGORIAS_MARCA.map((c) => (
                   <li key={c.key} className={`rounded px-2 py-0.5 text-[11px] font-medium ${TOM_LEGENDA[c.key]}`}>
@@ -226,7 +226,7 @@ function LinhaParecer({
         <div className="text-[11px] text-slate-400">{p.cat}</div>
         {p.requisito.trim() && (
           <div className="mt-1 rounded border border-status-amber/40 bg-status-amber-bg px-1.5 py-0.5 text-[11px] text-status-amber">
-            <span className="font-bold">⚙ Requisito:</span> {p.requisito}
+            <span className="font-bold"><Wrench className="mr-0.5 inline h-3 w-3 align-[-2px]" aria-hidden="true" />Requisito:</span> {p.requisito}
           </div>
         )}
         {p.observacao.trim() && <div className="mt-1 text-[11px] text-slate-500">{p.observacao}</div>}
@@ -244,7 +244,7 @@ function LinhaParecer({
       <td className="px-3 py-2 text-xs">
         {validade ? (
           <span className={`font-semibold ${CLASSE_VALIDADE[validade.nivel]}`} title={`Parecer de ${data}`}>
-            {validade.nivel === 'ok' ? '✓' : '⚠'} {rotuloValidade(validade)}
+            {validade.nivel === 'ok' ? <CheckCircle2 className="inline h-3.5 w-3.5 align-[-3px]" aria-hidden="true" /> : <AlertTriangle className="inline h-3.5 w-3.5 align-[-3px]" aria-hidden="true" />} {rotuloValidade(validade)}
           </span>
         ) : (
           <span className="text-slate-300">—</span>
@@ -279,13 +279,13 @@ function CartaoParecer({
         </div>
         {validade && (
           <span className={`shrink-0 text-xs font-semibold ${CLASSE_VALIDADE[validade.nivel]}`}>
-            {validade.nivel === 'ok' ? '✓' : '⚠'} {rotuloValidade(validade)}
+            {validade.nivel === 'ok' ? <CheckCircle2 className="inline h-3.5 w-3.5 align-[-3px]" aria-hidden="true" /> : <AlertTriangle className="inline h-3.5 w-3.5 align-[-3px]" aria-hidden="true" />} {rotuloValidade(validade)}
           </span>
         )}
       </div>
       {p.requisito.trim() && (
         <p className="mt-3 rounded border border-status-amber/40 bg-status-amber-bg px-2 py-1 text-xs text-status-amber">
-          <span className="font-bold">⚙ Requisito:</span> {p.requisito}
+          <span className="font-bold"><Wrench className="mr-0.5 inline h-3 w-3 align-[-2px]" aria-hidden="true" />Requisito:</span> {p.requisito}
         </p>
       )}
       {categorias.length ? (

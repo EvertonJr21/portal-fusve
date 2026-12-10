@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { BuscaFornecedorTexto } from '@/components/ocs/BuscaFornecedorTexto'
@@ -74,7 +75,7 @@ function BuscaSolicitacao({ sols, value, onChange }: { sols: Solicitacao[]; valu
           trocar
         </button>
         <button type="button" onClick={() => onChange(null)} title="Desvincular solicitação" className="text-slate-400 hover:text-status-red">
-          ✕
+          <X className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     )

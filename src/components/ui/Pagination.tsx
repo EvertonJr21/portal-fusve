@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from './Button'
 
 interface PaginationProps {
@@ -19,10 +20,12 @@ export function Pagination({ page, pageSize, totalItems, onPageChange }: Paginat
       </span>
       <div className="flex gap-2">
         <Button variant="outline" disabled={page === 0} onClick={() => onPageChange(page - 1)}>
-          ← Anterior
+          <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          Anterior
         </Button>
         <Button variant="outline" disabled={page >= totalPaginas - 1} onClick={() => onPageChange(page + 1)}>
-          Próxima →
+          Próxima
+          <ChevronRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
     </div>

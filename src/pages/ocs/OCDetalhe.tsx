@@ -1,4 +1,4 @@
-import { ArrowLeft, CalendarCheck, CalendarClock, Link2, Mail, MessageCircle, Package, Pencil, Stethoscope, Trash2, Truck } from 'lucide-react'
+import { ArrowLeft, CalendarCheck, CalendarClock, CornerDownRight, Link2, Mail, MessageCircle, Package, Pencil, Stethoscope, Trash2, Truck } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ContratosDoFornecedor, LinhaDoTempoOC, RegistroOC } from '@/components/ocs/OCDetalhes'
@@ -70,7 +70,7 @@ export default function OCDetalhe() {
           OC {ocId} não encontrada no {HOSPITAIS[hospitalId].sigla}. Ela pode ser do outro hospital ou ter sido excluída.
         </p>
         <Link to="/ocs/ordens" className="text-sm font-medium text-blue-700 hover:underline">
-          ← Voltar para Ordens de Compra
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar para Ordens de Compra
         </Link>
       </div>
     )
@@ -120,7 +120,7 @@ export default function OCDetalhe() {
               <span className="text-slate-300">·</span>
               <span>{HOSPITAIS[oc.hospitalId].sigla}</span>
             </div>
-            {linha.aberta && linha.acao && <p className="mt-2 text-sm font-medium text-slate-700">➜ {linha.acao}</p>}
+            {linha.aberta && linha.acao && <p className="mt-2 flex items-start gap-1.5 text-sm font-medium text-slate-700"><CornerDownRight className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />{linha.acao}</p>}
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" disabled={!forn?.email} title={forn?.email || 'Fornecedor sem e-mail no cadastro'} onClick={() => setModal('mail')}>

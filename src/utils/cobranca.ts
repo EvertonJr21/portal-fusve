@@ -1,5 +1,6 @@
 import type { Fornecedor, OC, Solicitacao } from '@/types'
 import { diasEntre, fmt, getHoje } from '@/utils/date'
+import { contar, plural } from '@/utils/texto'
 
 /**
  * Mensagem de cobrança individual de uma OC. `prazoEntrega` é a data prometida
@@ -24,7 +25,7 @@ export function gerarMensagemCobranca(oc: OC, sols: Solicitacao[], hospitalNome:
   linhas.push(`Situação atual: ${oc.sit}`)
   if (prazoEntrega) linhas.push(`Prazo de entrega: ${fmt(prazoEntrega)}`)
   if (dr !== null) {
-    linhas.push(dr < 0 ? `Prazo vencido há ${Math.abs(dr)} dia(s).` : `Faltam ${dr} dia(s) para o prazo.`)
+    linhas.push(dr < 0 ? `Prazo vencido há ${contar(Math.abs(dr), 'dia')}.` : `${plural(dr, 'Falta', 'Faltam')} ${contar(dr, 'dia')} para o prazo.`)
   }
   if (oc.previsaoForn) linhas.push(`Previsão anteriormente confirmada: ${oc.previsaoForn}`)
 

@@ -1,4 +1,4 @@
-import { Eye, Pencil } from 'lucide-react'
+import { Eye, Pencil, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
@@ -89,7 +89,7 @@ export default function Solicitacoes() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-slate-800">Solicitações</h2>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Solicitações</h1>
           <p className="text-sm text-slate-500">Solicitações internas pendentes</p>
         </div>
         <Button onClick={() => setModal('novo')}>+ Nova Solicitação</Button>
@@ -145,7 +145,7 @@ export default function Solicitacoes() {
               <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">Qtd</th>
               <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">Situação</th>
               <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">Prazo</th>
-              <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">OC(s)</th>
+              <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">OCs</th>
               <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">Ações</th>
             </tr>
           </TableHead>
@@ -244,7 +244,7 @@ export default function Solicitacoes() {
                         onClick={() => handleExcluir(s)}
                         className="rounded border border-slate-200 px-1.5 py-1 text-status-red hover:bg-status-red-bg"
                       >
-                        ✕
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
                   </td>

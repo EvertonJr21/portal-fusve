@@ -18,6 +18,7 @@ import { useSols } from '@/hooks/useSols'
 import { statusVigencia } from '@/utils/contrato'
 import { temConteudoParecer } from '@/utils/marcas'
 import { normalizarTexto } from '@/utils/produtos'
+import { contar } from '@/utils/texto'
 
 const MOEDA = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
 const LIMITE_SOLS = 12
@@ -138,19 +139,19 @@ export default function ProdutoDetalhe() {
           icone={<Tags className="h-4 w-4" />}
           rotulo="Marca padrão"
           valor={parecer?.padrao.length ? parecer.padrao.join(', ') : parecer?.requisitoTecnico ? 'Requisito técnico' : 'Nenhuma'}
-          detalhe={parecer?.proibidas.length ? `${parecer.proibidas.length} proibida(s)` : undefined}
+          detalhe={parecer?.proibidas.length ? contar(parecer.proibidas.length, 'proibida') : undefined}
         />
         <Destaque
           icone={<FileSignature className="h-4 w-4" />}
           rotulo="Contratos"
-          valor={ativos.length ? `${ativos.length} ativo(s)` : 'Nenhum ativo'}
+          valor={ativos.length ? contar(ativos.length, 'ativo') : 'Nenhum ativo'}
           detalhe={Number.isFinite(menorPreco) ? `menor preço ${MOEDA.format(menorPreco)}` : 'compra avulsa'}
         />
         <Destaque
           icone={<ClipboardList className="h-4 w-4" />}
           rotulo={`Solicitações (${HOSPITAIS[hospitalId].sigla})`}
           valor={`${doProduto.sols.length}`}
-          detalhe={`${abertas} em aberto · ${totalOCs} OC(s)`}
+          detalhe={`${abertas} em aberto · ${contar(totalOCs, 'OC')}`}
         />
       </div>
 

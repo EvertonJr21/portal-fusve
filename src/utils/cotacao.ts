@@ -1,3 +1,5 @@
+import { contar } from './texto'
+
 /**
  * Regras puras do módulo Cotações (item 120): solicitação lida do PDF do
  * SoulMV, revisada na tela e enviada pra gerar a planilha da FUSVE.
@@ -270,9 +272,9 @@ export function problemasSolicitacao(s: SolicitacaoCotacao): string[] {
   if (itens.length > CAPACIDADE_COTACAO)
     erros.push(`A planilha comporta até ${CAPACIDADE_COTACAO} itens — desmarque ${itens.length - CAPACIDADE_COTACAO}.`)
   const semDescricao = itens.filter((i) => !i.descricao.trim()).length
-  if (semDescricao) erros.push(`${semDescricao} item(ns) sem descrição.`)
+  if (semDescricao) erros.push(`${contar(semDescricao, 'item sem descrição', 'itens sem descrição')}.`)
   const qtdRuim = itens.filter((i) => lerQuantidade(i.quantidade) === null).length
-  if (qtdRuim) erros.push(`${qtdRuim} item(ns) com quantidade inválida.`)
+  if (qtdRuim) erros.push(`${contar(qtdRuim, 'item com quantidade inválida', 'itens com quantidade inválida')}.`)
   const condicoes = s.condicoes.filter((c) => c.rotulo.trim())
   if (s.condicoes.some((c) => !c.rotulo.trim() && c.valor.trim()))
     erros.push('Dê um nome a todo campo do rodapé que tem valor (ex.: Marca).')

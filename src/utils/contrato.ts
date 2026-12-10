@@ -1,6 +1,7 @@
 import { ALERTA_CRITICO_DIAS } from '@/constants'
 import type { ContratoHeader } from '@/types'
 import { diasEntre, getHoje, parseDMY } from './date'
+import { contar } from '@/utils/texto'
 
 export type StatusVigencia = 'vencido' | 'critico' | 'atencao' | 'ok' | 'sem_vigencia'
 
@@ -233,12 +234,12 @@ export function pontosDeAtencaoContrato(
   const pontos: PontoAtencao[] = []
   const dias = diasParaVencer(c.vigenciaFim)
   const st = statusVigencia(c)
-  if (c.status === 'Ativo' && st === 'vencido') pontos.push({ nivel: 'alto', texto: `Contrato ativo com vigência vencida há ${-(dias ?? 0)} dia(s) — renovar ou encerrar.` })
-  else if (st === 'critico') pontos.push({ nivel: 'alto', texto: `Vigência termina em ${dias} dia(s) — decidir a renovação.` })
-  else if (st === 'atencao') pontos.push({ nivel: 'medio', texto: `Dentro da janela de aviso de renovação (${c.avisoRenovacaoDias} dias) — vence em ${dias} dia(s).` })
+  if (c.status === 'Ativo' && st === 'vencido') pontos.push({ nivel: 'alto', texto: `Contrato ativo com vigência vencida há ${contar(-(dias ?? 0), 'dia')} — renovar ou encerrar.` })
+  else if (st === 'critico') pontos.push({ nivel: 'alto', texto: `Vigência termina em ${contar(dias ?? 0, 'dia')} — decidir a renovação.` })
+  else if (st === 'atencao') pontos.push({ nivel: 'medio', texto: `Dentro da janela de aviso de renovação (${c.avisoRenovacaoDias} dias) — vence em ${contar(dias ?? 0, 'dia')}.` })
   if (st === 'sem_vigencia') pontos.push({ nivel: 'medio', texto: 'Contrato sem data de término cadastrada.' })
   const semPreco = extras.produtos.filter((p) => !p.precoUnitario).length
-  if (semPreco > 0) pontos.push({ nivel: 'medio', texto: `${semPreco} produto(s) sem preço unitário cadastrado.` })
+  if (semPreco > 0) pontos.push({ nivel: 'medio', texto: `${contar(semPreco, 'produto')} sem preço unitário cadastrado.` })
   if (!c.fornecedorCnpj.replace(/\D/g, '')) pontos.push({ nivel: 'medio', texto: 'CNPJ do fornecedor não cadastrado.' })
   if (!c.contatoEmail && !c.contatoWhatsapp) pontos.push({ nivel: 'medio', texto: 'Sem contato (e-mail ou WhatsApp) do fornecedor.' })
   if (c.status === 'Ativo' && !extras.temPdfAssinado) pontos.push({ nivel: 'medio', texto: 'Contrato assinado (PDF) não anexado ao portal.' })

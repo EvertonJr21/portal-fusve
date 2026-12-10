@@ -110,7 +110,7 @@ export default function OpmeDetalhe() {
           OPME não encontrado no {HOSPITAIS[hospitalId].sigla}. Ele pode ser do outro hospital ou ter sido excluído.
         </p>
         <Link to="/opmes/gestao" className="text-sm font-medium text-blue-700 hover:underline">
-          ← Voltar para a gestão
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar para a gestão
         </Link>
       </div>
     )

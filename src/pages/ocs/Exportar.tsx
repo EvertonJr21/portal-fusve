@@ -1,3 +1,4 @@
+import { FileSpreadsheet, FileText } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { useFornecedores } from '@/hooks/useFornecedores'
@@ -13,6 +14,7 @@ import { abrirPdfGerado } from '@/utils/pdfDataUrl'
 import { isPrevisaoDescumprida, ocsSemPrevisao } from '@/utils/oc'
 import { cicloInterno, desempenhoPorFornecedor, formatarDias, formatarPct, resumir } from '@/utils/kpis'
 import { textoErro } from '@/utils/erro'
+import { contar } from '@/utils/texto'
 
 const MESES = [
   'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
@@ -189,7 +191,7 @@ export default function Exportar() {
         })
       }, c.titulo).catch((err) => toast.show(textoErro(err, 'Erro ao gerar o PDF'), 'error'))
     }
-    toast.show(`${linhas.length} registro(s) exportado(s)`)
+    toast.show(contar(linhas.length, 'registro exportado'))
   }
 
   const handleRelatorioMensal = () => {
@@ -202,7 +204,7 @@ export default function Exportar() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800">Exportar</h2>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Exportar</h1>
         <p className="text-sm text-slate-500">Exportações segmentadas em Excel e relatório gerencial mensal em PDF</p>
       </div>
 
@@ -213,10 +215,10 @@ export default function Exportar() {
             <div className="flex-1 text-xs text-slate-500">{c.descricao}</div>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" className="flex-1" onClick={() => handleExportar(c, 'excel')}>
-                📊 Excel
+                <FileSpreadsheet className="h-4 w-4" aria-hidden="true" /> Excel
               </Button>
               <Button variant="outline" size="sm" className="flex-1" onClick={() => handleExportar(c, 'pdf')}>
-                📄 PDF
+                <FileText className="h-4 w-4" aria-hidden="true" /> PDF
               </Button>
             </div>
           </div>
@@ -240,7 +242,7 @@ export default function Exportar() {
               <option key={a} value={a}>{a}</option>
             ))}
           </select>
-          <Button onClick={handleRelatorioMensal}>📑 Gerar Relatório Mensal (PDF)</Button>
+          <Button onClick={handleRelatorioMensal}><FileText className="h-4 w-4" aria-hidden="true" /> Gerar relatório mensal (PDF)</Button>
         </div>
       </div>
     </div>

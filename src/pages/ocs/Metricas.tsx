@@ -1,4 +1,4 @@
-import { BarChart3 } from 'lucide-react'
+import { AlertTriangle, BarChart3, ChevronDown, ChevronUp } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -26,6 +26,7 @@ import {
 } from '@/utils/kpis'
 import { ClasseBadge } from '@/components/ocs/desempenho'
 import { PERIODOS_ENTREGA, tomPct, type PeriodoEntrega } from '@/utils/desempenhoUi'
+import { contar } from '@/utils/texto'
 
 const TH = 'px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500'
 
@@ -70,7 +71,7 @@ export default function Metricas() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-800">Desempenho de Entrega</h2>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Desempenho de Entrega</h1>
           <p className="text-sm text-slate-500">Panorama das OCs abertas, OTIF e lead time dos fornecedores e ciclo interno — indicadores do período pela data da OC</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -110,7 +111,7 @@ export default function Metricas() {
         <div className="rounded-xl border border-slate-200 bg-white p-4 text-xs leading-relaxed text-slate-600 shadow-soft-sm">
           <ul className="list-disc space-y-1 pl-4">
             <li>
-              <b>Data prometida</b> = data da OC + prazo médio do contrato ativo do fornecedor ({prazos.size} fornecedor(es) com
+              <b>Data prometida</b> = data da OC + prazo médio do contrato ativo do fornecedor ({contar(prazos.size, 'fornecedor')} com
               contrato); sem contrato, + {prazoPadrao} dias. Renegociação de previsão não muda a meta.
             </li>
             <li>
@@ -165,7 +166,7 @@ export default function Metricas() {
 
       <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-soft-sm">
         <h3 className="text-sm font-semibold text-slate-800">OCs abertas além da data prometida</h3>
-        <p className="mb-3 text-xs text-slate-400">{resumo.abertasVencidas} OC(s) — por tempo de atraso</p>
+        <p className="mb-3 text-xs text-slate-400">{contar(resumo.abertasVencidas, 'OC')} — por tempo de atraso</p>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {backlog.map((f, i) => (
             <KpiCard key={f.rotulo} label={f.rotulo} value={f.quantidade} tone={f.quantidade === 0 ? 'gray' : i >= 2 ? 'red' : 'amber'} />
@@ -267,7 +268,9 @@ function EntregasAConfirmar({ grupos }: { grupos: GrupoAConfirmar[] }) {
     <div className="rounded-xl border border-status-amber/40 bg-status-amber-bg/40 p-4">
       <button type="button" onClick={() => setAberto((v) => !v)} className="w-full text-left">
         <h3 className="text-sm font-semibold text-status-amber">
-          ⚠ Entregas a confirmar: {total} OC(s) em {comSol.length} solicitação(ões) {aberto ? '▲' : '▼'}
+          <AlertTriangle className="mr-1 inline h-4 w-4 align-[-3px]" aria-hidden="true" />
+          Entregas a confirmar: {contar(total, 'OC')} em {contar(comSol.length, 'solicitação')}{' '}
+          {aberto ? <ChevronUp className="inline h-4 w-4 align-[-3px]" aria-hidden="true" /> : <ChevronDown className="inline h-4 w-4 align-[-3px]" aria-hidden="true" />}
         </h3>
         <p className="text-xs text-slate-600">
           OCs atendidas com data estimada (dia em que o relatório de OCs foi importado) ou sem data. Exporte do MV o

@@ -1,3 +1,4 @@
+import { AlertTriangle, CheckCircle2, CornerDownRight } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { SortableTh, Table, TableHead } from '@/components/ui/Table'
@@ -7,6 +8,7 @@ import type { OC } from '@/types'
 import { fmt, fromInput, toInput } from '@/utils/date'
 import { type ChaveOrdem, type DirOrdem, type GrupoFornecedor, type LinhaOC } from '@/utils/ocLista'
 import { BadgePrazo, BadgePrioridade } from '../ocVisual'
+import { contar } from '@/utils/texto'
 
 export interface AcoesLinha {
   onAbrir: (l: LinhaOC) => void
@@ -43,7 +45,7 @@ export function TabelaOCs(props: TabelaOCsProps) {
   if (linhas.length === 0) {
     return (
       <div className="rounded-xl border border-slate-200 bg-white px-3 py-12 text-center shadow-soft-sm">
-        <span className="mb-1 block text-2xl opacity-60">✅</span>
+        <CheckCircle2 className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
         <span className="text-sm font-medium text-slate-500">Nenhuma OC nesta visão com os filtros atuais.</span>
       </div>
     )
@@ -57,10 +59,11 @@ export function TabelaOCs(props: TabelaOCsProps) {
     <>
       {/* Desktop/tablet: tabela */}
       <div className="hidden md:block">
-        <Table>
+        {/* Larguras fixas: a tabela cabe na tela (fornecedor/produto dividem o espaço que sobra e cortam com "…"). */}
+        <Table className="min-w-[56rem] table-fixed">
           <TableHead>
             <tr>
-              <th className="w-8 px-3 py-2.5">
+              <th className="w-10 px-3 py-2.5">
                 <input
                   type="checkbox"
                   aria-label="Selecionar todas desta página"
@@ -68,23 +71,23 @@ export function TabelaOCs(props: TabelaOCsProps) {
                   onChange={(e) => onSelecionar(idsPagina, e.target.checked)}
                 />
               </th>
-              <SortableTh sortKey="id" activeKey={ordem.chave} sortDir={ordem.dir} onSort={onOrdenar}>
+              <SortableTh sortKey="id" activeKey={ordem.chave} sortDir={ordem.dir} onSort={onOrdenar} className="w-24">
                 OC
               </SortableTh>
               <SortableTh sortKey="fornecedor" activeKey={ordem.chave} sortDir={ordem.dir} onSort={onOrdenar}>
                 Fornecedor
               </SortableTh>
               {tem('produto') && <th className={TH}>Produto</th>}
-              <SortableTh sortKey="situacao" activeKey={ordem.chave} sortDir={ordem.dir} onSort={onOrdenar}>
+              <SortableTh sortKey="situacao" activeKey={ordem.chave} sortDir={ordem.dir} onSort={onOrdenar} className="w-32">
                 Situação
               </SortableTh>
-              <SortableTh sortKey="prazo" activeKey={ordem.chave} sortDir={ordem.dir} onSort={onOrdenar}>
+              <SortableTh sortKey="prazo" activeKey={ordem.chave} sortDir={ordem.dir} onSort={onOrdenar} className="w-28">
                 Prazo
               </SortableTh>
-              <th className={TH}>Previsão</th>
-              {tem('motivo') && <th className={TH}>Motivo</th>}
+              <th className={`${TH} w-28`}>Previsão</th>
+              {tem('motivo') && <th className={`${TH} w-28`}>Motivo</th>}
               {tem('acao') && (
-                <SortableTh sortKey="prioridade" activeKey={ordem.chave} sortDir={ordem.dir} onSort={onOrdenar}>
+                <SortableTh sortKey="prioridade" activeKey={ordem.chave} sortDir={ordem.dir} onSort={onOrdenar} className="w-44">
                   Prioridade
                 </SortableTh>
               )}
@@ -160,14 +163,14 @@ function BlocoTabela(
               </Link>
               <div className="text-[11px] text-slate-400">{fmt(l.avaliacao.dataOC)}</div>
             </td>
-            <td className="max-w-[16rem] px-3 py-2 text-xs">
+            <td className="px-3 py-2 text-xs">
               <div className="truncate font-medium text-slate-800" title={o.fornecedorNome}>
                 {o.fornecedorNome}
               </div>
               {o.estoque && <div className="truncate text-[11px] text-slate-400">{o.estoque}</div>}
             </td>
             {tem('produto') && (
-              <td className="max-w-[18rem] px-3 py-2 text-xs">
+              <td className="px-3 py-2 text-xs">
                 <Produto linha={l} onVincular={props.onVincular} />
               </td>
             )}
@@ -181,16 +184,16 @@ function BlocoTabela(
               <CelulaPrevisao linha={l} onPrevisao={props.onPrevisao} />
             </td>
             {tem('motivo') && (
-              <td className="max-w-[10rem] px-3 py-2 text-xs">
+              <td className="px-3 py-2 text-xs">
                 <Motivo oc={o} />
               </td>
             )}
             {tem('acao') && (
-              <td className="max-w-[16rem] px-3 py-2 text-xs">
+              <td className="px-3 py-2 text-xs">
                 {l.prioridade ? (
                   <>
                     <BadgePrioridade prioridade={l.prioridade} />
-                    <div className="truncate text-[11px] text-slate-500" title={l.acao}>
+                    <div className="line-clamp-2 text-[11px] leading-snug text-slate-500" title={l.acao}>
                       {l.acao}
                     </div>
                   </>
@@ -216,8 +219,8 @@ function CabecalhoGrupo({ grupo, selecionadas, onSelecionar, onCobrarGrupo }: Ta
         <input type="checkbox" checked={todas} onChange={(e) => onSelecionar(ids, e.target.checked)} />
         <span className="truncate font-semibold text-slate-800">{grupo.fornecedorNome}</span>
         <span className="whitespace-nowrap text-xs text-slate-500">
-          {grupo.linhas.length} OC(s)
-          {grupo.vencidas ? <span className="text-status-red"> · {grupo.vencidas} vencida(s)</span> : null}
+          {contar(grupo.linhas.length, 'OC')}
+          {grupo.vencidas ? <span className="text-status-red"> · {contar(grupo.vencidas, 'vencida')}</span> : null}
         </span>
       </label>
       {onCobrarGrupo && abertas > 0 && (
@@ -252,7 +255,7 @@ function CartaoOC({ linha: l, selecionadas, onSelecionar, onAbrir, abertaId, ...
         </span>
         {l.prioridade && <BadgePrioridade prioridade={l.prioridade} />}
       </div>
-      {l.acao && <p className="mt-1 text-[11px] text-slate-500">➜ {l.acao}</p>}
+      {l.acao && <p className="mt-1 flex items-start gap-1 text-[11px] text-slate-500"><CornerDownRight className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />{l.acao}</p>}
     </div>
   )
 }
@@ -261,7 +264,7 @@ function Produto({ linha: l, onVincular }: { linha: LinhaOC; onVincular: (oc: OC
   if (l.sol)
     return (
       <>
-        <div className="truncate text-slate-700" title={l.sol.produto}>
+        <div className="line-clamp-2 leading-snug text-slate-700" title={l.sol.produto}>
           {l.sol.produto || '—'}
         </div>
         <div className="text-[11px] text-slate-400">Sol. #{l.sol.id}</div>
@@ -282,17 +285,29 @@ function Produto({ linha: l, onVincular }: { linha: LinhaOC; onVincular: (oc: OC
   )
 }
 
+/** Cor do seletor de situação por valor — mesma paleta dos selos do resto do portal. */
+const TOM_SITUACAO: Record<string, string> = {
+  Autorizada: 'border-status-blue/30 bg-status-blue-bg text-status-blue',
+  'Parcialmente Atendida': 'border-status-amber/30 bg-status-amber-bg text-status-amber',
+  Atendida: 'border-status-green/30 bg-status-green-bg text-status-green',
+  Cancelada: 'border-slate-200 bg-slate-100 text-slate-500',
+}
+const TOM_SITUACAO_PADRAO = 'border-slate-200 bg-white text-slate-700'
+/** "Parcialmente Atendida" não cabe no seletor da linha — o nome completo fica no `title`. */
+const ROTULO_SITUACAO_CURTO: Record<string, string> = { 'Parcialmente Atendida': 'Parcial' }
+
 function SelectSituacao({ oc, onSituacao }: { oc: OC; onSituacao: (oc: OC, sit: string) => void }) {
   return (
     <select
       aria-label={`Situação da OC ${oc.id}`}
-      className="max-w-[10rem] rounded border border-slate-200 bg-white px-1.5 py-1 text-xs"
+      title={oc.sit}
+      className={`select-pill w-full rounded-full border px-2.5 py-1 text-[11px] font-semibold ${TOM_SITUACAO[oc.sit] ?? TOM_SITUACAO_PADRAO}`}
       value={oc.sit}
       onChange={(e) => onSituacao(oc, e.target.value)}
     >
       {SITUACOES_OC.map((s) => (
         <option key={s} value={s}>
-          {s}
+          {ROTULO_SITUACAO_CURTO[s] ?? s}
         </option>
       ))}
     </select>
@@ -343,7 +358,7 @@ function CelulaPrevisao({ linha: l, onPrevisao }: { linha: LinhaOC; onPrevisao: 
       }`}
     >
       {prev2 ? `2ª ${prev2}` : o.previsaoForn}
-      {l.previsaoDescumprida && ' ⚠'}
+      {l.previsaoDescumprida && <AlertTriangle className="ml-1 inline h-3 w-3 align-[-2px]" aria-label="Previsão descumprida" />}
     </button>
   )
 }

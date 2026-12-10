@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -81,7 +82,7 @@ export function OCVincular({ oc, sols, hospitalId, onClose }: OCVincularProps) {
               <span className="font-mono text-xs text-slate-500">#{s.id}</span>{' '}
               <span className="text-slate-800">{s.produto}</span>
             </span>
-            {selecionado === s.id && <span className="text-blue-700">✓</span>}
+            {selecionado === s.id && <Check className="h-4 w-4 text-blue-700" aria-hidden="true" />}
           </button>
         ))}
       </div>

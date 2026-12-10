@@ -1,5 +1,6 @@
 import { OTIF_AMOSTRA_MIN } from '@/constants'
 import type { ClasseFornecedor } from '@/utils/kpis'
+import { contar } from '@/utils/texto'
 
 /** Peças visuais compartilhadas pelas telas de desempenho de entrega (OTIF). */
 
@@ -21,7 +22,7 @@ export function ClasseBadge({ classe, avaliadas, grande }: ClasseBadgeProps) {
     return (
       <span
         className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500"
-        title={`Sem nota: ${avaliadas} OC(s) avaliada(s), mínimo ${OTIF_AMOSTRA_MIN}`}
+        title={`Sem nota: ${contar(avaliadas, 'OC avaliada')}, mínimo ${OTIF_AMOSTRA_MIN}`}
       >
         sem nota
       </span>

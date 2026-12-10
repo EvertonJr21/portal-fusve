@@ -2,6 +2,7 @@ import type { ContratoHeader, Opme } from '@/types'
 import { diasParaVencer } from './contrato'
 import { diasEntre, fmt, fromInput, parseDMY } from './date'
 import type { LinhaOC } from './ocLista'
+import { contar, plural } from '@/utils/texto'
 
 /**
  * Resumo do dia — o que a tela inicial e o sino do topo mostram. Funções puras
@@ -147,7 +148,7 @@ export function montarAlertas(ocs: ResumoOCs | null, contratos: ResumoContratos 
       a.push({
         id: `oc-vencidas-${ocs.vencidas}`,
         tom: 'red',
-        titulo: `${ocs.vencidas} OC(s) além da data prometida`,
+        titulo: `${contar(ocs.vencidas, 'OC')} além da data prometida`,
         detalhe: 'Cobrar os fornecedores',
         to: '/ocs/ordens?visao=vencidas',
       })
@@ -156,7 +157,7 @@ export function montarAlertas(ocs: ResumoOCs | null, contratos: ResumoContratos 
       a.push({
         id: `oc-descumprida-${ocs.previsaoDescumprida}`,
         tom: 'red',
-        titulo: `${ocs.previsaoDescumprida} OC(s) com previsão descumprida`,
+        titulo: `${contar(ocs.previsaoDescumprida, 'OC')} com previsão descumprida`,
         detalhe: 'A data combinada passou sem entrega',
         to: '/ocs/ordens?visao=acao',
       })
@@ -177,7 +178,7 @@ export function montarAlertas(ocs: ResumoOCs | null, contratos: ResumoContratos 
       a.push({
         id: `opme-proximos-${depois}`,
         tom: 'amber',
-        titulo: `${depois} OPME(s) pendente(s) nos próximos ${DIAS_OPME_PROXIMOS} dias`,
+        titulo: `${contar(depois, 'OPME pendente')} nos próximos ${DIAS_OPME_PROXIMOS} dias`,
         detalhe: 'Conferir a entrega antes da cirurgia',
         to: '/opmes/gestao',
       })
@@ -186,7 +187,7 @@ export function montarAlertas(ocs: ResumoOCs | null, contratos: ResumoContratos 
       a.push({
         id: `opme-atrasados-${opmes.atrasados.length}`,
         tom: 'amber',
-        titulo: `${opmes.atrasados.length} OPME(s) com cirurgia passada ainda pendente(s)`,
+        titulo: `${contar(opmes.atrasados.length, 'OPME')} com cirurgia passada ainda ${plural(opmes.atrasados.length, 'pendente')}`,
         detalhe: 'Marcar como finalizado, se já foi entregue',
         to: '/opmes/gestao',
       })
@@ -197,7 +198,7 @@ export function montarAlertas(ocs: ResumoOCs | null, contratos: ResumoContratos 
       a.push({
         id: `contrato-${c.id}-${c.dias < 0 ? 'vencido' : 'em30'}`,
         tom: c.dias < 0 ? 'red' : 'amber',
-        titulo: c.dias < 0 ? `Contrato vencido há ${Math.abs(c.dias)} dia(s)` : `Contrato vence ${quando(c.dias)}`,
+        titulo: c.dias < 0 ? `Contrato vencido há ${contar(Math.abs(c.dias), 'dia')}` : `Contrato vence ${quando(c.dias)}`,
         detalhe: c.nome,
         to: `/contratos?vigencia=${c.dias < 0 ? 'vencido' : 'vencendo'}`,
       })

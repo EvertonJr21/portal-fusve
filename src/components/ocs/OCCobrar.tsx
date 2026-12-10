@@ -1,3 +1,4 @@
+import { Mail, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -98,7 +99,7 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
             disabled={enviando || !forn?.email}
             title={forn?.email || 'Cadastre e-mail do fornecedor'}
           >
-            ✉ E-mail
+            <Mail className="h-4 w-4" aria-hidden="true" /> E-mail
           </Button>
           <Button
             variant={canalInicial === 'wpp' ? 'primary' : 'outline'}
@@ -106,7 +107,7 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
             disabled={enviando || !forn?.wpp}
             title={forn?.wpp || 'Cadastre WhatsApp do fornecedor'}
           >
-            💬 WhatsApp
+            <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp
           </Button>
         </>
       }

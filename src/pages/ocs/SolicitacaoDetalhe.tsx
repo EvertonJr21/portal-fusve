@@ -20,6 +20,7 @@ import { statusPrazo, textoSemaforo } from '@/utils/oc'
 import { montarLinhas } from '@/utils/ocLista'
 import { normalizarTexto } from '@/utils/produtos'
 import { textoErro } from '@/utils/erro'
+import { contar } from '@/utils/texto'
 
 const SITUACOES_SOL = ['Aberta', 'Parcialmente Atendida', 'Fechada', 'Cancelada'] as const
 
@@ -180,8 +181,8 @@ export default function SolicitacaoDetalhe() {
         <Destaque
           icone={<Package className="h-4 w-4" />}
           rotulo="Ordens de compra"
-          valor={ocs.length ? `${ocs.length} OC(s)` : 'Nenhuma ainda'}
-          detalhe={ocs.length ? `${abertas} aberta(s)${cicloInterno !== null ? ` · 1ª OC em ${cicloInterno}d` : ''}` : 'sem OC vinculada'}
+          valor={ocs.length ? contar(ocs.length, 'OC') : 'Nenhuma ainda'}
+          detalhe={ocs.length ? `${contar(abertas, 'aberta')}${cicloInterno !== null ? ` · 1ª OC em ${cicloInterno}d` : ''}` : 'sem OC vinculada'}
         />
       </div>
 

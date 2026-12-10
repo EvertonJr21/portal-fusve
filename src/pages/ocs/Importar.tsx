@@ -1,3 +1,4 @@
+import { AlertTriangle, CornerDownRight, Files, FileText, Info, XCircle } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { UploadCard, type UploadStatus } from '@/components/ocs/UploadCard'
@@ -13,6 +14,7 @@ import { fmt, getHoje } from '@/utils/date'
 import { emLotes, emParalelo, logOCNova, planejarOCs, planejarSols, type PlanoOCs, type PlanoSols } from '@/utils/importacaoPlano'
 import { avaliarHospitalDoArquivo, avisoArquivoDeOutroHospital, mensagemErro, siglaHospital } from '@/utils/importacaoHospital'
 import { ocAcompanhamentoSchema, ocImportadaSchema, solImportadaSchema, validarLote, vinculoAcompSchema } from '@/utils/validators'
+import { contar, plural } from '@/utils/texto'
 
 type Relatorio = 'ocs' | 'sols' | 'acomp'
 
@@ -68,13 +70,13 @@ function somarContagem(total: ContagemAcomp, c: ContagemAcomp) {
 
 function resumoAcomp(c: ContagemAcomp): string {
   return [
-    c.entradas ? `${c.entradas} entrada(s) gravada(s)` : '',
-    c.vinculos ? `${c.vinculos} vínculo(s)` : '',
-    c.criadas ? `${c.criadas} OC(s) criada(s)` : '',
+    c.entradas ? contar(c.entradas, 'entrada gravada') : '',
+    c.vinculos ? contar(c.vinculos, 'vínculo') : '',
+    c.criadas ? contar(c.criadas, 'OC criada') : '',
     c.semMudanca ? `${c.semMudanca} sem mudança` : '',
     c.ausentes ? `${c.ausentes} fora do sistema` : '',
-    c.divergencias ? `${c.divergencias} divergência(s) no log` : '',
-    c.ignoradas ? `${c.ignoradas} ignorada(s)` : '',
+    c.divergencias ? `${contar(c.divergencias, 'divergência')} no log` : '',
+    c.ignoradas ? contar(c.ignoradas, 'ignorada') : '',
   ]
     .filter(Boolean)
     .join(' | ')
@@ -137,7 +139,7 @@ export default function Importar() {
         fora.length ? await ocRepository.hospitaisDasOCs(fora) : new Map(),
         hospitalId,
       )
-      if (barrarOutroHospital('ocs', aval, 'OC(s)')) return
+      if (barrarOutroHospital('ocs', aval, 'OC')) return
       const plano = planejarOCs(itens, existentes, aval.deOutro, hospitalId, fmt(getHoje()))
       const previa: Previa = { tipo: 'ocs', arquivo: file.name, plano, invalidos: invalidos.length }
       if (plano.novas.length + plano.atualizacoes.length === 0) await gravarOCs(previa)
@@ -165,7 +167,7 @@ export default function Importar() {
         fora.length ? await solRepository.hospitaisDasSols(fora) : new Map(),
         hospitalId,
       )
-      if (barrarOutroHospital('sols', aval, 'solicitação(ões)')) return
+      if (barrarOutroHospital('sols', aval, 'solicitação')) return
       const plano = planejarSols(itens, existentes, aval.deOutro, hospitalId)
       const previa: Previa = { tipo: 'sols', arquivo: file.name, plano, invalidos: invalidos.length }
       if (plano.novas.length + plano.atualizacoes.length === 0) await gravarSols(previa)
@@ -314,7 +316,7 @@ export default function Importar() {
       hospitalId,
     )
     if (aval.arquivoEhDeOutro && aval.outroHospital) {
-      throw new ArquivoDeOutroHospital(avisoArquivoDeOutroHospital(aval.outroHospital, hospitalId, aval.deOutro.size, 'OC(s)'))
+      throw new ArquivoDeOutroHospital(avisoArquivoDeOutroHospital(aval.outroHospital, hospitalId, aval.deOutro.size, 'OC'))
     }
     return aval.deOutro
   }
@@ -331,7 +333,7 @@ export default function Importar() {
     const { lerAcompanhamento } = await import('@/utils/acompanhamento')
     const lido = await lerAcompanhamento(file)
     const sol = lido.ocs.find((o) => o.solicitacaoId)?.solicitacaoId
-    addLog(`Formato: ${lido.formato.toUpperCase()}${sol ? ` — Solicitação ${sol}` : ''} — ${lido.ocs.length} OC(s) no arquivo`)
+    addLog(`Formato: ${lido.formato.toUpperCase()}${sol ? ` — Solicitação ${sol}` : ''} — ${contar(lido.ocs.length, 'OC')} no arquivo`)
     if (lido.formato === 'xml') addLog('ℹ O XML não traz a solicitação — só as datas de entrada são gravadas, sem vínculo.')
     const { validos, invalidos } = validarLote(lido.ocs, ocAcompanhamentoSchema)
     c.ignoradas = invalidos.length
@@ -507,8 +509,8 @@ export default function Importar() {
       const outrosErros = falhas - deOutroHospital
       const resumo = [
         resumoAcomp(total),
-        deOutroHospital ? `${deOutroHospital} arquivo(s) de outro hospital — troque o hospital no topo` : '',
-        outrosErros ? `${outrosErros} arquivo(s) com erro` : '',
+        deOutroHospital ? `${contar(deOutroHospital, 'arquivo')} de outro hospital — troque o hospital no topo` : '',
+        outrosErros ? `${contar(outrosErros, 'arquivo')} com erro` : '',
       ]
         .filter(Boolean)
         .join(' | ')
@@ -526,7 +528,7 @@ export default function Importar() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800">Importar</h2>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Importar</h1>
         <p className="text-sm text-slate-500">Relatórios do SoulMV — CSV de OCs/Solicitações e Acompanhamento (PDF ou planilha)</p>
       </div>
 
@@ -585,9 +587,7 @@ export default function Importar() {
           </div>
           <div ref={logRef} className="max-h-96 overflow-y-auto bg-slate-900 p-4 font-mono text-xs text-slate-200">
             {log.map((linha, i) => (
-              <div key={i} className={linha.startsWith('─') ? 'mt-1 font-semibold text-status-green' : ''}>
-                {linha}
-              </div>
+              <LinhaLog key={i} linha={linha} />
             ))}
           </div>
         </div>
@@ -606,7 +606,7 @@ interface PainelPreviaProps {
 function PainelPrevia({ previa, onConfirmar, onCancelar }: PainelPreviaProps) {
   const { plano } = previa
   const ehOC = previa.tipo === 'ocs'
-  const nome = ehOC ? 'OC(s)' : 'solicitação(ões)'
+  const nome = ehOC ? 'OC' : 'solicitação'
   const hospitais = [...new Set(plano.outroHospital.map((f) => siglaHospital(f.hospital)))].join('/')
   const detalheAtu = ehOC
     ? `${previa.plano.mudamSituacao} mudam de situação`
@@ -631,8 +631,8 @@ function PainelPrevia({ previa, onConfirmar, onCancelar }: PainelPreviaProps) {
         </div>
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
-        <CaixaPrevia valor={plano.novas.length} rotulo={`${nome} nova(s)`} destaque />
-        <CaixaPrevia valor={plano.atualizacoes.length} rotulo="atualização(ões)" destaque />
+        <CaixaPrevia valor={plano.novas.length} rotulo={plural(plano.novas.length, `${nome} nova`)} destaque />
+        <CaixaPrevia valor={plano.atualizacoes.length} rotulo={plural(plano.atualizacoes.length, 'atualização')} destaque />
         <CaixaPrevia valor={plano.semMudanca} rotulo="sem mudança" />
         <CaixaPrevia valor={plano.outroHospital.length} rotulo={hospitais ? `do ${hospitais} — puladas` : 'de outro hospital'} alerta={plano.outroHospital.length > 0} />
         <CaixaPrevia valor={previa.invalidos} rotulo="com formato inválido" alerta={previa.invalidos > 0} />
@@ -663,6 +663,29 @@ function CaixaPrevia({ valor, rotulo, destaque, alerta }: { valor: number; rotul
     <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
       <div className={`text-xl font-bold tabular-nums ${alerta ? 'text-status-amber' : destaque && valor > 0 ? 'text-status-blue' : 'text-slate-700'}`}>{valor}</div>
       <div className="text-[11px] leading-tight text-slate-500">{rotulo}</div>
+    </div>
+  )
+}
+
+/** Linha do log: o símbolo no início do texto vira ícone (o texto em si continua igual, inclusive no estado). */
+const PREFIXOS_LOG: { prefixo: string; icone: typeof Info; classe: string }[] = [
+  { prefixo: '⚠ ', icone: AlertTriangle, classe: 'text-amber-300' },
+  { prefixo: '❌ ', icone: XCircle, classe: 'text-red-300' },
+  { prefixo: '📄 ', icone: FileText, classe: 'text-sky-300' },
+  { prefixo: '📚 ', icone: Files, classe: 'text-sky-300' },
+  { prefixo: '  ↳ ', icone: CornerDownRight, classe: 'text-slate-400' },
+  { prefixo: 'ℹ ', icone: Info, classe: 'text-sky-300' },
+]
+
+function LinhaLog({ linha }: { linha: string }) {
+  if (linha.startsWith('─')) return <div className="mt-1 font-semibold text-status-green">{linha}</div>
+  const tipo = PREFIXOS_LOG.find((t) => linha.startsWith(t.prefixo))
+  if (!tipo) return <div>{linha}</div>
+  const Icone = tipo.icone
+  return (
+    <div className={`flex gap-1.5 ${tipo.prefixo.startsWith(' ') ? 'pl-3' : ''}`}>
+      <Icone className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${tipo.classe}`} aria-hidden="true" />
+      <span>{linha.slice(tipo.prefixo.length)}</span>
     </div>
   )
 }

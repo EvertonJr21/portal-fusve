@@ -1,4 +1,4 @@
-import { AlertTriangle, History, LayoutDashboard, Link2, ShieldCheck, Users } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, History, LayoutDashboard, Link2, ShieldCheck, Users } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { SkeletonRows } from '@/components/ui/Skeleton'
@@ -39,7 +39,7 @@ export function AdminLayout() {
       <div className="mx-auto flex max-w-lg flex-col gap-3 px-4 py-14 text-center">
         <h1 className="text-lg font-semibold text-slate-800">Área restrita</h1>
         <p className="text-sm text-slate-500">Essa página é só pra administradores do Portal FUSVE.</p>
-        <Link to="/" className="text-sm text-blue-700 hover:underline">← Voltar para o início</Link>
+        <Link to="/" className="inline-flex items-center gap-1 text-sm text-blue-700 hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden="true" /> Voltar para o início</Link>
       </div>
     )
   }

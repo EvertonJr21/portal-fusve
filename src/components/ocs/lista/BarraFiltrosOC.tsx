@@ -1,3 +1,4 @@
+import { Columns3, Rows3, Search, SlidersHorizontal } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Dropdown } from '@/components/ui/Dropdown'
 import { MOTIVOS_OCORRENCIA, SITUACOES_OC } from '@/constants'
@@ -27,9 +28,7 @@ export function BarraFiltrosOC({ filtros, onFiltros, estoques, colunas, onAltern
     <div className="flex flex-col gap-2">
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-0 flex-1 basis-64">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden>
-            🔍
-          </span>
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
           <input
             type="search"
             value={filtros.busca}
@@ -43,7 +42,7 @@ export function BarraFiltrosOC({ filtros, onFiltros, estoques, colunas, onAltern
           onClick={() => setPainel((p) => !p)}
           className={`${BOTAO} ${ativos ? 'border-blue-300 bg-blue-50 text-blue-800' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}
         >
-          ⚙ Filtros{ativos ? ` (${ativos})` : ''}
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filtros{ativos ? ` (${ativos})` : ''}
         </button>
         <button
           type="button"
@@ -51,12 +50,12 @@ export function BarraFiltrosOC({ filtros, onFiltros, estoques, colunas, onAltern
           aria-pressed={agrupar}
           className={`${BOTAO} ${agrupar ? 'border-blue-300 bg-blue-50 text-blue-800' : 'border-slate-300 text-slate-700 hover:bg-slate-50'}`}
         >
-          ▤ Agrupar por fornecedor
+          <Rows3 className="h-4 w-4" aria-hidden="true" /> Agrupar por fornecedor
         </button>
         <Dropdown
           trigger={
             <button type="button" className={`${BOTAO} border-slate-300 text-slate-700 hover:bg-slate-50`}>
-              ☰ Colunas
+              <Columns3 className="h-4 w-4" aria-hidden="true" /> Colunas
             </button>
           }
         >

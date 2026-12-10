@@ -3,6 +3,7 @@ import { useMemo, useState, type KeyboardEvent } from 'react'
 import { HOSPITAIS } from '@/constants'
 import type { PacienteOpme } from '@/utils/opme'
 import { normalizarTexto } from '@/utils/produtos'
+import { contar } from '@/utils/texto'
 
 interface BuscaPacienteOpmeProps {
   value: string
@@ -105,7 +106,7 @@ export function BuscaPacienteOpme({ value, onChange, pacientes, nomeFornecedor, 
                   <span className="block truncate font-medium text-slate-800">{p.nome}</span>
                   <span className="block truncate text-xs text-slate-500">
                     {[
-                      `${p.opmes.length} cirurgia(s)`,
+                      contar(p.opmes.length, 'cirurgia'),
                       `última ${dataBR(p.ultimo.dataCirurgia)}`,
                       HOSPITAIS[p.ultimo.hospitalId].sigla,
                       nomeFornecedor(p.ultimo.fornecedorId),

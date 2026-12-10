@@ -7,6 +7,10 @@
   --color-marinho: #0f2d52;
   /* Branco que não vira escuro no tema escuro (texto da barra de módulos). */
   --color-claro: #ffffff;
+  /* Cor primária única (item 123): botões, abas ativas e links usam o azul da marca (HUV),
+     não o azul vivo padrão do Tailwind — antes eram dois azuis diferentes na mesma tela. */
+  --color-blue-700: #1d4f8f;
+  --color-blue-800: #173f73;
   --font-sans: 'Plus Jakarta Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
 
@@ -147,11 +151,11 @@
 }
 /* Botões primários: fundo azul forte com texto branco (a variável blue-700 virou tom claro, pra texto). */
 :root.dark .bg-blue-700 {
-  background-color: #1d4ed8;
+  background-color: #2f62a8;
 }
 :root.dark .bg-blue-700:hover,
 :root.dark .hover\:bg-blue-800:hover {
-  background-color: #2563eb;
+  background-color: #3a6fb8;
 }
 /* Texto branco sobre botão/selo colorido continua branco (a variável --color-white virou o fundo escuro). */
 :root.dark .text-white {
@@ -172,6 +176,37 @@ body {
   transition-property: background-color, border-color, color, box-shadow;
   transition-duration: 150ms;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Selects (item 123): mesmo visual em todo o portal — sem a seta nativa (que muda por navegador/SO),
+   com uma seta própria. Fora de @layer de propósito, pra que o espaço da seta à direita valha mesmo
+   quando o componente usa px-2/px-3 (utilitário do Tailwind fica numa camada e perderia). */
+select:not([multiple]):not([size]) {
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 0.95rem;
+  padding-right: 2rem;
+  cursor: pointer;
+  text-overflow: ellipsis;
+}
+select.select-pill:not([multiple]) {
+  background-position: right 0.45rem center;
+  background-size: 0.8rem;
+  padding-right: 1.4rem;
+}
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+@layer base {
+  select {
+    background-color: var(--color-white);
+  }
+  select:hover:not(:disabled) {
+    border-color: var(--color-slate-400);
+  }
 }
 
 /* Em @layer base para que `outline-none` de um componente (ex.: campo da busca Ctrl+K) possa desligar. */

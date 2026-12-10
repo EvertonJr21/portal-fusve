@@ -1,8 +1,10 @@
+import { Trash2 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { campoClass, rotuloClass } from '@/components/contratos/estilos'
 import { PrecoInput } from '@/components/contratos/PrecoInput'
 import { IconButton } from '@/components/ui/IconButton'
 import type { ContratoComodato } from '@/types'
+import { contar } from '@/utils/texto'
 
 interface ComodatosContratoEditorProps {
   contratoId: string
@@ -54,7 +56,7 @@ export function ComodatosContratoEditor({ contratoId, comodatos, onChange, erro 
           <p className="mt-0.5 text-xs text-slate-500">
             {comodatos.length === 0
               ? 'Equipamentos que o fornecedor deixou no hospital por causa deste contrato'
-              : `${totalEquip} equipamento(s) em ${comodatos.length} registro(s)`}
+              : `${contar(totalEquip, 'equipamento')} em ${contar(comodatos.length, 'registro')}`}
           </p>
         </div>
         <button
@@ -171,7 +173,7 @@ function ItemComodato({ indice, comodato: c, focar, onFocado, onCampo, onRemover
           </Campo>
         </div>
         <IconButton title="Remover equipamento" tone="danger" onClick={onRemover} className="mt-5 shrink-0">
-          ✕
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
         </IconButton>
       </div>
     </li>

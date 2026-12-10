@@ -1,3 +1,4 @@
+import { ArrowDownToLine, ClipboardPaste, Trash2 } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ProdutoAutocompleteInput } from '@/components/contratos/ProdutoAutocompleteInput'
 import { IconButton } from '@/components/ui/IconButton'
@@ -9,6 +10,7 @@ import type { ContratoProduto } from '@/types'
 import { PrecoInput } from '@/components/contratos/PrecoInput'
 import { campoClass, rotuloClass } from '@/components/contratos/estilos'
 import { lerListaColada, parsePrecoBR } from '@/utils/contrato'
+import { contar } from '@/utils/texto'
 
 interface ProdutosContratoEditorProps {
   contratoId: string
@@ -102,7 +104,7 @@ export function ProdutosContratoEditor({ contratoId, produtos, onChange }: Produ
     }
     if (novos.length) onChange([...produtos, ...novos])
     const partes = [
-      `${novos.length} item(ns) adicionado(s)`,
+      contar(novos.length, 'item adicionado'),
       repetidos.length ? `${repetidos.length} já estavam no contrato` : '',
       desconhecidos.length ? `não encontrados no catálogo: ${desconhecidos.slice(0, 8).join(', ')}${desconhecidos.length > 8 ? '…' : ''}` : '',
     ].filter(Boolean)
@@ -119,7 +121,7 @@ export function ProdutosContratoEditor({ contratoId, produtos, onChange }: Produ
   const aplicarEmMassa = (campo: CampoEmMassa, valor: string | number) => {
     const ids = new Set(visiveis.map((p) => p.id))
     onChange(produtos.map((p) => (ids.has(p.id) ? { ...p, [campo]: valor } : p)))
-    toast.show(`${CAMPOS_EM_MASSA.find((c) => c.id === campo)?.label} aplicado em ${ids.size} item(ns)`)
+    toast.show(`${CAMPOS_EM_MASSA.find((c) => c.id === campo)?.label} aplicado em ${contar(ids.size, 'item')}`)
     setPainel(null)
   }
 
@@ -144,11 +146,11 @@ export function ProdutosContratoEditor({ contratoId, produtos, onChange }: Produ
           </div>
           <div className="flex flex-wrap gap-1.5">
             <button type="button" className={botao(painel === 'colar')} onClick={() => setPainel((v) => (v === 'colar' ? null : 'colar'))}>
-              📋 Colar lista de códigos
+              <ClipboardPaste className="h-4 w-4" aria-hidden="true" /> Colar lista de códigos
             </button>
             {produtos.length > 1 && (
               <button type="button" className={botao(painel === 'massa')} onClick={() => setPainel((v) => (v === 'massa' ? null : 'massa'))}>
-                ⇣ Preencher em todos
+                <ArrowDownToLine className="h-4 w-4" aria-hidden="true" /> Preencher em todos
               </button>
             )}
             <button type="button" className={botao(false)} onClick={adicionarManual}>
@@ -329,7 +331,7 @@ function PainelEmMassa({
         onClick={() => onAplicar(campo, valor)}
         className="rounded-md bg-blue-700 px-3 py-2 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-50"
       >
-        Aplicar em {total} {filtrado ? 'item(ns) filtrado(s)' : 'item(ns)'}
+        Aplicar em {contar(total, filtrado ? 'item filtrado' : 'item')}
       </button>
       <button type="button" className="py-2 text-xs text-slate-500 hover:underline" onClick={onFechar}>
         Cancelar
@@ -431,7 +433,7 @@ function ItemProduto({ indice, produto: p, doCatalogo, focar, onFocado, onCampo,
           )}
         </div>
         <IconButton title="Remover item" tone="danger" onClick={onRemover} className="mt-0.5 shrink-0">
-          ✕
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
         </IconButton>
       </div>
 

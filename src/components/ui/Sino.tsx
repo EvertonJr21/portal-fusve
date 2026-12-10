@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useResumoDia } from '@/hooks/useResumoDia'
 import type { TomAlerta } from '@/utils/resumoDia'
+import { contar } from '@/utils/texto'
 
 const KEY = 'fusve:alertasVistos'
 
@@ -75,8 +76,8 @@ export function Sino({ variante = 'topo' }: SinoProps) {
       <button
         type="button"
         onClick={alternar}
-        title={alertas.length ? `${alertas.length} aviso(s)` : 'Sem avisos'}
-        aria-label={`Avisos${novos.length ? ` — ${novos.length} novo(s)` : ''}`}
+        title={alertas.length ? contar(alertas.length, 'aviso') : 'Sem avisos'}
+        aria-label={`Avisos${novos.length ? ` — ${contar(novos.length, 'novo')}` : ''}`}
         className={
           variante === 'barra'
             ? `relative flex w-16 flex-col items-center gap-1 rounded-xl py-2 text-[10.5px] font-semibold transition-colors ${aberto ? 'bg-claro/15 text-claro' : 'text-claro/60 hover:bg-claro/10 hover:text-claro'}`

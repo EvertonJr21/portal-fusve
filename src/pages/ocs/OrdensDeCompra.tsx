@@ -1,3 +1,4 @@
+import { Check, ChevronDown, Mail } from 'lucide-react'
 import { textoErro } from '@/utils/erro'
 import { useMemo, useState } from 'react'
 import { CobrancaLote } from '@/components/ocs/CobrancaLote'
@@ -35,6 +36,7 @@ import {
   type GrupoFornecedor,
   type LinhaOC,
 } from '@/utils/ocLista'
+import { contar, plural } from '@/utils/texto'
 
 const POR_PAGINA = 25
 const GRUPOS_POR_PAGINA = 12
@@ -165,7 +167,7 @@ function TelaOrdensDeCompra() {
     const ids = [...selecionadas]
     try {
       await atualizarLote.mutateAsync({ ids, patch: { motivoAtraso: motivo } })
-      toast.show(motivo ? `Motivo "${motivo}" em ${ids.length} OC(s)` : `Motivo removido de ${ids.length} OC(s)`)
+      toast.show(motivo ? `Motivo "${motivo}" em ${contar(ids.length, 'OC')}` : `Motivo removido de ${contar(ids.length, 'OC')}`)
     } catch (err) {
       erro(err, 'Erro ao definir motivo')
     }
@@ -175,7 +177,7 @@ function TelaOrdensDeCompra() {
   const marcarSelecaoRespondida = async () => {
     try {
       await marcarRespondidas.mutateAsync(pendentesSelecao.map((l) => ({ hid: l.ultimaCobranca!.hid, ocId: l.oc.id })))
-      toast.show(`${pendentesSelecao.length} cobrança(s) marcada(s) como respondida(s)`)
+      toast.show(contar(pendentesSelecao.length, 'cobrança marcada como respondida', 'cobranças marcadas como respondidas'))
     } catch (err) {
       erro(err, 'Erro ao registrar respostas')
     }
@@ -217,11 +219,11 @@ function TelaOrdensDeCompra() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-800">Ordens de Compra</h2>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Ordens de Compra</h1>
           <p className="text-sm text-slate-500">
             {isLoading
               ? 'Carregando...'
-              : `${abertas} aberta(s) · ${contagem.acao} precisa(m) de ação · ${contagem.vencidas} vencida(s)`}
+              : `${contar(abertas, 'aberta')} · ${contagem.acao} ${plural(contagem.acao, 'precisa', 'precisam')} de ação · ${contar(contagem.vencidas, 'vencida')}`}
           </p>
         </div>
         <div className="flex gap-2">
@@ -275,7 +277,7 @@ function TelaOrdensDeCompra() {
 
       {selecionadas.size > 0 && (
         <div className="sticky top-0 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2 shadow-soft-md">
-          <span className="text-sm font-semibold text-blue-900">{selecionadas.size} selecionada(s)</span>
+          <span className="text-sm font-semibold text-blue-900">{contar(selecionadas.size, 'selecionada')}</span>
           {daVisao.length > selecionadas.size && (
             <button type="button" className="text-xs text-blue-700 hover:underline" onClick={() => selecionar(daVisao.map((l) => l.oc.id), true)}>
               selecionar todas as {daVisao.length} desta visão
@@ -283,13 +285,13 @@ function TelaOrdensDeCompra() {
           )}
           <span className="mx-1 hidden h-5 w-px bg-blue-200 sm:block" aria-hidden />
           <Button size="sm" onClick={() => setModal({ tipo: 'lote', linhas: linhasSelecionadas })}>
-            ✉ Cobrar em lote
+            <Mail className="h-4 w-4" aria-hidden="true" /> Cobrar em lote
           </Button>
           <Dropdown
             align="left"
             trigger={
               <Button size="sm" variant="outline" className="bg-white">
-                Motivo ▾
+                Motivo <ChevronDown className="h-4 w-4" aria-hidden="true" />
               </Button>
             }
           >
@@ -311,7 +313,7 @@ function TelaOrdensDeCompra() {
             onClick={marcarSelecaoRespondida}
             title="Marca a última cobrança de cada OC selecionada como respondida"
           >
-            ✓ Responderam ({pendentesSelecao.length})
+            <Check className="h-4 w-4" aria-hidden="true" /> Responderam ({pendentesSelecao.length})
           </Button>
           <button type="button" className="ml-auto text-xs text-slate-500 hover:underline" onClick={() => setSelecionadas(new Set())}>
             Limpar seleção

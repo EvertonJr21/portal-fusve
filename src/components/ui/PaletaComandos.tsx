@@ -285,7 +285,11 @@ function Paleta({ onFechar }: { onFechar: () => void }) {
             </li>
           ))}
         </ul>
-        <div className="border-t border-slate-100 px-4 py-1.5 text-[11px] text-slate-400">↑ ↓ para escolher · Enter para abrir · Ctrl+K abre de qualquer tela</div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-slate-100 px-4 py-1.5 text-[11px] text-slate-400">
+          <span><kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[10px] text-slate-500">↑</kbd> <kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[10px] text-slate-500">↓</kbd> para escolher</span>
+          <span><kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[10px] text-slate-500">Enter</kbd> para abrir</span>
+          <span><kbd className="rounded border border-slate-200 bg-slate-50 px-1 font-sans text-[10px] text-slate-500">Ctrl K</kbd> abre de qualquer tela</span>
+        </div>
       </div>
     </div>
   )

@@ -3,6 +3,7 @@ import { useMemo, useState, type KeyboardEvent } from 'react'
 import type { Fornecedor } from '@/types'
 import type { FornecedorDeContrato } from '@/utils/contrato'
 import { normalizarTexto } from '@/utils/produtos'
+import { contar } from '@/utils/texto'
 
 interface BuscaFornecedorContratoProps {
   value: string
@@ -142,7 +143,7 @@ export function BuscaFornecedorContrato({
                   <span className="block truncate font-medium text-slate-800">{o.f.nome}</span>
                   <span className="block truncate text-xs text-slate-500">
                     {o.tipo === 'contrato'
-                      ? [o.f.cnpj, `${o.f.contratos.length} contrato(s)`, `último: ${o.f.modelo.titulo || o.f.modelo.tipo}`].filter(Boolean).join(' · ')
+                      ? [o.f.cnpj, contar(o.f.contratos.length, 'contrato'), `último: ${o.f.modelo.titulo || o.f.modelo.tipo}`].filter(Boolean).join(' · ')
                       : [o.f.cnpj, `cód. ${o.f.id}`, o.f.email].filter(Boolean).join(' · ')}
                   </span>
                 </span>

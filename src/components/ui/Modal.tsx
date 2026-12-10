@@ -1,3 +1,4 @@
+import { X } from 'lucide-react'
 import { useRef, type ReactNode } from 'react'
 
 interface ModalProps {
@@ -45,7 +46,7 @@ export function Modal({ title, onClose, children, footer, size = 'md', closeOnBa
             aria-label="Fechar"
             className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
           >
-            ✕
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
         <div className="overflow-y-auto px-5 py-4">{children}</div>

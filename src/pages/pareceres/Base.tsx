@@ -1,4 +1,4 @@
-import { Eye, FileText, Pencil, Trash2 } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Eye, FileDown, FileText, Pencil, SearchX, Trash2, Wrench } from 'lucide-react'
 import { abrirPdfGerado } from '@/utils/pdfDataUrl'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/useToast'
 import type { Parecer, ParecerAnexo } from '@/types'
 import { rotuloValidade, validadeParecer } from '@/utils/marcas'
 import { textoErro } from '@/utils/erro'
+import { contar } from '@/utils/texto'
 
 const CLASSE_VALIDADE = { ok: 'text-status-green', atencao: 'text-status-amber', revisar: 'text-status-red' } as const
 
@@ -98,11 +99,11 @@ export default function Base() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-slate-800">Base de Pareceres</h2>
-          <p className="text-sm text-slate-500">{filtrados.length} registro(s)</p>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Base de Pareceres</h1>
+          <p className="text-sm text-slate-500">{contar(filtrados.length, 'registro')}</p>
         </div>
         <Button variant="outline" onClick={exportarPdf} disabled={gerandoPdf || !filtrados.length}>
-          {gerandoPdf ? 'Gerando…' : '📄 Exportar PDF'}
+          {gerandoPdf ? 'Gerando…' : <><FileDown className="h-4 w-4" aria-hidden="true" /> Exportar PDF</>}
         </Button>
       </div>
 
@@ -135,7 +136,7 @@ export default function Base() {
               : 'border-slate-300 text-slate-600 hover:border-status-red/50 hover:text-status-red'
           }`}
         >
-          ⚠ A revisar {aRevisar > 0 && `(${aRevisar})`}
+          <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> A revisar {aRevisar > 0 && `(${aRevisar})`}
         </button>
         <button
           type="button"
@@ -146,7 +147,7 @@ export default function Base() {
               : 'border-slate-300 text-slate-600 hover:border-status-amber/50 hover:text-status-amber'
           }`}
         >
-          ⚙ Com requisito técnico {comRequisito > 0 && `(${comRequisito})`}
+          <Wrench className="h-3.5 w-3.5" aria-hidden="true" /> Com requisito técnico {comRequisito > 0 && `(${comRequisito})`}
         </button>
       </div>
 
@@ -170,7 +171,7 @@ export default function Base() {
             {filtrados.length === 0 && (
               <tr>
                 <td colSpan={8} className="px-3 py-12 text-center animate-fade-in">
-                  <span className="mb-1 block text-2xl opacity-60">🔍</span>
+                  <SearchX className="mx-auto mb-2 h-8 w-8 text-slate-300" aria-hidden="true" />
                   <span className="text-sm font-medium text-slate-500">Nenhum resultado.</span>
                 </td>
               </tr>
@@ -198,7 +199,7 @@ export default function Base() {
                         className="mt-1 rounded border border-status-amber/40 bg-status-amber-bg px-1.5 py-0.5 text-[11px] text-status-amber"
                         title="Requisito técnico de compra — vale pra qualquer marca"
                       >
-                        <span className="font-bold">⚙ Requisito:</span> {p.requisitoTecnico}
+                        <span className="font-bold"><Wrench className="mr-0.5 inline h-3 w-3 align-[-2px]" aria-hidden="true" />Requisito:</span> {p.requisitoTecnico}
                       </div>
                     )}
                   </td>
@@ -217,7 +218,7 @@ export default function Base() {
                   <td className="px-3 py-2 text-xs">
                     {validade ? (
                       <span className={`font-semibold ${CLASSE_VALIDADE[validade.nivel]}`} title={`Parecer de ${p.dataParecer}`}>
-                        {validade.nivel === 'ok' ? '✓' : '⚠'} {rotuloValidade(validade)}
+                        {validade.nivel === 'ok' ? <CheckCircle2 className="inline h-3.5 w-3.5 align-[-3px]" aria-hidden="true" /> : <AlertTriangle className="inline h-3.5 w-3.5 align-[-3px]" aria-hidden="true" />} {rotuloValidade(validade)}
                       </span>
                     ) : (
                       <span className="text-slate-300">—</span>

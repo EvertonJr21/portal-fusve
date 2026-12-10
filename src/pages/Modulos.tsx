@@ -10,6 +10,7 @@ import { useModulosVisiveis } from '@/hooks/useModulosVisiveis'
 import { usePareceres } from '@/hooks/usePareceres'
 import { useMeuPerfil } from '@/hooks/usePermissoes'
 import { useResumoDia } from '@/hooks/useResumoDia'
+import { contar, plural } from '@/utils/texto'
 
 function saudacao(hora: number) {
   return hora < 12 ? 'Bom dia' : hora < 18 ? 'Boa tarde' : 'Boa noite'
@@ -35,7 +36,7 @@ function CartaoModulo({ modulo, status }: { modulo: ModuloNav; status: { texto: 
   const paginas = modulo.grupos.flatMap((g) => g.paginas).filter((p) => p.to !== modulo.inicio)
 
   return (
-    <article className="group flex flex-col rounded-2xl border border-slate-200/80 bg-white shadow-soft-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-soft-lg">
+    <article className="group flex min-h-[11.5rem] flex-col rounded-2xl border border-slate-200/80 bg-white shadow-soft-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-soft-lg">
       <Link to={modulo.inicio} className="flex items-start gap-4 p-5 pb-4">
         <span className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl ${modulo.cor}`}>
           <Icone className="h-6 w-6" strokeWidth={1.75} />
@@ -95,20 +96,20 @@ export default function Modulos() {
       case 'ocs':
         if (!ocs) return null
         return ocs.precisaAcao
-          ? { texto: `${ocs.precisaAcao} OC(s) pedem ação`, tom: 'alerta' }
+          ? { texto: `${contar(ocs.precisaAcao, 'OC')} ${plural(ocs.precisaAcao, 'pede', 'pedem')} ação`, tom: 'alerta' }
           : { texto: `Tudo em dia · ${ocs.abertas} abertas`, tom: 'ok' }
       case 'contratos':
         if (!contratos) return null
-        if (contratos.vencidos) return { texto: `${contratos.vencidos} vencido(s)`, tom: 'alerta' }
-        if (contratos.em30) return { texto: `${contratos.em30} vence(m) em 30 dias`, tom: 'alerta' }
-        return { texto: `${contratos.ativos} ativo(s)`, tom: 'neutro' }
+        if (contratos.vencidos) return { texto: contar(contratos.vencidos, 'vencido'), tom: 'alerta' }
+        if (contratos.em30) return { texto: `${contratos.em30} ${plural(contratos.em30, 'vence', 'vencem')} em 30 dias`, tom: 'alerta' }
+        return { texto: contar(contratos.ativos, 'ativo'), tom: 'neutro' }
       case 'opmes': {
         if (!opmes) return null
         const pend = opmes.proximos.length + opmes.atrasados.length
-        return pend ? { texto: `${pend} pendente(s)`, tom: 'alerta' } : { texto: 'Nada pendente', tom: 'ok' }
+        return pend ? { texto: contar(pend, 'pendente'), tom: 'alerta' } : { texto: 'Nada pendente', tom: 'ok' }
       }
       case 'pareceres':
-        return temPareceres && pareceres ? { texto: `${pareceres.length} parecer(es)`, tom: 'neutro' } : null
+        return temPareceres && pareceres ? { texto: contar(pareceres.length, 'parecer'), tom: 'neutro' } : null
       case 'cotacoes':
         return { texto: 'PDF do SoulMV → planilha', tom: 'neutro' }
     }
@@ -155,7 +156,9 @@ export default function Modulos() {
       {modulos.length > 0 && (
         <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {modulos.map((m) => (
-            <CartaoModulo key={m.chave} modulo={m} status={status(m)} />
+            <div key={m.chave} className="flex md:last:odd:col-span-2 md:last:odd:[&>article]:min-h-0 [&>article]:flex-1">
+              <CartaoModulo modulo={m} status={status(m)} />
+            </div>
           ))}
         </section>
       )}

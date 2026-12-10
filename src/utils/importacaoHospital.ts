@@ -1,5 +1,6 @@
 import { textoErro } from '@/utils/erro'
 import { HOSPITAIS, type HospitalId } from '@/constants'
+import { contar, plural } from '@/utils/texto'
 
 /**
  * Proteção contra importar relatório de um hospital no outro (HUV ↔ HMK).
@@ -35,7 +36,7 @@ export function siglaHospital(id: HospitalId | string): string {
 
 export function avisoArquivoDeOutroHospital(outro: HospitalId, ativo: HospitalId, qtd: number, tipo: string): string {
   return (
-    `Este relatório parece ser do ${siglaHospital(outro)} (${qtd} ${tipo} já cadastrada(s) lá), ` +
+    `Este relatório parece ser do ${siglaHospital(outro)} (${contar(qtd, tipo)} já ${plural(qtd, 'cadastrada')} lá), ` +
     `mas o hospital ativo é ${siglaHospital(ativo)}. Nada foi gravado — troque o hospital no topo da tela e importe de novo.`
   )
 }

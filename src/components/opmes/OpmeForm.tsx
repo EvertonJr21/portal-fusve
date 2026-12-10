@@ -23,6 +23,7 @@ import {
 } from '@/utils/opme'
 import { useGuardaSaida } from '@/hooks/useGuardaSaida'
 import { textoErro } from '@/utils/erro'
+import { contar } from '@/utils/texto'
 
 interface OpmeFormProps {
   opme: Opme | null
@@ -150,7 +151,7 @@ export function OpmeForm({ opme, hospitalIdPadrao, dataCirurgiaPadrao, onClose }
         {sugestao && (
           <div className="flex flex-col gap-2 rounded-lg border border-status-blue/30 bg-status-blue-bg px-3 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between">
             <span className="text-slate-700">
-              <strong>{sugestao.nome}</strong> já tem {sugestao.opmes.length} cirurgia(s) com OPME — a última com{' '}
+              <strong>{sugestao.nome}</strong> já tem {contar(sugestao.opmes.length, 'cirurgia')} com OPME — a última com{' '}
               {nomeFornecedor(sugestao.ultimo.fornecedorId) || 'fornecedor não definido'}. Copiar o que falta?
             </span>
             <span className="flex shrink-0 gap-2">

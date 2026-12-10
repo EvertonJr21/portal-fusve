@@ -141,7 +141,7 @@ export default function Calendario() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-semibold text-slate-800">Calendário de OPME</h2>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Calendário de OPME</h1>
           <p className="text-sm text-slate-500">Cirurgias com OPME agendadas e status de entrega</p>
         </div>
         <div className="flex gap-2">

@@ -1,4 +1,4 @@
-import { Link2, Maximize2, Stethoscope, Pencil } from 'lucide-react'
+import { CornerDownRight, Link2, Mail, Maximize2, MessageCircle, Pencil, Stethoscope, X } from 'lucide-react'
 import { useEffect, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { HistoricoAlteracoes } from '@/components/ui/HistoricoAlteracoes'
@@ -63,7 +63,7 @@ export function OCPainel({ linha, forn, hospitalId, onClose, onAcao }: OCPainelP
               {linha.prioridade && <BadgePrioridade prioridade={linha.prioridade} />}
             </div>
             <p className="mt-0.5 truncate text-sm text-slate-600">{oc.fornecedorNome}</p>
-            {aberta && linha.acao && <p className="mt-1 text-xs font-medium text-slate-700">➜ {linha.acao}</p>}
+            {aberta && linha.acao && <p className="mt-1 flex items-start gap-1 text-xs font-medium text-slate-700"><CornerDownRight className="mt-px h-3.5 w-3.5 shrink-0 text-slate-400" aria-hidden="true" />{linha.acao}</p>}
           </div>
           <div className="flex shrink-0 items-center gap-1">
           <button
@@ -81,17 +81,17 @@ export function OCPainel({ linha, forn, hospitalId, onClose, onAcao }: OCPainelP
             aria-label="Fechar"
             className="rounded-full p-1.5 text-slate-400 transition-colors hover:bg-slate-100 hover:text-slate-600"
           >
-            ✕
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
           </div>
         </header>
 
         <div className="flex flex-wrap gap-2 border-b border-slate-100 px-5 py-3">
           <Button variant="outline" disabled={!forn?.email} title={forn?.email || 'Fornecedor sem e-mail no cadastro'} onClick={() => onAcao('cobrar-mail', oc)}>
-            ✉ Cobrar por e-mail
+            <Mail className="h-4 w-4" aria-hidden="true" /> Cobrar por e-mail
           </Button>
           <Button variant="outline" disabled={!forn?.wpp} title={forn?.wpp || 'Fornecedor sem WhatsApp no cadastro'} onClick={() => onAcao('cobrar-wpp', oc)}>
-            💬 WhatsApp
+            <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp
           </Button>
           <Button variant="ghost" onClick={() => onAcao('vincular', oc)}>
             <Link2 className="h-3.5 w-3.5" /> {oc.solicitacaoId ? 'Trocar solicitação' : 'Vincular solicitação'}

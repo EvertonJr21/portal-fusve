@@ -142,6 +142,6 @@ describe('resumo impresso do contrato (item 110)', () => {
     )
     expect(p.map((x) => x.nivel)).toEqual(['alto', 'medio', 'medio', 'medio', 'medio'])
     expect(p[0].texto).toContain('vencida há 5')
-    expect(p[1].texto).toContain('1 produto(s) sem preço')
+    expect(p[1].texto).toContain('1 produto sem preço')
   })
 })

@@ -1,3 +1,4 @@
+import { History, Inbox } from 'lucide-react'
 import { KpiCard } from '@/components/ui/KpiCard'
 import { CORES_GRAFICO as CORES } from '@/constants'
 import { useHistoricoConsultas } from '@/hooks/useHistoricoConsultas'
@@ -25,7 +26,7 @@ export default function Dashboard() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800">Dashboard de Pareceres</h2>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Dashboard de Pareceres</h1>
         <p className="text-sm text-slate-500">Visão geral da base técnica</p>
       </div>
 
@@ -40,7 +41,7 @@ export default function Dashboard() {
         <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-soft-sm">
           <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-400">Top categorias</h3>
           {top7.length === 0 ? (
-            <p className="py-6 text-center text-sm text-slate-400">📭 Nenhuma categoria com parecer cadastrado ainda.</p>
+            <p className="flex flex-col items-center gap-2 py-6 text-center text-sm text-slate-400"><Inbox className="h-7 w-7 text-slate-300" aria-hidden="true" /> Nenhuma categoria com parecer cadastrado ainda.</p>
           ) : (
             <div className="flex flex-col gap-2">
               {top7.map(([cat, n], i) => (
@@ -62,7 +63,7 @@ export default function Dashboard() {
         <div className="rounded-lg border border-slate-200 bg-white p-4 shadow-soft-sm">
           <h3 className="mb-3 text-xs font-bold uppercase tracking-wide text-slate-400">Consultas recentes (sessão)</h3>
           {entradas.length === 0 ? (
-            <p className="py-6 text-center text-sm text-slate-400">🕓 Nenhuma consulta feita nesta sessão ainda.</p>
+            <p className="flex flex-col items-center gap-2 py-6 text-center text-sm text-slate-400"><History className="h-7 w-7 text-slate-300" aria-hidden="true" /> Nenhuma consulta feita nesta sessão ainda.</p>
           ) : (
             <ul className="flex flex-col gap-1">
               {entradas.slice(0, 6).map((h, i) => (

@@ -1,19 +1,24 @@
 type KpiTone = 'blue' | 'red' | 'amber' | 'green' | 'gray'
 
-const BORDER_CLASS: Record<KpiTone, string> = {
-  blue: 'border-l-status-blue',
-  red: 'border-l-status-red',
-  amber: 'border-l-status-amber',
-  green: 'border-l-status-green',
-  gray: 'border-l-status-gray',
+/**
+ * Cartão de número (item 123): mesmo desenho limpo do Relatório gerencial — rótulo pequeno,
+ * número grande em fonte normal com algarismos alinhados. A cor fica num ponto ao lado do rótulo
+ * e só pinta o número quando é alerta (vermelho/âmbar) ou resultado bom (verde).
+ */
+const DOT_CLASS: Record<KpiTone, string> = {
+  blue: 'bg-status-blue',
+  red: 'bg-status-red',
+  amber: 'bg-status-amber',
+  green: 'bg-status-green',
+  gray: 'bg-slate-300',
 }
 
 const VALUE_CLASS: Record<KpiTone, string> = {
-  blue: 'text-status-blue',
+  blue: 'text-slate-900',
   red: 'text-status-red',
   amber: 'text-status-amber',
   green: 'text-status-green',
-  gray: 'text-status-gray',
+  gray: 'text-slate-900',
 }
 
 interface KpiCardProps {
@@ -31,13 +36,17 @@ export function KpiCard({ label, value, sub, tone = 'gray', active, onClick }: K
     <Tag
       type={onClick ? 'button' : undefined}
       onClick={onClick}
-      className={`group flex flex-col gap-1 rounded-xl border border-slate-200/80 border-l-4 bg-white p-4 text-left shadow-soft-sm transition-[transform,box-shadow] duration-200 ease-out ${BORDER_CLASS[tone]} ${
-        onClick ? 'cursor-pointer hover:-translate-y-0.5 hover:shadow-soft-md active:translate-y-0' : ''
-      } ${active ? 'shadow-soft-md ring-2 ring-slate-300 ring-offset-1' : ''}`}
+      aria-pressed={onClick ? !!active : undefined}
+      className={`flex flex-col gap-1 rounded-xl border bg-white p-4 text-left transition-[border-color,box-shadow] duration-150 ${
+        active ? 'border-blue-300 ring-2 ring-blue-500/20' : 'border-slate-200'
+      } ${onClick ? 'cursor-pointer hover:border-slate-300 hover:shadow-soft-md' : ''}`}
     >
-      <span className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{label}</span>
-      <span className={`font-mono text-3xl font-bold tabular-nums ${VALUE_CLASS[tone]}`}>{value}</span>
-      {sub && <span className="text-xs text-slate-400">{sub}</span>}
+      <span className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+        <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${DOT_CLASS[tone]}`} aria-hidden="true" />
+        {label}
+      </span>
+      <span className={`text-2xl font-bold tracking-tight tabular-nums ${VALUE_CLASS[tone]}`}>{value}</span>
+      {sub && <span className="text-xs text-slate-500">{sub}</span>}
     </Tag>
   )
 }

@@ -1,3 +1,4 @@
+import { FileText, Paperclip, X } from 'lucide-react'
 import { useState } from 'react'
 import { CATEGORIAS_MARCA } from '@/utils/marcas'
 import type { MarcaCategoria, ParecerAnexo } from '@/types'
@@ -76,7 +77,7 @@ export function MarcasEditor({
                       className="text-slate-400 hover:text-status-red"
                       aria-label={`Remover ${m}`}
                     >
-                      ✕
+                      <X className="h-3 w-3" aria-hidden="true" />
                     </button>
                   </div>
                   <div className="flex flex-wrap items-center gap-1">
@@ -86,7 +87,7 @@ export function MarcasEditor({
                         className="flex items-center gap-1 rounded border border-slate-300 bg-white px-1 py-0.5 text-[10px]"
                       >
                         <button type="button" onClick={() => onAbrirExistente(a)} className="hover:underline">
-                          📄 {a.nomeArquivo}
+                          <FileText className="h-3 w-3" aria-hidden="true" /> {a.nomeArquivo}
                         </button>
                         <button
                           type="button"
@@ -94,7 +95,7 @@ export function MarcasEditor({
                           aria-label={`Remover PDF ${a.nomeArquivo} de ${m}`}
                           className="text-slate-400 hover:text-status-red"
                         >
-                          ✕
+                          <X className="h-3 w-3" aria-hidden="true" />
                         </button>
                       </span>
                     ))}
@@ -103,14 +104,14 @@ export function MarcasEditor({
                         key={i}
                         className="flex items-center gap-1 rounded border border-dashed border-status-blue/40 bg-status-blue-bg px-1 py-0.5 text-[10px] text-status-blue"
                       >
-                        📎 {f.name}
+                        <Paperclip className="h-3 w-3" aria-hidden="true" /> {f.name}
                         <button
                           type="button"
                           onClick={() => onRemoverPendente(key, m, i)}
                           aria-label={`Remover PDF pendente ${f.name} de ${m}`}
                           className="text-status-blue/60 hover:text-status-red"
                         >
-                          ✕
+                          <X className="h-3 w-3" aria-hidden="true" />
                         </button>
                       </span>
                     ))}

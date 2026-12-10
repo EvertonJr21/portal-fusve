@@ -17,6 +17,7 @@ import type { MarcaCategoria, ParecerAnexo } from '@/types'
 import { CATEGORIAS_MARCA, rotuloValidade, temConteudoParecer, validadeParecer } from '@/utils/marcas'
 import { normalizarTexto } from '@/utils/produtos'
 import { textoErro } from '@/utils/erro'
+import { contar } from '@/utils/texto'
 
 const ESTILO_CATEGORIA: Record<MarcaCategoria, { borda: string; titulo: string; chip: string }> = {
   padrao: { borda: 'border-status-green/30', titulo: 'text-status-green', chip: 'bg-status-green-bg text-status-green' },
@@ -171,11 +172,11 @@ export default function ParecerDetalhe() {
           valor={p.dataParecer}
           detalhe={validade ? (validade.nivel === 'revisar' ? `${rotuloValidade(validade)}` : `há ${rotuloValidade(validade)}`) : undefined}
         />
-        <Destaque icone={<Tags className="h-4 w-4" />} rotulo="Marcas avaliadas" valor={totalMarcas ? `${totalMarcas} marca(s)` : 'Nenhuma'} detalhe={resumoMarcas || 'vale o requisito técnico'} />
+        <Destaque icone={<Tags className="h-4 w-4" />} rotulo="Marcas avaliadas" valor={totalMarcas ? contar(totalMarcas, 'marca') : 'Nenhuma'} detalhe={resumoMarcas || 'vale o requisito técnico'} />
         <Destaque
           icone={<Paperclip className="h-4 w-4" />}
           rotulo="Documentos"
-          valor={`${anexos.length + (temPdfGeral ? 1 : 0)} PDF(s)`}
+          valor={contar(anexos.length + (temPdfGeral ? 1 : 0), 'PDF')}
           detalhe={`${anexos.length} por marca${temPdfGeral ? ' · 1 geral' : ''}`}
         />
       </div>

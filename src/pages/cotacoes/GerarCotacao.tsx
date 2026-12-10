@@ -25,6 +25,7 @@ import {
   type SolicitacaoCotacao,
 } from '@/utils/cotacao'
 import { textoErro } from '@/utils/erro'
+import { contar, plural } from '@/utils/texto'
 
 /**
  * Cotações → Gerar cotação (item 120). Lê os PDFs "Relatório de Solicitação de
@@ -87,9 +88,9 @@ export default function GerarCotacao() {
               ? {
                   ...x,
                   estado: 'ok',
-                  mensagem: `${novas.map((s) => `Sol. ${s.numero || '?'}`).join(', ')} · ${itens} item(ns)${
+                  mensagem: `${novas.map((s) => `Sol. ${s.numero || '?'}`).join(', ')} · ${contar(itens, 'item')}${
                     novas.some((s) => s.bionexo)
-                      ? ` · Bionexo: ${novas.reduce((t, s) => t + (s.bionexo?.respostas.length ?? 0), 0)} resposta(s)`
+                      ? ` · Bionexo: ${contar(novas.reduce((t, s) => t + (s.bionexo?.respostas.length ?? 0), 0), 'resposta')}`
                       : ''
                   }${
                     trocadas.length ? ' · substituiu a leitura anterior' : ''
@@ -139,7 +140,7 @@ export default function GerarCotacao() {
       const geradas = prontas.length - falhas.length
       if (geradas) baixar(await zip.generateAsync({ type: 'blob' }), `Cotacoes_${geradas}.zip`)
       if (falhas.length) toast.show(`Não geradas: ${falhas.join(' · ')}`, 'error')
-      else toast.show(`${geradas} planilha(s) no .zip`)
+      else toast.show(`${contar(geradas, 'planilha')} no .zip`)
     } finally {
       setGerando(null)
     }
@@ -148,7 +149,7 @@ export default function GerarCotacao() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
       <header className="flex flex-col gap-1">
-        <h1 className="text-xl font-bold text-slate-900">Gerar cotação</h1>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Gerar cotação</h1>
         <p className="text-sm text-slate-500">
           Envie o PDF do <strong className="font-semibold text-slate-700">Relatório de Solicitação de Compras</strong> do SoulMV
           para montar a planilha em branco, ou o <strong className="font-semibold text-slate-700">Relatório geral de PDC</strong> do
@@ -227,8 +228,8 @@ export default function GerarCotacao() {
       {solicitacoes.length > 0 && (
         <div className="sticky top-0 z-10 flex flex-col gap-2 rounded-xl border border-slate-200 bg-white/95 px-4 py-3 shadow-soft-sm backdrop-blur sm:flex-row sm:items-center">
           <p className="flex-1 text-sm text-slate-600">
-            <strong className="text-slate-900">{solicitacoes.length}</strong> solicitação(ões) ·{' '}
-            <strong className="text-slate-900">{prontas.length}</strong> pronta(s) para gerar
+            <strong className="text-slate-900">{solicitacoes.length}</strong> {plural(solicitacoes.length, 'solicitação')} ·{' '}
+            <strong className="text-slate-900">{prontas.length}</strong> {plural(prontas.length, 'pronta')} para gerar
           </p>
           <div className="flex gap-2">
             <Button
@@ -260,7 +261,7 @@ export default function GerarCotacao() {
             solicitacoes.length > 1
               ? () => {
                   setSolicitacoes((l) => l.map((x) => (x.id === s.id ? x : { ...x, condicoes: copiarCondicoes(s.condicoes) })))
-                  toast.show(`Rodapé da Sol. ${s.numero} copiado para as outras ${solicitacoes.length - 1} solicitação(ões).`)
+                  toast.show(`Rodapé da Sol. ${s.numero} copiado para as outras ${contar(solicitacoes.length - 1, 'solicitação')}.`)
                 }
               : undefined
           }
@@ -442,7 +443,7 @@ function ResumoItemBionexo({ sol, itemId, codigo }: { sol: SolicitacaoCotacao; i
       {codigo && <span className="mr-2 tabular-nums">Cód. {codigo}</span>}
       {respostas ? (
         <>
-          {respostas} resposta(s)
+          {contar(respostas, 'resposta')}
           {menor != null && (
             <>
               {' '}· menor <strong className="font-semibold text-slate-700">{BRL.format(menor)}</strong>
@@ -503,7 +504,7 @@ function FornecedoresBionexo({ idBase, sol, onChange }: FornecedoresProps) {
                   <span className="min-w-0 flex-1">
                     <span className="block font-medium text-slate-800">{f.nome}</span>
                     <span className="flex flex-wrap gap-x-3 text-xs text-slate-500">
-                      <span>{f.itens} item(ns) cotado(s)</span>
+                      <span>{contar(f.itens, 'item cotado')}</span>
                       {f.vitorias > 0 && (
                         <span className="inline-flex items-center gap-1 text-status-green">
                           <Trophy className="h-3 w-3" aria-hidden /> menor preço em {f.vitorias}

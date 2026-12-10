@@ -1,9 +1,11 @@
+import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import type { ReactNode, TableHTMLAttributes, ThHTMLAttributes } from 'react'
 
-export function Table(props: TableHTMLAttributes<HTMLTableElement>) {
+/** Sem `className`, a tabela cresce com o conteúdo (min-w-max) e rola na horizontal; com `className` (ex.: "table-fixed"), quem chama define o encaixe. */
+export function Table({ className, ...props }: TableHTMLAttributes<HTMLTableElement>) {
   return (
     <div className="overflow-x-auto rounded-xl border border-slate-200/80 bg-white shadow-soft-sm">
-      <table className="w-full min-w-max border-collapse text-sm" {...props} />
+      <table className={`w-full border-collapse text-sm ${className ?? 'min-w-max'}`} {...props} />
     </div>
   )
 }
@@ -34,7 +36,7 @@ export function SortableTh<K extends string>({
 }: SortableThProps<K>) {
   const sortable = sortKey && onSort
   const active = sortable && activeKey === sortKey
-  const arrow = !sortable ? null : active ? (sortDir === 1 ? '↑' : '↓') : '↕'
+  const Seta = !sortable ? null : active ? (sortDir === 1 ? ArrowUp : ArrowDown) : ArrowUpDown
 
   return (
     <th
@@ -46,7 +48,7 @@ export function SortableTh<K extends string>({
     >
       <span className="inline-flex items-center gap-1">
         {children}
-        {arrow && <span className={`transition-opacity ${active ? 'opacity-100' : 'opacity-35'}`}>{arrow}</span>}
+        {Seta && <Seta className={`h-3 w-3 transition-opacity ${active ? 'opacity-100' : 'opacity-35'}`} aria-hidden="true" />}
       </span>
     </th>
   )

@@ -1,4 +1,4 @@
-import { Eye, Pencil } from 'lucide-react'
+import { Eye, Pencil, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
@@ -49,7 +49,7 @@ export default function Fornecedores() {
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-slate-800">Cadastro de Fornecedores</h2>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Cadastro de Fornecedores</h1>
           <p className="text-sm text-slate-500">Contatos usados na cobrança de OCs e escolha de fornecedor em outros módulos (ex: OPME)</p>
         </div>
         <Button onClick={() => setModal('novo')}>+ Novo Fornecedor</Button>
@@ -132,7 +132,7 @@ export default function Fornecedores() {
                         onClick={() => handleExcluir(f)}
                         className="rounded border border-slate-200 px-1.5 py-1 text-status-red hover:bg-status-red-bg"
                       >
-                        ✕
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
                   </td>

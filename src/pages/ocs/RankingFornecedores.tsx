@@ -48,7 +48,7 @@ export default function RankingFornecedores() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800">Ranking de Fornecedores</h2>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Ranking de Fornecedores</h1>
         <p className="text-sm text-slate-500">
           Nota pelo OTIF (no prazo e completo), com no mínimo {OTIF_AMOSTRA_MIN} OCs avaliadas — mesma definição da tela
           Desempenho de Entrega

@@ -1,4 +1,4 @@
-import { FileSignature, History } from 'lucide-react'
+import { FileSignature, History, X } from 'lucide-react'
 import { useMemo, useState, type KeyboardEvent } from 'react'
 import { useFornecedores } from '@/hooks/useFornecedores'
 import type { Fornecedor } from '@/types'
@@ -119,7 +119,7 @@ export function SearchFornecedor({ value, onChange, placeholder, uso, rotuloUso 
             trocar
           </button>
           <button type="button" onClick={limpar} title="Remover fornecedor" className="text-slate-400 hover:text-status-red">
-            ✕
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       ) : (

@@ -1,4 +1,4 @@
-import { Eye, Pencil } from 'lucide-react'
+import { Eye, Pencil, Trash2 } from 'lucide-react'
 import { useCallback, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
@@ -86,7 +86,7 @@ export default function Gestao() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800">Gestão de OPME</h2>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Gestão de OPME</h1>
         <p className="text-sm text-slate-500">Todas as cirurgias com OPME, com filtros e detalhes — o calendário mostra só a visão do mês</p>
       </div>
 
@@ -207,7 +207,7 @@ export default function Gestao() {
                     <div className="flex gap-1" onClick={(e) => e.stopPropagation()}>
                       <IconButton title="Abrir OPME" onClick={() => navigate(`/opmes/${o.id}`)}><Eye className="h-3.5 w-3.5" /></IconButton>
                       <IconButton title="Editar" onClick={() => setModal(o)}><Pencil className="h-3.5 w-3.5" /></IconButton>
-                      <IconButton title="Excluir" tone="danger" onClick={() => handleExcluir(o)}>✕</IconButton>
+                      <IconButton title="Excluir" tone="danger" onClick={() => handleExcluir(o)}><Trash2 className="h-4 w-4" aria-hidden="true" /></IconButton>
                     </div>
                   </td>
                 </tr>

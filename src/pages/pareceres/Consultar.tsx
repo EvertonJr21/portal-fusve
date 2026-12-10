@@ -29,7 +29,7 @@ export default function Consultar() {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-lg font-semibold text-slate-800">Consultar Parecer</h2>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Consultar Parecer</h1>
         <p className="text-sm text-slate-500">Busque um produto pelo código ou nome</p>
       </div>
 

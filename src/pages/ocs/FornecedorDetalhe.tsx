@@ -31,6 +31,7 @@ import {
 } from '@/utils/kpis'
 import { montarLinhas, ORIGEM_ENTREGA } from '@/utils/ocLista'
 import { diasAteCirurgia, STATUS_OPME_LABEL, STATUS_OPME_TONE } from '@/utils/opme'
+import { contar } from '@/utils/texto'
 
 const LIMITE_ABERTAS = 15
 const LIMITE_ENTREGUES = 15
@@ -181,13 +182,13 @@ export default function FornecedorDetalhe() {
         <Destaque
           icone={<Package className="h-4 w-4" />}
           rotulo="OCs abertas"
-          valor={abertas.length ? `${abertas.length} aberta(s)` : 'Nenhuma'}
-          detalhe={abertas.length ? `${vencidas} além da data prometida` : `${dados.total} OC(s) no total`}
+          valor={abertas.length ? contar(abertas.length, 'aberta') : 'Nenhuma'}
+          detalhe={abertas.length ? `${vencidas} além da data prometida` : `${contar(dados.total, 'OC')} no total`}
         />
         <Destaque
           icone={<FileSignature className="h-4 w-4" />}
           rotulo="Contratos"
-          valor={contratosForn.length ? `${ativos.length} ativo(s)` : 'Nenhum'}
+          valor={contratosForn.length ? contar(ativos.length, 'ativo') : 'Nenhum'}
           detalhe={contratosForn.length ? `${contratosForn.length} no total` : 'compra avulsa'}
         />
       </div>

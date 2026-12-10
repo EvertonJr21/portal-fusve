@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react'
+import { AlertTriangle, Ban, FileText, Paperclip } from 'lucide-react'
 import { Dropdown, DropdownItem } from '@/components/ui/Dropdown'
 import type { MarcaCategoria, ParecerAnexo } from '@/types'
 
@@ -8,9 +10,9 @@ const TONE_CLASS: Record<MarcaCategoria, string> = {
   proibidas: 'bg-status-red-bg text-status-red',
 }
 
-const ICONE: Partial<Record<MarcaCategoria, string>> = {
-  restritas: '⚠ ',
-  proibidas: '🚫 ',
+const ICONE: Partial<Record<MarcaCategoria, ReactNode>> = {
+  restritas: <AlertTriangle className="h-3 w-3" aria-label="Restrita" />,
+  proibidas: <Ban className="h-3 w-3" aria-label="Proibida" />,
 }
 
 interface MarcasBadgeProps {
@@ -40,7 +42,7 @@ export function MarcasBadge({ marcas, categoria, anexos = [], onAbrirAnexo }: Ma
             >
               {ICONE[categoria] ?? ''}
               {m}
-              <span className="rounded-full bg-white/60 px-1 text-[10px] font-bold">📎</span>
+              <Paperclip className="h-3 w-3" aria-label="Tem PDF" />
             </button>
           )
         }
@@ -57,13 +59,13 @@ export function MarcasBadge({ marcas, categoria, anexos = [], onAbrirAnexo }: Ma
                 >
                   {ICONE[categoria] ?? ''}
                   {m}
-                  <span className="rounded-full bg-white/60 px-1 text-[10px] font-bold">📎{anexosDaMarca.length}</span>
+                  <span className="inline-flex items-center gap-0.5 text-[10px] font-bold"><Paperclip className="h-3 w-3" aria-hidden="true" />{anexosDaMarca.length}</span>
                 </button>
               }
             >
               {anexosDaMarca.map((a) => (
                 <DropdownItem key={a.id} onClick={() => onAbrirAnexo?.(a)}>
-                  📄 {a.nomeArquivo}
+                  <FileText className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" /> {a.nomeArquivo}
                 </DropdownItem>
               ))}
             </Dropdown>

@@ -1,3 +1,4 @@
+import { Check, Mail, MessageCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
@@ -10,6 +11,7 @@ import { gerarMensagemCobrancaLote, linkOutlookCompose, linkWhatsApp } from '@/u
 import { fmt, getHoje } from '@/utils/date'
 import { agruparPorFornecedor, type LinhaOC } from '@/utils/ocLista'
 import { textoErro } from '@/utils/erro'
+import { contar, plural } from '@/utils/texto'
 
 interface CobrancaLoteProps {
   linhas: LinhaOC[]
@@ -64,8 +66,8 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
       setEnviados((e) => ({ ...e, [g.chave]: canal }))
       toast.show(
         canal === 'mail'
-          ? `Mensagem copiada — cole no e-mail. Cobrança registrada em ${g.linhas.length} OC(s)`
-          : `Cobrança registrada em ${g.linhas.length} OC(s)`,
+          ? `Mensagem copiada — cole no e-mail. Cobrança registrada em ${contar(g.linhas.length, 'OC')}`
+          : `Cobrança registrada em ${contar(g.linhas.length, 'OC')}`,
       )
     } catch (err) {
       toast.show(textoErro(err, 'Erro ao registrar cobrança'), 'error')
@@ -76,7 +78,7 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
 
   return (
     <Modal
-      title={`Cobrar em lote — ${abertas.length} OC(s), ${grupos.length} fornecedor(es)`}
+      title={`Cobrar em lote — ${contar(abertas.length, 'OC')}, ${contar(grupos.length, 'fornecedor')}`}
       onClose={onClose}
       size="lg"
       footer={
@@ -89,7 +91,7 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
         <p className="text-xs text-slate-500">
           Uma mensagem por fornecedor, com todas as OCs dele. No e-mail, a mensagem vai pra área de transferência — é só
           colar. A cobrança fica registrada no histórico de cada OC.
-          {fechadas > 0 && ` ${fechadas} OC(s) já encerrada(s) da seleção ficaram de fora.`}
+          {fechadas > 0 && ` ${contar(fechadas, 'OC já encerrada', 'OCs já encerradas')} da seleção ${plural(fechadas, 'ficou', 'ficaram')} de fora.`}
         </p>
         {grupos.length === 0 && <p className="text-sm text-slate-500">Nenhuma OC aberta na seleção.</p>}
         {grupos.map((g) => {
@@ -101,7 +103,7 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
                 <div className="min-w-0">
                   <p className="truncate text-sm font-semibold text-slate-800">{g.fornecedorNome}</p>
                   <p className="text-xs text-slate-500">
-                    {g.linhas.length} OC(s){g.vencidas ? ` · ${g.vencidas} vencida(s)` : ''} ·{' '}
+                    {contar(g.linhas.length, 'OC')}{g.vencidas ? ` · ${contar(g.vencidas, 'vencida')}` : ''} ·{' '}
                     {g.linhas.map((l) => l.oc.id).join(', ')}
                   </p>
                   {!forn?.email && !forn?.wpp && (
@@ -109,7 +111,7 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
                   )}
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  {enviado && <span className="text-xs font-medium text-status-green">✓ cobrado</span>}
+                  {enviado && <span className="text-xs font-medium text-status-green"><Check className="inline h-3.5 w-3.5" aria-hidden="true" /> cobrado</span>}
                   <button
                     type="button"
                     className="text-xs text-blue-700 hover:underline"
@@ -124,7 +126,7 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
                     title={forn?.email || 'Fornecedor sem e-mail cadastrado'}
                     onClick={() => enviar(g, 'mail')}
                   >
-                    ✉ E-mail
+                    <Mail className="h-4 w-4" aria-hidden="true" /> E-mail
                   </Button>
                   <Button
                     variant="outline"
@@ -132,7 +134,7 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
                     title={forn?.wpp || 'Fornecedor sem WhatsApp cadastrado'}
                     onClick={() => enviar(g, 'wpp')}
                   >
-                    💬 WhatsApp
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" /> WhatsApp
                   </Button>
                 </div>
               </div>

@@ -1,4 +1,4 @@
-import { Copy } from 'lucide-react'
+import { Copy, Search } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { DesempenhoDoFornecedor } from '@/components/contratos/DesempenhoDoFornecedor'
@@ -34,6 +34,7 @@ import { acharFornecedorDeContrato, copiarDadosFornecedor, fornecedoresDeContrat
 import { consultarCNPJ, formatarCNPJ } from '@/utils/cnpj'
 import { normalizarTexto } from '@/utils/produtos'
 import { textoErro } from '@/utils/erro'
+import { contar } from '@/utils/texto'
 
 interface ContratoFormProps {
   contrato: ContratoHeader | null
@@ -135,7 +136,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
     setSugestaoDispensada(f.chave)
     toast.show(
       preenchidos
-        ? `Dados copiados de "${f.modelo.titulo || f.modelo.tipo}" (${preenchidos} campo(s)) — confira prazo e condições`
+        ? `Dados copiados de "${f.modelo.titulo || f.modelo.tipo}" (${contar(preenchidos, 'campo')}) — confira prazo e condições`
         : `Fornecedor ${f.nome} selecionado`,
     )
   }
@@ -338,7 +339,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
               <div className="flex gap-1">
                 <input type="text" className={`${inputClass} min-w-0 flex-1`} value={header.fornecedorCnpj} onChange={(e) => set('fornecedorCnpj', e.target.value)} placeholder="00.000.000/0000-00" />
                 <Button type="button" variant="outline" onClick={buscarCnpj} disabled={buscandoCnpj || !header.fornecedorCnpj}>
-                  {buscandoCnpj ? '…' : '🔍'}
+                  {buscandoCnpj ? '…' : <Search className="h-4 w-4" aria-hidden="true" />}
                 </Button>
               </div>
             </label>
@@ -358,7 +359,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
           {sugestao && (
             <div className="mt-3 flex flex-col gap-2 rounded-lg border border-status-blue/30 bg-status-blue-bg px-3 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between">
               <span className="text-slate-700">
-                <strong>{sugestao.nome}</strong> já tem {sugestao.contratos.length} contrato(s) — último: "{sugestao.modelo.titulo || sugestao.modelo.tipo}". Copiar
+                <strong>{sugestao.nome}</strong> já tem {contar(sugestao.contratos.length, 'contrato')} — último: "{sugestao.modelo.titulo || sugestao.modelo.tipo}". Copiar
                 contato, logística e condições comerciais para este acordo?
               </span>
               <span className="flex shrink-0 gap-2">

@@ -1,3 +1,4 @@
+import { Bell, CheckCircle2, ClipboardList, FileText, Mail, MessageCircle, Package, Send } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
@@ -20,7 +21,13 @@ import { textoErro } from '@/utils/erro'
  * linha do tempo e contratos do fornecedor.
  */
 
-const CANAL_ICON: Record<string, string> = { mail: '✉', 'mail (lote)': '✉', wpp: '💬', lembrete: '🔔' }
+const IC = 'h-3.5 w-3.5 text-slate-500'
+const CANAL_ICON: Record<string, ReactNode> = {
+  mail: <Mail className={IC} />,
+  'mail (lote)': <Mail className={IC} />,
+  wpp: <MessageCircle className={IC} />,
+  lembrete: <Bell className={IC} />,
+}
 const CANAL_LABEL: Record<string, string> = { mail: 'E-mail', 'mail (lote)': 'E-mail (lote)', wpp: 'WhatsApp', lembrete: 'Lembrete' }
 const INPUT = 'w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm'
 
@@ -153,7 +160,7 @@ interface EventoTimeline {
   data: Date | null
   titulo: string
   detalhe?: string
-  icone: string
+  icone: ReactNode
   acao?: { label: string; onClick: () => void }
 }
 
@@ -174,26 +181,26 @@ export function LinhaDoTempoOC({ linha }: { linha: LinhaOC }) {
   }
 
   const eventos: EventoTimeline[] = []
-  if (sol) eventos.push({ data: parseDMY(sol.data), titulo: `Solicitação #${sol.id} criada`, detalhe: sol.produto, icone: '📝' })
-  eventos.push({ data: parseDMY(oc.dataSolic), titulo: `OC ${oc.id} emitida`, detalhe: oc.fornecedorNome, icone: '📄' })
+  if (sol) eventos.push({ data: parseDMY(sol.data), titulo: `Solicitação #${sol.id} criada`, detalhe: sol.produto, icone: <ClipboardList className={IC} /> })
+  eventos.push({ data: parseDMY(oc.dataSolic), titulo: `OC ${oc.id} emitida`, detalhe: oc.fornecedorNome, icone: <FileText className={IC} /> })
   for (const h of historico) {
     const respondida = !!h.respondidoEm
     eventos.push({
       data: new Date(h.ts),
       titulo: `Cobrança por ${CANAL_LABEL[h.canal] ?? h.canal}${h.tipo === 'lote' ? ' (lote)' : ''}`,
       detalhe: h.resposta || undefined,
-      icone: CANAL_ICON[h.canal] ?? '📨',
-      acao: respondida ? undefined : { label: '✓ Fornecedor respondeu', onClick: () => handleMarcarRespondida(h) },
+      icone: CANAL_ICON[h.canal] ?? <Send className={IC} />,
+      acao: respondida ? undefined : { label: 'Fornecedor respondeu', onClick: () => handleMarcarRespondida(h) },
     })
-    if (respondida && h.respondidoEm) eventos.push({ data: new Date(h.respondidoEm), titulo: 'Fornecedor respondeu', icone: '✅' })
+    if (respondida && h.respondidoEm) eventos.push({ data: new Date(h.respondidoEm), titulo: 'Fornecedor respondeu', icone: <CheckCircle2 className="h-3.5 w-3.5 text-status-green" /> })
   }
-  if (oc.dataParcial) eventos.push({ data: parseDMY(oc.dataParcial), titulo: 'Entrega parcial', icone: '📦' })
+  if (oc.dataParcial) eventos.push({ data: parseDMY(oc.dataParcial), titulo: 'Entrega parcial', icone: <Package className={IC} /> })
   if (oc.dataEntregaReal) {
     eventos.push({
       data: parseDMY(oc.dataEntregaReal),
       titulo: `Entrega${oc.entradaMv ? ` — entrada ${oc.entradaMv}` : ''}`,
       detalhe: `Data ${ORIGEM_ENTREGA[oc.dataEntregaOrigem ?? 'estimada']}`,
-      icone: '📦',
+      icone: <Package className={IC} />,
     })
   }
   eventos.sort((a, b) => (a.data?.getTime() ?? 0) - (b.data?.getTime() ?? 0))
