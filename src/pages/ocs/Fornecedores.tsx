@@ -78,13 +78,14 @@ export default function Fornecedores() {
                 <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">CNPJ</th>
                 <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">E-mail</th>
                 <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">WhatsApp</th>
+                <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">Contato</th>
                 <th className="px-3 py-2 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">Ações</th>
               </tr>
             </TableHead>
             <tbody>
               {paginados.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-3 py-8 text-center text-sm text-slate-500">
+                  <td colSpan={7} className="px-3 py-8 text-center text-sm text-slate-500">
                     Nenhum fornecedor encontrado.
                   </td>
                 </tr>
@@ -108,6 +109,7 @@ export default function Fornecedores() {
                   <td className="px-3 py-2 font-mono text-xs text-slate-500">{f.cnpj || '—'}</td>
                   <td className="px-3 py-2 text-xs text-slate-500">{f.email || '—'}</td>
                   <td className="px-3 py-2 text-xs text-slate-500">{f.wpp || '—'}</td>
+                  <td className="px-3 py-2 text-xs text-slate-500">{f.contatoNome || '—'}</td>
                   <td className="px-3 py-2 text-xs">
                     <div className="flex gap-1">
                       <button

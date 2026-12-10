@@ -6,6 +6,7 @@ import { useToast } from '@/hooks/useToast'
 import type { Fornecedor } from '@/types'
 import { useGuardaSaida } from '@/hooks/useGuardaSaida'
 import { textoErro } from '@/utils/erro'
+import { primeiroNome } from '@/utils/cobranca'
 
 interface FornecedorFormProps {
   forn: Fornecedor | null
@@ -93,11 +94,12 @@ export function FornecedorForm({ forn, onClose }: FornecedorFormProps) {
           <span className="font-medium text-slate-700">WhatsApp</span>
           <input
             type="text"
-            placeholder="55 24 999999999"
+            placeholder="Ex.: 5524999999999 (com DDI e DDD)"
             className="rounded-md border border-slate-300 px-2 py-1.5"
             value={wpp}
             onChange={(e) => setWpp(e.target.value)}
           />
+          {!wpp.trim() && <span className="text-xs text-slate-500">Sem número, o botão de cobrar pelo WhatsApp fica desligado.</span>}
         </label>
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-medium text-slate-700">Nome do contato</span>
@@ -108,7 +110,7 @@ export function FornecedorForm({ forn, onClose }: FornecedorFormProps) {
             value={contatoNome}
             onChange={(e) => setContatoNome(e.target.value)}
           />
-          <span className="text-xs text-slate-500">Usado na saudação do WhatsApp: "Oii, Ana, bom dia!"</span>
+          <span className="text-xs text-slate-500">Usado na saudação do WhatsApp: "Oii, {primeiroNome(contatoNome) || 'Ana'}, bom dia!"</span>
         </label>
       </form>
     </Modal>
