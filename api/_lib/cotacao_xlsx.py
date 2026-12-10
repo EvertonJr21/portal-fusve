@@ -6,7 +6,13 @@ gerar_cotacao(solicitacao) -> bytes do .xlsx, a partir de modelo_cotacao.xlsx
 - cabeçalho: B2 centro de custos, D2 nº da solicitação, B3 solicitante;
 - itens nas linhas 6..155 (A nº do item, B descrição, C quantidade, D unidade);
   as linhas usadas ficam visíveis e as demais ocultas (row_dimensions.hidden);
-- preços (E..AH) e nomes de fornecedor (linha 4) ficam em branco;
+- fornecedores (item 122, relatório do Bionexo): "fornecedores" = até 8 nomes,
+  nas 8 colunas de preço visíveis do modelo (E..I e AF..AH — J..AE seguem
+  ocultas e vazias, pra planilha caber numa página); cada item traz "precos",
+  uma lista alinhada com "fornecedores" (null = não cotou). Sem fornecedores,
+  preços e nomes ficam em branco (fase 1);
+- "respostas" (opcional): aba "Respostas" com todas as respostas recebidas —
+  marca, embalagem, preço e observação de cada fornecedor, por item;
 - rodapé (item 121): "condicoes" = [{"rotulo", "valor"}] vira as linhas
   161..170 (rótulo em C, valor repetido em todas as colunas de fornecedor
   E..AH — cada fornecedor pode ser corrigido depois na própria planilha).
@@ -37,6 +43,9 @@ CENTRO_CUSTOS_PADRAO = "FUSVE - HUV/CIS"
 LINHA_FRETE = 162
 LINHAS_CONDICAO = [161, 163, 164, 165, 166, 167, 168, 169, 170]  # sem a do frete
 COLS_FORNECEDOR = range(5, 35)  # E..AH
+COLS_VISIVEIS = [5, 6, 7, 8, 9, 32, 33, 34]  # E..I e AF..AH (J..AE ocultas no modelo)
+MAX_FORNECEDORES = len(COLS_VISIVEIS)
+ABA_RESPOSTAS = "Respostas"
 
 
 class CotacaoInvalida(ValueError):
@@ -127,6 +136,63 @@ def _preencher_rodape(ws, condicoes) -> None:
             ws.row_dimensions[r].hidden = True
 
 
+def _preco(v):
+    if v is None or v == "":
+        return None
+    try:
+        p = float(str(v).replace(",", "."))
+    except ValueError:
+        raise CotacaoInvalida(f"Preço inválido: {v!r}") from None
+    if p < 0:
+        raise CotacaoInvalida("Preço negativo.")
+    return p
+
+
+def _aba_respostas(wb, respostas) -> None:
+    from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
+
+    if not isinstance(respostas, list):
+        raise CotacaoInvalida("Respostas em formato inválido.")
+    ws = wb.create_sheet(ABA_RESPOSTAS)
+    colunas = [("Item", 6), ("Código", 9), ("Produto solicitado", 34), ("Fornecedor", 30), ("Marca", 26),
+               ("Produto ofertado", 36), ("Embalagem", 18), ("Qtd.", 8), ("Preço unit. (R$)", 13),
+               ("Total (R$)", 13), ("Na planilha", 10), ("Status", 12), ("Observação do fornecedor", 44)]
+    fino = Side(style="thin", color="BFBFBF")
+    borda = Border(top=fino, bottom=fino, left=fino, right=fino)
+    for c, (nome, larg) in enumerate(colunas, 1):
+        cel = ws.cell(1, c, nome)
+        cel.font = Font(bold=True, color="FFFFFF")
+        cel.fill = PatternFill("solid", fgColor="0F63AD")
+        cel.alignment = Alignment(vertical="center", wrap_text=True)
+        cel.border = borda
+        ws.column_dimensions[cel.column_letter].width = larg
+    for r, resp in enumerate(respostas, 2):
+        if not isinstance(resp, dict):
+            raise CotacaoInvalida("Respostas em formato inválido.")
+        valores = [resp.get("item"), _texto(resp.get("codigo"), 30), _texto(resp.get("produto")),
+                   _texto(resp.get("fornecedor"), 200), _texto(resp.get("marca")), _texto(resp.get("ofertado")),
+                   _texto(resp.get("embalagem"), 200), resp.get("quantidade"), _preco(resp.get("preco")),
+                   _preco(resp.get("total")), "Sim" if resp.get("na_planilha") else "Não",
+                   _texto(resp.get("status"), 60), _texto(resp.get("observacao"), 1000)]
+        for c, v in enumerate(valores, 1):
+            cel = ws.cell(r, c, v if v != "" else None)
+            cel.alignment = Alignment(vertical="top", wrap_text=True)
+            cel.border = borda
+            if c in (9, 10):
+                cel.number_format = '"R$" #,##0.00##'
+        if resp.get("menor"):
+            for c in range(1, len(colunas) + 1):
+                ws.cell(r, c).fill = PatternFill("solid", fgColor="E2F5EC")
+    ws.freeze_panes = "A2"
+    ws.auto_filter.ref = f"A1:{ws.cell(1, len(colunas)).column_letter}{max(len(respostas) + 1, 2)}"
+    ws.print_title_rows = "1:1"
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
+
+
 def gerar_cotacao(solicitacao: dict) -> bytes:
     numero = solicitacao.get("numero")
     try:
@@ -138,6 +204,15 @@ def gerar_cotacao(solicitacao: dict) -> bytes:
         raise CotacaoInvalida("A solicitação não tem nenhum item.")
     if len(itens) > CAPACIDADE:
         raise CotacaoInvalida(f"A planilha comporta até {CAPACIDADE} itens; esta solicitação tem {len(itens)}.")
+
+    fornecedores = solicitacao.get("fornecedores") or []
+    if not isinstance(fornecedores, list):
+        raise CotacaoInvalida("Fornecedores em formato inválido.")
+    if len(fornecedores) > MAX_FORNECEDORES:
+        raise CotacaoInvalida(f"A planilha comporta até {MAX_FORNECEDORES} fornecedores; foram enviados {len(fornecedores)}.")
+    fornecedores = [_texto(f, 200) for f in fornecedores]
+    if any(not f for f in fornecedores):
+        raise CotacaoInvalida("Há fornecedor sem nome.")
 
     wb = openpyxl.load_workbook(MODELO)
     ws = wb.active
@@ -157,6 +232,11 @@ def gerar_cotacao(solicitacao: dict) -> bytes:
             ws.cell(r, 3).value = _quantidade(it.get("quantidade"))
             ws.cell(r, 4).value = _texto(it.get("unidade"), 10).upper() or "UND"
             ws.row_dimensions[r].hidden = False
+            precos = it.get("precos") or []
+            if not isinstance(precos, list) or len(precos) > len(fornecedores):
+                raise CotacaoInvalida(f"Os preços do item {i + 1} não batem com os fornecedores.")
+            for col, v in zip(COLS_VISIVEIS, precos):
+                ws.cell(r, col).value = _preco(v)
         else:
             ws.cell(r, 1).value = i + 1
             ws.cell(r, 2).value = None
@@ -164,8 +244,17 @@ def gerar_cotacao(solicitacao: dict) -> bytes:
             ws.cell(r, 4).value = "UND"
             ws.row_dimensions[r].hidden = True
 
+    for col, nome in zip(COLS_VISIVEIS, fornecedores):
+        ws.cell(4, col).value = nome
+    if fornecedores:
+        ws.row_dimensions[4].height = 48  # nomes longos quebram em até 4 linhas
+
     if solicitacao.get("condicoes") is not None:
         _preencher_rodape(ws, solicitacao["condicoes"])
+
+    if solicitacao.get("respostas"):
+        _aba_respostas(wb, solicitacao["respostas"])
+        wb.active = 0
 
     saida = io.BytesIO()
     wb.save(saida)
@@ -181,7 +270,7 @@ def validar_xlsx(dados: bytes) -> None:
             if nome.endswith(".xml") or nome.endswith(".rels"):
                 ElementTree.fromstring(z.read(nome))  # XML bem formado
     wb = openpyxl.load_workbook(io.BytesIO(dados))
-    ws = wb.active
+    ws = wb.worksheets[0]
     tabela = ws.tables["Tabela3"]
     if tabela.ref != REF_TABELA:
         raise ValueError(f"Tabela3 com intervalo inesperado: {tabela.ref}")

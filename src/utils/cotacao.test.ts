@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest'
 import {
   CAPACIDADE_COTACAO,
   MAX_CONDICOES,
+  MAX_FORNECEDORES_COTACAO,
+  alternarFornecedor,
+  respostasDoItem,
+  resumoFornecedores,
   novaCondicao,
   deSolicitacaoLida,
   juntarSolicitacoes,
@@ -90,5 +94,68 @@ describe('cotacao', () => {
     const r = juntarSolicitacoes([a], [deSolicitacaoLida(lida, 'a2.pdf')])
     expect(r.lista[0].arquivo).toBe('a2.pdf')
     expect(r.lista[0].condicoes[0].valor).toBe('20/12/2026')
+  })
+})
+
+describe('relatório do Bionexo (item 122)', () => {
+  const resp = (seq: number, fornecedor: string, preco: number | null) => ({
+    seq, fornecedor, item: 'X', marca: `M-${fornecedor}`, embalagem: '1 - UN', quantidade: 1, preco,
+    total: preco, status: 'Para análise', observacao: '',
+  })
+  const lida = (respostas: ReturnType<typeof resp>[]) => ({
+    numero: 500,
+    centro_custos: 'HOSPITAL FICTICIO',
+    itens: [
+      { seq: 1, codigo: '9001', descricao: 'ITEM A', quantidade: 10, unidade: 'UND' },
+      { seq: 2, codigo: '9002', descricao: 'ITEM B', quantidade: 1, unidade: 'CX' },
+    ],
+    bionexo: { forma_pagamento: '30 ddl - Boleto', respostas },
+  })
+
+  it('ordena por menor preço e escolhe os fornecedores, com a forma de pagamento no rodapé', () => {
+    const s = deSolicitacaoLida(lida([resp(1, 'ALFA', 2), resp(1, 'BETA', 1), resp(2, 'ALFA', 5), resp(2, 'GAMA', 9)]), 'b.pdf')
+    expect(resumoFornecedores(s).map((f) => [f.nome, f.vitorias, f.itens])).toEqual([
+      ['ALFA', 1, 2],
+      ['BETA', 1, 1],
+      ['GAMA', 0, 1],
+    ])
+    expect(s.bionexo!.fornecedores).toEqual(['ALFA', 'BETA', 'GAMA'])
+    expect(s.condicoes.find((c) => c.rotulo === 'Forma Pagto')!.valor).toBe('30 ddl - Boleto')
+    expect(s.itens[0].codigo).toBe('9001')
+  })
+
+  it('limita a 8 fornecedores', () => {
+    const muitos = Array.from({ length: 10 }, (_, i) => resp(1, `F${i}`, i + 1))
+    const s = deSolicitacaoLida(lida(muitos), 'b.pdf')
+    expect(s.bionexo!.fornecedores).toHaveLength(MAX_FORNECEDORES_COTACAO)
+    expect(s.bionexo!.fornecedores).not.toContain('F9')
+    expect(alternarFornecedor(s, 'F9').bionexo!.fornecedores).toHaveLength(MAX_FORNECEDORES_COTACAO)
+    const menos = alternarFornecedor(s, 'F0')
+    expect(menos.bionexo!.fornecedores).not.toContain('F0')
+    expect(alternarFornecedor(menos, 'F9').bionexo!.fornecedores).toContain('F9')
+  })
+
+  it('envia preços alinhados aos fornecedores e as respostas para a aba de marcas', () => {
+    let s = deSolicitacaoLida(lida([resp(1, 'ALFA', 2), resp(1, 'BETA', 1), resp(2, 'ALFA', 5)]), 'b.pdf')
+    s = alternarFornecedor(s, 'BETA')
+    const e = paraEnvio(s)
+    expect(e.fornecedores).toEqual(['ALFA'])
+    expect(e.itens.map((i) => i.precos)).toEqual([[2], [5]])
+    expect(e.respostas!.map((r) => [r.item, r.fornecedor, r.na_planilha, r.menor, r.marca])).toEqual([
+      [1, 'BETA', false, true, 'M-BETA'],
+      [1, 'ALFA', true, false, 'M-ALFA'],
+      [2, 'ALFA', true, true, 'M-ALFA'],
+    ])
+    expect(respostasDoItem(s, s.itens[0].id)).toEqual({ respostas: 2, menor: 1 })
+  })
+
+  it('ler o Bionexo depois do PDF do SoulMV mantém o solicitante', () => {
+    const soul = deSolicitacaoLida({ numero: 500, solicitante: 'FULANA', itens: [] }, 's.pdf')
+    const bnx = deSolicitacaoLida(lida([resp(1, 'ALFA', 2)]), 'b.pdf')
+    const { lista } = juntarSolicitacoes([soul], [bnx])
+    expect(lista).toHaveLength(1)
+    expect(lista[0].solicitante).toBe('FULANA')
+    expect(lista[0].bionexo).toBeDefined()
+    expect(lista[0].condicoes.find((c) => c.rotulo === 'Forma Pagto')!.valor).toBe('30 ddl - Boleto')
   })
 })

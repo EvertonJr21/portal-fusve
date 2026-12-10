@@ -104,3 +104,41 @@ def test_sem_condicoes_mantem_rodape_do_modelo():
 def test_recusa_condicoes_invalidas(condicoes):
     with pytest.raises(CotacaoInvalida):
         gerar_cotacao(_sol(condicoes=condicoes))
+
+
+# ---- item 122: fornecedores e respostas do Bionexo ----
+FORN = [f"FORNECEDOR {i}" for i in range(1, 9)]
+
+
+def test_fornecedores_nas_8_colunas_visiveis_e_precos():
+    itens = [{"seq": 1, "descricao": "A", "quantidade": 2, "unidade": "UND", "precos": [1.5, None, "2,25"]},
+             {"seq": 2, "descricao": "B", "quantidade": 1, "unidade": "UND", "precos": []}]
+    dados = gerar_cotacao(_sol(itens=itens, fornecedores=FORN))
+    validar_xlsx(dados)
+    ws = _abrir(dados)
+    assert [ws.cell(4, c).value for c in (5, 6, 7, 8, 9, 32, 33, 34)] == FORN
+    assert all(ws.cell(4, c).value is None for c in range(10, 32))  # J..AE ocultas e vazias
+    assert (ws["E6"].value, ws["F6"].value, ws["G6"].value) == (1.5, None, 2.25)
+    assert ws["E7"].value is None
+    assert ws["AI6"].value.startswith("=SMALL(Tabela3")  # fórmulas intactas
+
+
+def test_recusa_mais_de_8_fornecedores_e_precos_demais():
+    with pytest.raises(CotacaoInvalida):
+        gerar_cotacao(_sol(fornecedores=FORN + ["NONO"]))
+    itens = [{"seq": 1, "descricao": "A", "quantidade": 1, "unidade": "UND", "precos": [1, 2]}]
+    with pytest.raises(CotacaoInvalida):
+        gerar_cotacao(_sol(itens=itens, fornecedores=["SO UM"]))
+
+
+def test_aba_respostas_com_marca():
+    resp = [{"item": 1, "codigo": "90001", "produto": "LUVA", "fornecedor": "ALFA", "marca": "MARCA A",
+             "ofertado": "LUVA M", "embalagem": "1 - CX", "quantidade": 100, "preco": 12.5, "total": 1250,
+             "na_planilha": True, "menor": True, "status": "Para análise", "observacao": "VALIDADE 2031"}]
+    dados = gerar_cotacao(_sol(fornecedores=["ALFA"], respostas=resp))
+    validar_xlsx(dados)
+    wb = openpyxl.load_workbook(io.BytesIO(dados))
+    assert wb.sheetnames[0] == "COT 1" and wb.active.title == "COT 1"
+    ws = wb["Respostas"]
+    assert ws["E1"].value == "Marca" and ws["E2"].value == "MARCA A" and ws["I2"].value == 12.5
+    assert ws["K2"].value == "Sim"

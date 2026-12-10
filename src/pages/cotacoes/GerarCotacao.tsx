@@ -1,12 +1,14 @@
 import { useRef, useState } from 'react'
-import { AlertTriangle, CheckCircle2, Copy, FileSpreadsheet, FileText, Loader2, Lock, Plus, Trash2, Upload, X } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Copy, FileSpreadsheet, FileText, Loader2, Lock, Plus, Trash2, Trophy, Upload, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/hooks/useToast'
 import { gerarPlanilhaCotacao, lerSolicitacoesPdf } from '@/repositories/cotacaoRepository'
 import {
   CAPACIDADE_COTACAO,
   MAX_CONDICOES,
+  MAX_FORNECEDORES_COTACAO,
   SUGESTOES_CONDICAO,
+  alternarFornecedor,
   copiarCondicoes,
   deSolicitacaoLida,
   itemVazio,
@@ -16,6 +18,8 @@ import {
   nomeArquivoCotacao,
   paraEnvio,
   problemasSolicitacao,
+  respostasDoItem,
+  resumoFornecedores,
   type CondicaoCotacao,
   type ItemCotacao,
   type SolicitacaoCotacao,
@@ -26,6 +30,9 @@ import { textoErro } from '@/utils/erro'
  * Cotações → Gerar cotação (item 120). Lê os PDFs "Relatório de Solicitação de
  * Compras" do SoulMV (função Python da Vercel), deixa revisar cabeçalho e itens
  * e gera a planilha de cotação da FUSVE (uma por solicitação, ou todas num .zip).
+ * Aceita também o "Relatório geral de PDC" do Bionexo (item 122): os preços dos
+ * fornecedores escolhidos (até 8) entram na planilha, e marca, embalagem e
+ * observação de todas as respostas vão para a aba "Respostas".
  * Nada é gravado no banco: a revisão vive só nesta tela.
  */
 
@@ -80,7 +87,11 @@ export default function GerarCotacao() {
               ? {
                   ...x,
                   estado: 'ok',
-                  mensagem: `${novas.map((s) => `Sol. ${s.numero}`).join(', ')} · ${itens} item(ns)${
+                  mensagem: `${novas.map((s) => `Sol. ${s.numero || '?'}`).join(', ')} · ${itens} item(ns)${
+                    novas.some((s) => s.bionexo)
+                      ? ` · Bionexo: ${novas.reduce((t, s) => t + (s.bionexo?.respostas.length ?? 0), 0)} resposta(s)`
+                      : ''
+                  }${
                     trocadas.length ? ' · substituiu a leitura anterior' : ''
                   }`,
                 }
@@ -139,8 +150,9 @@ export default function GerarCotacao() {
       <header className="flex flex-col gap-1">
         <h1 className="text-xl font-bold text-slate-900">Gerar cotação</h1>
         <p className="text-sm text-slate-500">
-          Envie o PDF do <strong className="font-semibold text-slate-700">Relatório de Solicitação de Compras</strong> do SoulMV,
-          confira os itens e baixe a planilha de cotação da FUSVE pronta para enviar aos fornecedores.
+          Envie o PDF do <strong className="font-semibold text-slate-700">Relatório de Solicitação de Compras</strong> do SoulMV
+          para montar a planilha em branco, ou o <strong className="font-semibold text-slate-700">Relatório geral de PDC</strong> do
+          Bionexo para trazer os preços dos fornecedores (até {MAX_FORNECEDORES_COTACAO}) — as marcas vão numa aba à parte.
         </p>
       </header>
 
@@ -165,7 +177,7 @@ export default function GerarCotacao() {
         </span>
         <div>
           <p className="font-semibold text-slate-800">Arraste os PDFs aqui</p>
-          <p className="text-sm text-slate-500">Um ou vários arquivos · cada PDF pode ter uma ou mais solicitações</p>
+          <p className="text-sm text-slate-500">Um ou vários arquivos · Solicitação de Compras (SoulMV) ou Relatório geral de PDC (Bionexo)</p>
         </div>
         <Button variant="outline" onClick={() => inputRef.current?.click()}>
           <FileText className="h-4 w-4" aria-hidden /> Escolher PDFs
@@ -360,14 +372,17 @@ function CartaoSolicitacao({ sol, gerando, bloqueado, onChange, onGerar, onRemov
               <span className="hidden text-center text-xs tabular-nums text-slate-400 sm:block" title={`Seq. ${it.seq} no PDF`}>
                 {it.seq}
               </span>
-              <textarea
-                rows={1}
-                className={`${CAMPO} field-sizing-content h-auto min-h-9 resize-none py-1.5 leading-snug`}
-                value={it.descricao}
-                onChange={(e) => mudarItem(it.id, { descricao: e.target.value })}
-                aria-label={`Descrição do item ${idx + 1}`}
-                placeholder="Descrição do produto"
-              />
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <textarea
+                  rows={1}
+                  className={`${CAMPO} field-sizing-content h-auto min-h-9 resize-none py-1.5 leading-snug`}
+                  value={it.descricao}
+                  onChange={(e) => mudarItem(it.id, { descricao: e.target.value })}
+                  aria-label={`Descrição do item ${idx + 1}`}
+                  placeholder="Descrição do produto"
+                />
+                {sol.bionexo && <ResumoItemBionexo sol={sol} itemId={it.id} codigo={it.codigo} />}
+              </div>
               <button
                 type="button"
                 onClick={() => onChange((s) => ({ ...s, itens: s.itens.filter((i) => i.id !== it.id) }))}
@@ -406,6 +421,8 @@ function CartaoSolicitacao({ sol, gerando, bloqueado, onChange, onGerar, onRemov
         </div>
       </div>
 
+      {sol.bionexo && <FornecedoresBionexo idBase={idBase} sol={sol} onChange={onChange} />}
+
       <RodapeCotacao
         idBase={idBase}
         condicoes={sol.condicoes}
@@ -413,6 +430,98 @@ function CartaoSolicitacao({ sol, gerando, bloqueado, onChange, onGerar, onRemov
         onUsarEmTodas={onUsarRodapeEmTodas}
       />
     </section>
+  )
+}
+
+const BRL = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 4 })
+
+function ResumoItemBionexo({ sol, itemId, codigo }: { sol: SolicitacaoCotacao; itemId: string; codigo?: string }) {
+  const { respostas, menor } = respostasDoItem(sol, itemId)
+  return (
+    <p className="px-1 text-xs text-slate-500">
+      {codigo && <span className="mr-2 tabular-nums">Cód. {codigo}</span>}
+      {respostas ? (
+        <>
+          {respostas} resposta(s)
+          {menor != null && (
+            <>
+              {' '}· menor <strong className="font-semibold text-slate-700">{BRL.format(menor)}</strong>
+            </>
+          )}
+        </>
+      ) : (
+        <span className="text-status-amber">Nenhum fornecedor respondeu</span>
+      )}
+    </p>
+  )
+}
+
+interface FornecedoresProps {
+  idBase: string
+  sol: SolicitacaoCotacao
+  onChange: (mudar: (s: SolicitacaoCotacao) => SolicitacaoCotacao) => void
+}
+
+/** Escolha dos fornecedores do Bionexo que vão para a planilha (item 122). */
+function FornecedoresBionexo({ idBase, sol, onChange }: FornecedoresProps) {
+  const resumo = resumoFornecedores(sol)
+  const escolhidos = new Set(sol.bionexo?.fornecedores ?? [])
+  const cheio = escolhidos.size >= MAX_FORNECEDORES_COTACAO
+  const total = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
+
+  return (
+    <div className="flex flex-col gap-2 border-t border-slate-100 pt-4" role="group" aria-labelledby={`${idBase}-forn`}>
+      <div>
+        <h3 id={`${idBase}-forn`} className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          Fornecedores (Bionexo) · {escolhidos.size} de {MAX_FORNECEDORES_COTACAO} na planilha
+        </h3>
+        <p className="text-xs text-slate-500">
+          Vêm marcados primeiro os que têm o menor preço em mais itens. Os desmarcados continuam na aba “Respostas”, com
+          marca e observação.
+        </p>
+      </div>
+      {resumo.length === 0 ? (
+        <p className="text-sm text-status-amber">Nenhuma resposta com preço no relatório.</p>
+      ) : (
+        <ul className="grid grid-cols-1 gap-1.5 md:grid-cols-2">
+          {resumo.map((f) => {
+            const marcado = escolhidos.has(f.nome)
+            return (
+              <li key={f.nome}>
+                <label
+                  className={`flex items-start gap-2.5 rounded-lg border px-3 py-2 text-sm transition-colors ${
+                    marcado ? 'border-blue-200 bg-blue-50/50' : 'border-slate-200'
+                  } ${!marcado && cheio ? 'opacity-60' : 'cursor-pointer hover:border-blue-300'}`}
+                >
+                  <input
+                    type="checkbox"
+                    className="mt-0.5 h-4 w-4 accent-blue-600"
+                    checked={marcado}
+                    disabled={!marcado && cheio}
+                    onChange={() => onChange((s) => alternarFornecedor(s, f.nome))}
+                  />
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-medium text-slate-800">{f.nome}</span>
+                    <span className="flex flex-wrap gap-x-3 text-xs text-slate-500">
+                      <span>{f.itens} item(ns) cotado(s)</span>
+                      {f.vitorias > 0 && (
+                        <span className="inline-flex items-center gap-1 text-status-green">
+                          <Trophy className="h-3 w-3" aria-hidden /> menor preço em {f.vitorias}
+                        </span>
+                      )}
+                      <span className="tabular-nums">{total.format(f.total)}</span>
+                    </span>
+                  </span>
+                </label>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+      {cheio && resumo.length > MAX_FORNECEDORES_COTACAO && (
+        <p className="text-xs text-slate-500">Para trocar, desmarque um fornecedor antes de marcar outro.</p>
+      )}
+    </div>
   )
 }
 

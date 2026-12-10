@@ -1,5 +1,7 @@
 """POST /api/extrair-solicitacoes — 1 PDF (corpo da requisição, application/pdf)
--> JSON {"solicitacoes": [...]} (item 120, módulo Cotações).
+-> JSON {"solicitacoes": [...]} (item 120, módulo Cotações). Aceita também
+o "Relatório geral de PDC" do Bionexo (item 122), que traz as respostas dos
+fornecedores em "bionexo".
 
 Só lê e devolve; não grava nada (nem em /tmp). Erros em português:
 413 arquivo grande demais, 422 PDF que não é o relatório esperado.
@@ -11,6 +13,7 @@ from http.server import BaseHTTPRequestHandler
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "_lib"))
 
+from bionexo_pdf import e_relatorio_bionexo, ler_bionexo  # noqa: E402
 from solicitacao_pdf import LayoutNaoSuportado, ler_solicitacoes  # noqa: E402
 
 LIMITE_BYTES = int(4.4 * 1024 * 1024)  # a Vercel recusa corpos acima de 4,5 MB
@@ -36,7 +39,10 @@ class handler(BaseHTTPRequestHandler):
         if not corpo.startswith(b"%PDF"):
             return self._responder(422, {"erro": "O arquivo enviado não é um PDF."})
         try:
-            solicitacoes = ler_solicitacoes(corpo)
+            if e_relatorio_bionexo(corpo):  # item 122: respostas de cotação do Bionexo
+                solicitacoes = [ler_bionexo(corpo)]
+            else:
+                solicitacoes = ler_solicitacoes(corpo)
         except LayoutNaoSuportado as e:
             return self._responder(422, {"erro": str(e)})
         except Exception:  # noqa: BLE001
