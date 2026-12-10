@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { OC } from '@/types'
 import { addDias, fmt, getHoje } from '@/utils/date'
-import { assuntoCobranca, gerarMensagemCobranca, gerarMensagemCobrancaLote, linkOutlookCompose, MAX_CORPO_LINK, saudacao } from './cobranca'
+import { assuntoCobranca, despedida, gerarMensagemCobranca, gerarMensagemCobrancaLote, linkOutlookCompose, MAX_CORPO_LINK, saudacao } from './cobranca'
 
 describe('linkOutlookCompose', () => {
   it('leva destinatário, assunto e corpo com quebras de linha', () => {
@@ -41,13 +41,13 @@ describe('mensagens de cobrança', () => {
 
   it('dentro do prazo: pedido simples da previsão, sem assinatura', () => {
     const m = gerarMensagemCobranca(oc(), [], 'HUV', addDias(getHoje(), 5), manha)
-    expect(m).toBe('Prezados, bom dia!\n\nPodem me passar a previsão de entrega do Pedido de Compra nº 80000, por favor?\n\nFico no aguardo.\n\nAtenciosamente,')
+    expect(m).toBe('Prezados, bom dia!\n\nPodem me passar a previsão de entrega do Pedido de Compra nº 80000, por favor?\n\nFico no aguardo. Tenha um ótimo dia!\n\nAtenciosamente,')
   })
 
   it('prazo passado: tom leve com a data', () => {
     const venc = addDias(getHoje(), -3)
     const m = gerarMensagemCobranca(oc(), [], 'HUV', venc, manha)
-    expect(m).toContain(`Já passou a previsão de entrega (${fmt(venc).slice(0, 5)})`)
+    expect(m).toContain(`A previsão de entrega (${fmt(venc).slice(0, 5)}) já passou`)
     expect(m).toContain('ainda não deu entrada em nosso sistema')
   })
 
@@ -62,6 +62,21 @@ describe('mensagens de cobrança', () => {
     expect(m).toContain('• Pedido de Compra nº 1 — previsão era')
     expect(m).toContain('• Pedido de Compra nº 2\n')
     expect(m).toContain('poderiam verificar')
+  })
+
+  it('WhatsApp: mais conversado e fecha com o setor', () => {
+    const m = gerarMensagemCobranca(oc(), [], 'HUV', addDias(getHoje(), -2), new Date(2026, 11, 10, 15), 'wpp')
+    expect(m.startsWith('Olá, boa tarde! Tudo bem?')).toBe(true)
+    expect(m).toContain('Poderiam verificar o pedido nº 80000')
+    expect(m).toContain('Consegue me passar uma nova previsão?')
+    expect(m.endsWith('Fico no aguardo, obrigado! Tenha uma ótima tarde!\nSetor de Compras — HUV')).toBe(true)
+  })
+
+  it('despedida pela hora e pelo dia', () => {
+    expect(despedida(new Date(2026, 11, 10, 9))).toBe('Tenha um ótimo dia!') // quinta
+    expect(despedida(new Date(2026, 11, 10, 20))).toBe('Tenha uma ótima noite!')
+    expect(despedida(new Date(2026, 11, 11, 15))).toBe('Tenha um ótimo fim de semana!') // sexta à tarde
+    expect(despedida(new Date(2026, 11, 11, 9))).toBe('Tenha um ótimo dia!') // sexta de manhã
   })
 
   it('assunto no padrão do pedido', () => {

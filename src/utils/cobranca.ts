@@ -4,15 +4,38 @@ import { contar } from '@/utils/texto'
 
 /**
  * Mensagens de cobrança no estilo dos e-mails do próprio comprador (item 127):
- * curtas, "Prezados, bom dia!", pedido da previsão, "Fico no aguardo." e
- * "Atenciosamente," — a assinatura o Outlook coloca sozinho. Três tons:
- * normal (dentro do prazo), prazo passado e previsão anterior passada —
- * sempre em tom leve ("poderiam verificar…", item 128).
+ * curtas, pedido da previsão, "Fico no aguardo." — no e-mail a assinatura o
+ * Outlook coloca sozinho. Prazo passado sempre em tom leve ("poderiam
+ * verificar…", item 128). O WhatsApp tem versão própria, mais conversada
+ * ("Olá, bom dia! Tudo bem?"), fechando com o setor (item 129).
+ * Saudação e despedida mudam com a hora e o dia (`saudacao`, `despedida`).
  * `prazoEntrega` é a data prometida (data da OC + contrato ou padrão, item 82).
  */
+export type CanalCobranca = 'mail' | 'wpp'
+
 export function saudacao(agora: Date = new Date()): string {
   const h = agora.getHours()
   return h < 12 ? 'bom dia' : h < 18 ? 'boa tarde' : 'boa noite'
+}
+
+/** Votos de fechamento: dia, tarde, noite; sexta à tarde, fim de semana. */
+export function despedida(agora: Date = new Date()): string {
+  const h = agora.getHours()
+  const dia = agora.getDay() // 0 dom … 5 sex, 6 sáb
+  if ((dia === 5 && h >= 12) || dia === 6 || dia === 0) return 'Tenha um ótimo fim de semana!'
+  if (h < 12) return 'Tenha um ótimo dia!'
+  if (h < 18) return 'Tenha uma ótima tarde!'
+  return 'Tenha uma ótima noite!'
+}
+
+function abertura(canal: CanalCobranca, agora: Date): string[] {
+  const s = saudacao(agora)
+  return canal === 'wpp' ? [`Olá, ${s}! Tudo bem?`, ''] : [`Prezados, ${s}!`, '']
+}
+
+function fechamento(canal: CanalCobranca, agora: Date, hospitalNome: string): string[] {
+  if (canal === 'wpp') return ['', `Fico no aguardo, obrigado! ${despedida(agora)}`, `Setor de Compras — ${hospitalNome}`]
+  return ['', `Fico no aguardo. ${despedida(agora)}`, '', 'Atenciosamente,']
 }
 
 function dataCurta(d: Date): string {
@@ -31,38 +54,37 @@ export function assuntoCobrancaLote(fornecedorNome: string, qtd: number): string
 export function gerarMensagemCobranca(
   oc: OC,
   sols: Solicitacao[],
-  _hospitalNome: string,
+  hospitalNome: string,
   prazoEntrega: Date | null,
   agora: Date = new Date(),
+  canal: CanalCobranca = 'mail',
 ): string {
   const hoje = getHoje()
+  const wpp = canal === 'wpp'
   const dr = prazoEntrega ? diasEntre(hoje, prazoEntrega) : null
   const previsao = oc.previsaoForn ? parseDMY(oc.previsaoForn) : null
   const previsaoVencida = !!previsao && previsao < hoje
+  const pedido = wpp ? `o pedido nº ${oc.id}` : `o Pedido de Compra nº ${oc.id}`
 
-  const linhas = [`Prezados, ${saudacao(agora)}!`, '']
+  const linhas = abertura(canal, agora)
 
-  if (previsaoVencida && oc.previsaoForn) {
+  const dataPassada = previsaoVencida && oc.previsaoForn ? oc.previsaoForn.slice(0, 5) : dr !== null && dr < 0 && prazoEntrega ? dataCurta(prazoEntrega) : null
+  if (dataPassada) {
+    const informada = previsaoVencida ? ' informada' : ''
     linhas.push(
-      `Poderiam verificar o Pedido de Compra nº ${oc.id}, por gentileza? A previsão de entrega informada (${oc.previsaoForn.slice(0, 5)}) já passou e o material ainda não deu entrada em nosso sistema.`,
+      `Poderiam verificar ${pedido}, por gentileza? A previsão de entrega${informada} (${dataPassada}) já passou e o material ainda não deu entrada em nosso sistema.`,
       '',
-      'Se possível, me passem uma nova previsão de entrega.',
-    )
-  } else if (dr !== null && dr < 0 && prazoEntrega) {
-    linhas.push(
-      `Poderiam verificar o Pedido de Compra nº ${oc.id}, por gentileza? Já passou a previsão de entrega (${dataCurta(prazoEntrega)}) e o material ainda não deu entrada em nosso sistema.`,
-      '',
-      'Se possível, me passem a nova previsão de entrega.',
+      wpp ? 'Consegue me passar uma nova previsão?' : 'Se possível, me passem uma nova previsão de entrega.',
     )
   } else {
-    linhas.push(`Podem me passar a previsão de entrega do Pedido de Compra nº ${oc.id}, por favor?`)
+    linhas.push(wpp ? `Consegue me passar a previsão de entrega d${pedido}, por favor?` : `Podem me passar a previsão de entrega d${pedido}, por favor?`)
   }
 
   const sol = oc.solicitacaoId ? sols.find((s) => s.id === oc.solicitacaoId) : undefined
   if (sol?.produto) linhas.push('', `Material: ${sol.produto}`)
-  if (oc.sit === 'Parcialmente Atendida') linhas.push('', 'O pedido foi atendido apenas parcialmente — preciso da previsão do saldo pendente.')
+  if (oc.sit === 'Parcialmente Atendida') linhas.push('', 'O pedido foi atendido em parte — preciso da previsão do que ficou pendente.')
 
-  linhas.push('', 'Fico no aguardo.', '', 'Atenciosamente,')
+  linhas.push(...fechamento(canal, agora, hospitalNome))
   return linhas.join('\n')
 }
 
@@ -70,32 +92,31 @@ export function gerarMensagemCobranca(
 export function gerarMensagemCobrancaLote(
   _fornecedorNome: string,
   itens: { oc: OC; prazoEntrega: Date | null }[],
-  _hospitalNome: string,
+  hospitalNome: string,
   agora: Date = new Date(),
+  canal: CanalCobranca = 'mail',
 ): string {
   const hoje = getHoje()
+  const wpp = canal === 'wpp'
   const algumVencido = itens.some(({ prazoEntrega }) => prazoEntrega && diasEntre(hoje, prazoEntrega) < 0)
+  const um = itens.length === 1
   const linhas = [
-    `Prezados, ${saudacao(agora)}!`,
-    '',
-    itens.length === 1 ? 'Podem me passar a previsão de entrega do pedido abaixo, por favor?' : 'Podem me passar a previsão de entrega dos pedidos abaixo, por favor?',
+    ...abertura(canal, agora),
+    wpp
+      ? `Consegue me passar a previsão de entrega ${um ? 'do pedido abaixo' : 'dos pedidos abaixo'}, por favor?`
+      : `Podem me passar a previsão de entrega ${um ? 'do pedido abaixo' : 'dos pedidos abaixo'}, por favor?`,
     '',
   ]
 
   for (const { oc, prazoEntrega } of itens) {
     const dr = prazoEntrega ? diasEntre(hoje, prazoEntrega) : null
     const obs = dr !== null && dr < 0 && prazoEntrega ? ` — previsão era ${dataCurta(prazoEntrega)}` : oc.sit === 'Parcialmente Atendida' ? ' — saldo pendente' : ''
-    linhas.push(`• Pedido de Compra nº ${oc.id}${obs}`)
+    linhas.push(`• ${wpp ? 'Pedido' : 'Pedido de Compra'} nº ${oc.id}${obs}`)
   }
 
   if (algumVencido) linhas.push('', 'Nos pedidos marcados, a previsão de entrega já passou e o material ainda não deu entrada em nosso sistema — poderiam verificar, por gentileza?')
-  linhas.push('', 'Fico no aguardo.', '', 'Atenciosamente,')
+  linhas.push(...fechamento(canal, agora, hospitalNome))
   return linhas.join('\n')
-}
-
-/** No WhatsApp não há assinatura automática: fecha com o setor. */
-export function assinaturaWhatsApp(texto: string, hospitalNome: string): string {
-  return `${texto}\nSetor de Compras — ${hospitalNome}`
 }
 
 export function linkWhatsApp(numero: string, texto: string): string {

@@ -7,7 +7,7 @@ import { useRegistrarCobrancas } from '@/hooks/useHistOC'
 import { useAtualizarOCsEmLote } from '@/hooks/useOCs'
 import { useToast } from '@/hooks/useToast'
 import type { Fornecedor } from '@/types'
-import { assinaturaWhatsApp, assuntoCobrancaLote, gerarMensagemCobrancaLote, linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
+import { assuntoCobrancaLote, gerarMensagemCobrancaLote, linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
 import { fmt, getHoje } from '@/utils/date'
 import { agruparPorFornecedor, type LinhaOC } from '@/utils/ocLista'
 import { textoErro } from '@/utils/erro'
@@ -40,18 +40,20 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
   const [aberto, setAberto] = useState<string | null>(null)
 
   const fornDe = (fornecedorId: number | null) => (fornecedorId ? forns.find((f) => f.id === fornecedorId) : undefined)
-  const mensagem = (g: (typeof grupos)[number]) =>
+  const mensagem = (g: (typeof grupos)[number], canal: 'mail' | 'wpp' = 'mail') =>
     gerarMensagemCobrancaLote(
       g.fornecedorNome,
       g.linhas.map((l) => ({ oc: l.oc, prazoEntrega: l.avaliacao.dataPrometida })),
       hospitalNome,
+      new Date(),
+      canal,
     )
 
   const enviar = async (g: (typeof grupos)[number], canal: 'mail' | 'wpp') => {
     const forn = fornDe(g.fornecedorId)
     const contato = canal === 'mail' ? forn?.email : forn?.wpp
     if (!contato) return
-    const msg = mensagem(g)
+    const msg = mensagem(g, canal)
     if (canal === 'mail') {
       await navigator.clipboard
         .writeText(msg)
@@ -59,7 +61,7 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
         .catch(() => {})
       window.open(linkOutlookCompose(contato, assuntoCobrancaLote(g.fornecedorNome, g.linhas.length), msg), '_blank')
     } else {
-      window.open(linkWhatsApp(contato, assinaturaWhatsApp(msg, hospitalNome)), '_blank')
+      window.open(linkWhatsApp(contato, msg), '_blank')
     }
     setEnviando(g.chave)
     try {

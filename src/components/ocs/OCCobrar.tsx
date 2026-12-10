@@ -8,7 +8,7 @@ import { useRegistrarCobranca } from '@/hooks/useHistOC'
 import { useToast } from '@/hooks/useToast'
 import type { Fornecedor, OC, Solicitacao } from '@/types'
 import { fmt, getHoje, parseDMY } from '@/utils/date'
-import { assinaturaWhatsApp, assuntoCobranca, gerarMensagemCobranca, linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
+import { assuntoCobranca, gerarMensagemCobranca, type CanalCobranca, linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
 import { useGuardaSaida } from '@/hooks/useGuardaSaida'
 import { textoErro } from '@/utils/erro'
 
@@ -30,7 +30,15 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
   const toast = useToast()
 
   const hospitalNome = HOSPITAIS[hospitalId].nome
-  const [corpo, setCorpo] = useState(() => gerarMensagemCobranca(oc, sols, hospitalNome, prazoEntrega))
+  // Uma mensagem por canal (o WhatsApp é mais conversado); cada uma editável.
+  const [canalTexto, setCanalTexto] = useState<CanalCobranca>(canalInicial)
+  const [textos, setTextos] = useState<Record<CanalCobranca, string>>(() => {
+    const agora = new Date()
+    return {
+      mail: gerarMensagemCobranca(oc, sols, hospitalNome, prazoEntrega, agora, 'mail'),
+      wpp: gerarMensagemCobranca(oc, sols, hospitalNome, prazoEntrega, agora, 'wpp'),
+    }
+  })
   const [resposta, setResposta] = useState('')
   const [enviando, setEnviando] = useState(false)
 
@@ -65,12 +73,12 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
     }
     try {
       // reserva: se o Outlook não preencher o corpo, dá pra colar com Ctrl+V
-      await navigator.clipboard.writeText(corpo)
+      await navigator.clipboard.writeText(textos.mail)
       toast.show('Mensagem copiada — se o e-mail abrir vazio, clique no corpo e aperte Ctrl+V')
     } catch {
       // clipboard pode falhar sem permissão; segue mesmo assim
     }
-    window.open(linkOutlookCompose(forn.email, assuntoCobranca(oc.id, oc.fornecedorNome), corpo), '_blank')
+    window.open(linkOutlookCompose(forn.email, assuntoCobranca(oc.id, oc.fornecedorNome), textos.mail), '_blank')
     await registrarEFechar('mail')
   }
 
@@ -79,7 +87,7 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
       toast.show('Fornecedor sem WhatsApp cadastrado', 'warn')
       return
     }
-    window.open(linkWhatsApp(forn.wpp, assinaturaWhatsApp(corpo, hospitalNome)), '_blank')
+    window.open(linkWhatsApp(forn.wpp, textos.wpp), '_blank')
     await registrarEFechar('wpp')
   }
 
@@ -119,14 +127,33 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
           {forn?.wpp && <>WhatsApp: {forn.wpp}.</>}
           {!forn?.email && !forn?.wpp && 'Nenhum contato cadastrado para este fornecedor.'}
         </p>
-        <label className="flex flex-col gap-1 text-sm">
-          <span className="font-medium text-slate-700">Mensagem</span>
+        <div className="flex flex-col gap-1 text-sm">
+          <div className="flex items-center justify-between gap-2">
+            <span className="font-medium text-slate-700" id="rotulo-msg-cobranca">
+              Mensagem
+            </span>
+            <div className="inline-flex rounded-md border border-slate-200 p-0.5 text-xs" role="group" aria-label="Ver a mensagem do canal">
+              {(['mail', 'wpp'] as const).map((c) => (
+                <button
+                  key={c}
+                  type="button"
+                  aria-pressed={canalTexto === c}
+                  onClick={() => setCanalTexto(c)}
+                  className={`inline-flex items-center gap-1 rounded px-2 py-1 font-medium ${canalTexto === c ? 'bg-blue-700 text-white' : 'text-slate-600 hover:bg-slate-50'}`}
+                >
+                  {c === 'mail' ? <Mail className="h-3.5 w-3.5" aria-hidden="true" /> : <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />}
+                  {c === 'mail' ? 'E-mail' : 'WhatsApp'}
+                </button>
+              ))}
+            </div>
+          </div>
           <textarea
+            aria-labelledby="rotulo-msg-cobranca"
             className="h-56 rounded-md border border-slate-300 px-2 py-1.5 font-mono text-xs"
-            value={corpo}
-            onChange={(e) => setCorpo(e.target.value)}
+            value={textos[canalTexto]}
+            onChange={(e) => setTextos((t) => ({ ...t, [canalTexto]: e.target.value }))}
           />
-        </label>
+        </div>
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-medium text-slate-700">Observação (fica no histórico)</span>
           <input
