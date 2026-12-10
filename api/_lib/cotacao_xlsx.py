@@ -6,16 +6,23 @@ gerar_cotacao(solicitacao) -> bytes do .xlsx, a partir de modelo_cotacao.xlsx
 - cabeçalho: B2 centro de custos, D2 nº da solicitação, B3 solicitante;
 - itens nas linhas 6..155 (A nº do item, B descrição, C quantidade, D unidade);
   as linhas usadas ficam visíveis e as demais ocultas (row_dimensions.hidden);
-- preços (E..AH), nomes de fornecedor (linha 4) e rodapé (161–164) ficam em
-  branco — são preenchidos depois, à mão ou pela fase 2;
+- preços (E..AH) e nomes de fornecedor (linha 4) ficam em branco;
+- rodapé (item 121): "condicoes" = [{"rotulo", "valor"}] vira as linhas
+  161..170 (rótulo em C, valor repetido em todas as colunas de fornecedor
+  E..AH — cada fornecedor pode ser corrigido depois na própria planilha).
+  O campo de frete fica sempre na linha 162 (a fórmula do total soma E162);
+  os outros ocupam 161, 163, 164, 165... na ordem recebida, e as linhas que
+  sobram ficam ocultas. Sem "condicoes", o rodapé do modelo fica como está;
 - fórmulas e cabeçalhos da Tabela3 não são tocados;
 - validar_xlsx() confere o arquivo gerado (XML bem formado, Tabela3 = A5:AL155,
   cabeçalhos iguais aos nomes das colunas da tabela).
 """
 from __future__ import annotations
 
+import datetime as dt
 import io
 import re
+import unicodedata
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
@@ -27,6 +34,9 @@ PRIMEIRA, ULTIMA = 6, 155
 CAPACIDADE = ULTIMA - PRIMEIRA + 1  # 150
 REF_TABELA = "A5:AL155"
 CENTRO_CUSTOS_PADRAO = "FUSVE - HUV/CIS"
+LINHA_FRETE = 162
+LINHAS_CONDICAO = [161, 163, 164, 165, 166, 167, 168, 169, 170]  # sem a do frete
+COLS_FORNECEDOR = range(5, 35)  # E..AH
 
 
 class CotacaoInvalida(ValueError):
@@ -46,6 +56,75 @@ def _quantidade(v):
     if q <= 0:
         raise CotacaoInvalida("A quantidade de todo item precisa ser maior que zero.")
     return int(q) if q.is_integer() else q
+
+
+def _sem_acento(s: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", s) if unicodedata.category(c) != "Mn").lower()
+
+
+def _e_frete(rotulo: str) -> bool:
+    return _sem_acento(rotulo).startswith("frete")
+
+
+def _valor_condicao(texto: str, frete: bool):
+    """Texto digitado -> valor da célula: número no frete, data em DD/MM/AAAA."""
+    if not texto:
+        return None
+    if frete:
+        limpo = texto.replace("R$", "").strip().replace(".", "").replace(",", ".")
+        if re.fullmatch(r"\d+(\.\d+)?", limpo):
+            return float(limpo)
+    m = re.fullmatch(r"(\d{2})/(\d{2})/(\d{4})", texto)
+    if m:
+        try:
+            return dt.datetime(int(m[3]), int(m[2]), int(m[1]))
+        except ValueError:
+            pass
+    return texto
+
+
+def _preencher_rodape(ws, condicoes) -> None:
+    if not isinstance(condicoes, list):
+        raise CotacaoInvalida("Condições da cotação em formato inválido.")
+    frete = None
+    outras = []
+    for c in condicoes:
+        if not isinstance(c, dict):
+            raise CotacaoInvalida("Condições da cotação em formato inválido.")
+        rotulo = _texto(c.get("rotulo"), 40)
+        valor = _texto(c.get("valor"), 200)
+        if not rotulo:
+            if valor:
+                raise CotacaoInvalida("Toda condição com valor precisa de um nome (ex.: Marca).")
+            continue
+        if frete is None and _e_frete(rotulo):
+            frete = (rotulo, valor)
+        else:
+            outras.append((rotulo, valor))
+    if len(outras) > len(LINHAS_CONDICAO):
+        raise CotacaoInvalida(f"O rodapé comporta até {len(LINHAS_CONDICAO) + 1} campos (contando o frete).")
+
+    def escrever(r, rotulo, valor, e_frete):
+        ws.cell(r, 3).value = rotulo
+        v = _valor_condicao(valor, e_frete)
+        for col in COLS_FORNECEDOR:
+            cel = ws.cell(r, col)
+            cel.value = v
+            if isinstance(v, dt.datetime):
+                cel.number_format = "dd/mm/yyyy"
+            elif isinstance(v, str):
+                cel.number_format = "@"
+        ws.row_dimensions[r].hidden = False
+
+    escrever(LINHA_FRETE, *(frete or ("Frete R$", "")), True)
+    for i, r in enumerate(LINHAS_CONDICAO):
+        if i < len(outras):
+            escrever(r, *outras[i], False)
+        else:
+            ws.cell(r, 3).value = None
+            for col in COLS_FORNECEDOR:
+                ws.cell(r, col).value = None
+            ws.row_dimensions[r].hidden = True
 
 
 def gerar_cotacao(solicitacao: dict) -> bytes:
@@ -84,6 +163,9 @@ def gerar_cotacao(solicitacao: dict) -> bytes:
             ws.cell(r, 3).value = None
             ws.cell(r, 4).value = "UND"
             ws.row_dimensions[r].hidden = True
+
+    if solicitacao.get("condicoes") is not None:
+        _preencher_rodape(ws, solicitacao["condicoes"])
 
     saida = io.BytesIO()
     wb.save(saida)

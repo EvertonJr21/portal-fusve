@@ -59,3 +59,48 @@ def test_centro_de_custos_padrao():
 def test_recusa_dados_invalidos(sol):
     with pytest.raises(CotacaoInvalida):
         gerar_cotacao(sol)
+
+
+def test_rodape_com_condicoes_editadas_e_campos_extras():
+    condicoes = [
+        {"rotulo": "Data Entrega", "valor": "20/12/2026"},
+        {"rotulo": "Frete R$", "valor": "150,50"},
+        {"rotulo": "Forma Pagto", "valor": "28 dias"},
+        {"rotulo": "Disponibilidade", "valor": ""},
+        {"rotulo": "Marca", "valor": ""},
+        {"rotulo": "Medida", "valor": "10 cm"},
+    ]
+    dados = gerar_cotacao(_sol(condicoes=condicoes))
+    validar_xlsx(dados)
+    ws = _abrir(dados)
+    assert [ws.cell(r, 3).value for r in range(161, 167)] == [
+        "Data Entrega", "Frete R$", "Forma Pagto", "Disponibilidade", "Marca", "Medida"]
+    assert ws["E161"].value.strftime("%d/%m/%Y") == "20/12/2026" and ws["E161"].number_format == "dd/mm/yyyy"
+    assert ws["E162"].value == 150.5 and ws["AH162"].value == 150.5  # número: entra no total
+    assert ws["F163"].value == "28 dias" and ws["E164"].value is None
+    assert ws["E166"].value == "10 cm"
+    assert not ws.row_dimensions[166].hidden and ws.row_dimensions[167].hidden
+    assert ws["E157"].value.endswith("IF(ISNUMBER(E162),E162,0)")
+
+
+def test_frete_fica_sempre_na_162_e_linhas_sem_uso_somem():
+    ws = _abrir(gerar_cotacao(_sol(condicoes=[{"rotulo": "Marca", "valor": "X"}, {"rotulo": "Frete", "valor": "CIF"}])))
+    assert (ws["C161"].value, ws["E161"].value) == ("Marca", "X")
+    assert (ws["C162"].value, ws["E162"].value) == ("Frete", "CIF")
+    assert ws.row_dimensions[163].hidden and ws.row_dimensions[164].hidden
+
+
+def test_sem_condicoes_mantem_rodape_do_modelo():
+    ws = _abrir(gerar_cotacao(_sol()))
+    assert [ws.cell(r, 3).value for r in range(161, 165)] == ["Data Entrega", "Frete R$", "Forma Pagto", "Disponibilidade"]
+    assert ws.row_dimensions[165].hidden
+
+
+@pytest.mark.parametrize("condicoes", [
+    "x",
+    [{"rotulo": "", "valor": "sem nome"}],
+    [{"rotulo": f"C{i}", "valor": ""} for i in range(10)],
+])
+def test_recusa_condicoes_invalidas(condicoes):
+    with pytest.raises(CotacaoInvalida):
+        gerar_cotacao(_sol(condicoes=condicoes))

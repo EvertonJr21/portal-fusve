@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   CAPACIDADE_COTACAO,
+  MAX_CONDICOES,
+  novaCondicao,
   deSolicitacaoLida,
   juntarSolicitacoes,
   lerQuantidade,
@@ -28,6 +30,12 @@ describe('cotacao', () => {
       solicitante: 'FULANA',
       centro_custos: 'FUSVE - HUV/CIS',
       itens: [{ seq: 1, descricao: 'SERINGA', quantidade: 2.5, unidade: 'UND' }],
+      condicoes: [
+        { rotulo: 'Data Entrega', valor: '' },
+        { rotulo: 'Frete R$', valor: '' },
+        { rotulo: 'Forma Pagto', valor: '' },
+        { rotulo: 'Disponibilidade', valor: '' },
+      ],
     })
   })
 
@@ -58,5 +66,29 @@ describe('cotacao', () => {
     const r = juntarSolicitacoes([a, b], [a2])
     expect(r.lista.map((s) => s.arquivo)).toEqual(['a2.pdf', 'b.pdf'])
     expect(r.substituidas).toEqual(['90001'])
+  })
+
+  it('rodapé: campos extras vão no envio, sem nome com valor ou demais bloqueiam', () => {
+    const s = deSolicitacaoLida(lida, 'a.pdf')
+    expect(s.condicoes.find((c) => c.fixo)?.rotulo).toBe('Frete R$')
+    s.condicoes[2].valor = ' 28 dias '
+    s.condicoes.push({ ...novaCondicao('Marca'), valor: 'X' }, novaCondicao(''))
+    expect(paraEnvio(s).condicoes?.slice(2)).toEqual([
+      { rotulo: 'Forma Pagto', valor: '28 dias' },
+      { rotulo: 'Disponibilidade', valor: '' },
+      { rotulo: 'Marca', valor: 'X' },
+    ])
+    expect(problemasSolicitacao(s)).toEqual([])
+    s.condicoes.push({ ...novaCondicao(''), valor: 'sem nome' })
+    while (s.condicoes.filter((c) => c.rotulo).length <= MAX_CONDICOES) s.condicoes.push(novaCondicao('Extra'))
+    expect(problemasSolicitacao(s)).toHaveLength(2)
+  })
+
+  it('ler o mesmo número de novo mantém o rodapé editado', () => {
+    const a = deSolicitacaoLida(lida, 'a.pdf')
+    a.condicoes[0].valor = '20/12/2026'
+    const r = juntarSolicitacoes([a], [deSolicitacaoLida(lida, 'a2.pdf')])
+    expect(r.lista[0].arquivo).toBe('a2.pdf')
+    expect(r.lista[0].condicoes[0].valor).toBe('20/12/2026')
   })
 })

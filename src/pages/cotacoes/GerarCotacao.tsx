@@ -1,17 +1,22 @@
 import { useRef, useState } from 'react'
-import { AlertTriangle, CheckCircle2, FileSpreadsheet, FileText, Loader2, Plus, Trash2, Upload, X } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, Copy, FileSpreadsheet, FileText, Loader2, Lock, Plus, Trash2, Upload, X } from 'lucide-react'
 import { Button } from '@/components/ui/Button'
 import { useToast } from '@/hooks/useToast'
 import { gerarPlanilhaCotacao, lerSolicitacoesPdf } from '@/repositories/cotacaoRepository'
 import {
   CAPACIDADE_COTACAO,
+  MAX_CONDICOES,
+  SUGESTOES_CONDICAO,
+  copiarCondicoes,
   deSolicitacaoLida,
   itemVazio,
   itensIncluidos,
   juntarSolicitacoes,
+  novaCondicao,
   nomeArquivoCotacao,
   paraEnvio,
   problemasSolicitacao,
+  type CondicaoCotacao,
   type ItemCotacao,
   type SolicitacaoCotacao,
 } from '@/utils/cotacao'
@@ -239,6 +244,14 @@ export default function GerarCotacao() {
           onChange={(mudar) => atualizar(s.id, mudar)}
           onGerar={() => void gerarUma(s)}
           onRemover={() => setSolicitacoes((l) => l.filter((x) => x.id !== s.id))}
+          onUsarRodapeEmTodas={
+            solicitacoes.length > 1
+              ? () => {
+                  setSolicitacoes((l) => l.map((x) => (x.id === s.id ? x : { ...x, condicoes: copiarCondicoes(s.condicoes) })))
+                  toast.show(`Rodapé da Sol. ${s.numero} copiado para as outras ${solicitacoes.length - 1} solicitação(ões).`)
+                }
+              : undefined
+          }
         />
       ))}
     </div>
@@ -252,9 +265,10 @@ interface CartaoProps {
   onChange: (mudar: (s: SolicitacaoCotacao) => SolicitacaoCotacao) => void
   onGerar: () => void
   onRemover: () => void
+  onUsarRodapeEmTodas?: () => void
 }
 
-function CartaoSolicitacao({ sol, gerando, bloqueado, onChange, onGerar, onRemover }: CartaoProps) {
+function CartaoSolicitacao({ sol, gerando, bloqueado, onChange, onGerar, onRemover, onUsarRodapeEmTodas }: CartaoProps) {
   const problemas = problemasSolicitacao(sol)
   const incluidos = itensIncluidos(sol).length
   const todosMarcados = incluidos === sol.itens.length && sol.itens.length > 0
@@ -391,6 +405,118 @@ function CartaoSolicitacao({ sol, gerando, bloqueado, onChange, onGerar, onRemov
           </Button>
         </div>
       </div>
+
+      <RodapeCotacao
+        idBase={idBase}
+        condicoes={sol.condicoes}
+        onChange={(mudar) => onChange((s) => ({ ...s, condicoes: mudar(s.condicoes) }))}
+        onUsarEmTodas={onUsarRodapeEmTodas}
+      />
     </section>
+  )
+}
+
+interface RodapeProps {
+  idBase: string
+  condicoes: CondicaoCotacao[]
+  onChange: (mudar: (c: CondicaoCotacao[]) => CondicaoCotacao[]) => void
+  onUsarEmTodas?: () => void
+}
+
+/** Rodapé da planilha (item 121): Data Entrega, Frete, Forma Pagto, Disponibilidade e campos extras. */
+function RodapeCotacao({ idBase, condicoes, onChange, onUsarEmTodas }: RodapeProps) {
+  const mudar = (id: string, campo: Partial<CondicaoCotacao>) =>
+    onChange((l) => l.map((c) => (c.id === id ? { ...c, ...campo } : c)))
+  const usados = new Set(condicoes.map((c) => c.rotulo.trim().toLowerCase()))
+  const sugestoes = SUGESTOES_CONDICAO.filter((r) => !usados.has(r.toLowerCase()))
+  const cheio = condicoes.length >= MAX_CONDICOES
+
+  return (
+    <div className="flex flex-col gap-2 border-t border-slate-100 pt-4" role="group" aria-labelledby={`${idBase}-rodape`}>
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-start">
+        <div className="min-w-0 flex-1">
+          <h3 id={`${idBase}-rodape`} className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            Rodapé da planilha · {condicoes.length} de {MAX_CONDICOES} campos
+          </h3>
+          <p className="text-xs text-slate-500">
+            O valor preenchido vai para a coluna de todos os fornecedores. Deixe em branco para o fornecedor preencher.
+          </p>
+        </div>
+        {onUsarEmTodas && (
+          <Button variant="ghost" onClick={onUsarEmTodas}>
+            <Copy className="h-4 w-4" aria-hidden /> Usar em todas as solicitações
+          </Button>
+        )}
+      </div>
+
+      <ul className="flex flex-col gap-2">
+        {condicoes.map((c, idx) => (
+          <li key={c.id} className="grid grid-cols-[1fr_auto] gap-2 sm:grid-cols-[13rem_1fr_auto] sm:items-center">
+            {c.fixo ? (
+              <span
+                className="flex h-9 items-center gap-1.5 rounded-lg bg-slate-50 px-2.5 text-sm font-medium text-slate-700"
+                title="O frete entra no total de cada fornecedor, por isso não pode sair nem mudar de nome."
+              >
+                <Lock className="h-3.5 w-3.5 text-slate-400" aria-hidden /> {c.rotulo}
+              </span>
+            ) : (
+              <input
+                className={`${CAMPO} font-medium`}
+                value={c.rotulo}
+                maxLength={40}
+                placeholder="Nome do campo (ex.: Marca)"
+                onChange={(e) => mudar(c.id, { rotulo: e.target.value })}
+                aria-label={`Nome do campo ${idx + 1} do rodapé`}
+              />
+            )}
+            {c.fixo ? (
+              <span className="sm:hidden" />
+            ) : (
+              <button
+                type="button"
+                onClick={() => onChange((l) => l.filter((x) => x.id !== c.id))}
+                className="rounded p-1 text-slate-400 hover:bg-status-red-bg hover:text-status-red sm:order-last"
+                aria-label={`Remover o campo ${c.rotulo || idx + 1} do rodapé`}
+              >
+                <Trash2 className="h-4 w-4" />
+              </button>
+            )}
+            <input
+              className={`${CAMPO} col-span-2 sm:col-span-1`}
+              value={c.valor}
+              maxLength={200}
+              placeholder={
+                c.fixo
+                  ? 'Valor em R$ ou CIF/FOB — em branco: cada fornecedor informa'
+                  : /data/i.test(c.rotulo)
+                    ? 'DD/MM/AAAA ou texto — em branco: cada fornecedor informa'
+                    : 'Em branco: cada fornecedor informa'
+              }
+              inputMode={c.fixo ? 'decimal' : undefined}
+              onChange={(e) => mudar(c.id, { valor: e.target.value })}
+              aria-label={`Valor de ${c.rotulo || `campo ${idx + 1}`} para todos os fornecedores`}
+            />
+            {c.fixo && <span className="hidden w-6 sm:order-last sm:block" />}
+          </li>
+        ))}
+      </ul>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <Button variant="outline" disabled={cheio} onClick={() => onChange((l) => [...l, novaCondicao()])}>
+          <Plus className="h-4 w-4" aria-hidden /> Adicionar campo
+        </Button>
+        {!cheio &&
+          sugestoes.map((r) => (
+            <button
+              key={r}
+              type="button"
+              onClick={() => onChange((l) => [...l, novaCondicao(r)])}
+              className="rounded-full border border-slate-200 px-3 py-1 text-xs font-medium text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700"
+            >
+              + {r}
+            </button>
+          ))}
+      </div>
+    </div>
   )
 }

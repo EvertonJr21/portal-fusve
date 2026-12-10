@@ -15,7 +15,10 @@ O modelo original tem 44 linhas de item (6–49). Este script o amplia pra 150
   611+120 — sobra de teste, não são as fórmulas das células) são retiradas,
   pra o Excel não sugerir preencher a coluna com elas;
 - todas as linhas de item vazias e ocultas (o gerador mostra só as usadas);
-- quadro "Espaço para imagem" abaixo do rodapé (linhas 166–190), com borda;
+- rodapé com 10 linhas (161–170): as 4 do modelo + 6 extras vazias e ocultas,
+  no mesmo estilo, pra campos como Marca/Medida (o gerador preenche e mostra
+  só as usadas — item 121). Frete fica sempre na 162 (fórmula do total);
+- quadro "Espaço para imagem" abaixo do rodapé (linhas 172–196), com borda;
 - impressão: A4 deitado, 1 página de largura, quantas de altura precisar,
   linhas 1–5 repetidas no topo de cada página.
 """
@@ -33,7 +36,8 @@ from openpyxl.utils import get_column_letter as L
 PRIMEIRA, ULTIMA = 6, 155          # linhas de item
 LINHA_TOTAL = 157
 RODAPE = {161: "Data Entrega", 162: "Frete R$", 163: "Forma Pagto", 164: "Disponibilidade"}
-IMG_TITULO, IMG_INI, IMG_FIM = 166, 167, 190
+RODAPE_FIM = 170                    # 165–170: linhas extras do rodapé
+IMG_TITULO, IMG_INI, IMG_FIM = 172, 173, 196
 COL_FIM = 38                        # AL
 COLS_PRECO = range(5, 35)           # E..AH
 
@@ -42,6 +46,45 @@ DESTINO = Path(__file__).resolve().parents[1] / "_lib" / "modelo_cotacao.xlsx"
 
 def copiar_estilo(origem, destino):
     destino._style = copy.copy(origem._style)
+
+
+def rodape_extra(ws) -> None:
+    """Linhas 165..RODAPE_FIM com o estilo da 164, sem rótulo e ocultas."""
+    for r in range(max(RODAPE) + 1, RODAPE_FIM + 1):
+        for c in range(1, COL_FIM + 1):
+            copiar_estilo(ws.cell(max(RODAPE), c), ws.cell(r, c))
+            ws.cell(r, c).value = None
+        for c in COLS_PRECO:
+            ws.cell(r, c).number_format = "General"
+        ws.merge_cells(f"C{r}:D{r}")
+        ws.row_dimensions[r].height = ws.row_dimensions[max(RODAPE)].height
+        ws.row_dimensions[r].hidden = True
+
+
+def quadro_imagem(ws) -> None:
+    fino = Side(style="thin", color="7F7F7F")
+    fonte = Font(name="Bahnschrift Light SemiCondensed", size=12, bold=True)
+    ws.cell(IMG_TITULO, 1).value = "ESPAÇO PARA IMAGEM"
+    ws.cell(IMG_TITULO, 1).font = fonte
+    ws.merge_cells(start_row=IMG_INI, start_column=1, end_row=IMG_FIM, end_column=COL_FIM)
+    for r in range(IMG_INI, IMG_FIM + 1):
+        ws.row_dimensions[r].height = 20
+        for c in range(1, COL_FIM + 1):
+            ws.cell(r, c).border = Border(
+                left=fino if c == 1 else None, right=fino if c == COL_FIM else None,
+                top=fino if r == IMG_INI else None, bottom=fino if r == IMG_FIM else None,
+            )
+    ws.cell(IMG_INI, 1).alignment = Alignment(horizontal="center", vertical="center")
+
+
+def impressao(ws) -> None:
+    ws.print_area = f"A1:AL{IMG_FIM}"
+    ws.print_title_rows = "1:5"
+    ws.page_setup.orientation = "landscape"
+    ws.page_setup.paperSize = ws.PAPERSIZE_A4
+    ws.sheet_properties.pageSetUpPr.fitToPage = True
+    ws.page_setup.fitToWidth = 1
+    ws.page_setup.fitToHeight = 0
 
 
 def main(caminho: str) -> None:
@@ -98,7 +141,7 @@ def main(caminho: str) -> None:
             ws.cell(novo, c).value = rod_valores[antigo][c]
         ws.merge_cells(f"C{novo}:D{novo}")
         ws.row_dimensions[novo].height = alt_rod
-    for r in range(ULTIMA + 1, IMG_TITULO):
+    for r in range(ULTIMA + 1, max(RODAPE) + 1):
         if r != LINHA_TOTAL and r not in RODAPE:
             ws.row_dimensions[r].height = None
 
@@ -118,29 +161,9 @@ def main(caminho: str) -> None:
         Rule(type="expression", formula=[f"E{PRIMEIRA}=SMALL($E{PRIMEIRA}:$AH{PRIMEIRA},1)"], dxf=dxf),
     )
 
-    # ---- quadro pra imagem
-    fino = Side(style="thin", color="7F7F7F")
-    fonte = Font(name="Bahnschrift Light SemiCondensed", size=12, bold=True)
-    ws.cell(IMG_TITULO, 1).value = "ESPAÇO PARA IMAGEM"
-    ws.cell(IMG_TITULO, 1).font = fonte
-    ws.merge_cells(start_row=IMG_INI, start_column=1, end_row=IMG_FIM, end_column=COL_FIM)
-    for r in range(IMG_INI, IMG_FIM + 1):
-        ws.row_dimensions[r].height = 20
-        for c in range(1, COL_FIM + 1):
-            ws.cell(r, c).border = Border(
-                left=fino if c == 1 else None, right=fino if c == COL_FIM else None,
-                top=fino if r == IMG_INI else None, bottom=fino if r == IMG_FIM else None,
-            )
-    ws.cell(IMG_INI, 1).alignment = Alignment(horizontal="center", vertical="center")
-
-    # ---- impressão
-    ws.print_area = f"A1:AL{IMG_FIM}"
-    ws.print_title_rows = "1:5"
-    ws.page_setup.orientation = "landscape"
-    ws.page_setup.paperSize = ws.PAPERSIZE_A4
-    ws.sheet_properties.pageSetUpPr.fitToPage = True
-    ws.page_setup.fitToWidth = 1
-    ws.page_setup.fitToHeight = 0
+    rodape_extra(ws)
+    quadro_imagem(ws)
+    impressao(ws)
 
     # ---- cabeçalho limpo (o gerador preenche)
     ws["B2"].value = None

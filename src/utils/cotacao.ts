@@ -16,6 +16,36 @@ export interface ItemCotacao {
   incluir: boolean
 }
 
+/**
+ * Linha do rodapé da planilha (item 121): nome do campo e um valor opcional,
+ * repetido na coluna de todos os fornecedores (vazio = o fornecedor preenche).
+ */
+export interface CondicaoCotacao {
+  id: string
+  rotulo: string
+  valor: string
+  /** O frete não sai nem muda de nome: a fórmula do total soma a linha dele. */
+  fixo?: boolean
+}
+
+/** Linhas do rodapé que a planilha comporta (161–170), contando o frete. */
+export const MAX_CONDICOES = 10
+export const CONDICOES_PADRAO = ['Data Entrega', 'Frete R$', 'Forma Pagto', 'Disponibilidade'] as const
+export const SUGESTOES_CONDICAO = ['Marca', 'Medida', 'Fabricante', 'Registro ANVISA', 'Validade da proposta'] as const
+
+export function condicoesPadrao(): CondicaoCotacao[] {
+  return CONDICOES_PADRAO.map((rotulo) => ({ id: novoId(), rotulo, valor: '', fixo: rotulo === 'Frete R$' || undefined }))
+}
+
+export function novaCondicao(rotulo = ''): CondicaoCotacao {
+  return { id: novoId(), rotulo, valor: '' }
+}
+
+/** Cópia das condições (ids novos) — pra "usar em todas as solicitações". */
+export function copiarCondicoes(lista: CondicaoCotacao[]): CondicaoCotacao[] {
+  return lista.map((c) => ({ ...c, id: novoId() }))
+}
+
 export interface SolicitacaoCotacao {
   /** Chave local (o nº pode ser editado na revisão). */
   id: string
@@ -23,6 +53,7 @@ export interface SolicitacaoCotacao {
   solicitante: string
   centroCustos: string
   itens: ItemCotacao[]
+  condicoes: CondicaoCotacao[]
   /** Arquivo de onde veio. */
   arquivo: string
 }
@@ -33,6 +64,8 @@ export interface SolicitacaoLida {
   solicitante?: string
   centro_custos?: string
   itens: { seq: number; descricao: string; quantidade: number; unidade: string }[]
+  /** Só no envio (a leitura do PDF não traz). */
+  condicoes?: { rotulo: string; valor: string }[]
 }
 
 function novoId(): string {
@@ -46,6 +79,7 @@ export function deSolicitacaoLida(s: SolicitacaoLida, arquivo: string): Solicita
     solicitante: s.solicitante ?? '',
     centroCustos: s.centro_custos ?? '',
     arquivo,
+    condicoes: condicoesPadrao(),
     itens: s.itens.map((it) => ({
       id: novoId(),
       seq: it.seq,
@@ -84,6 +118,11 @@ export function problemasSolicitacao(s: SolicitacaoCotacao): string[] {
   if (semDescricao) erros.push(`${semDescricao} item(ns) sem descrição.`)
   const qtdRuim = itens.filter((i) => lerQuantidade(i.quantidade) === null).length
   if (qtdRuim) erros.push(`${qtdRuim} item(ns) com quantidade inválida.`)
+  const condicoes = s.condicoes.filter((c) => c.rotulo.trim())
+  if (s.condicoes.some((c) => !c.rotulo.trim() && c.valor.trim()))
+    erros.push('Dê um nome a todo campo do rodapé que tem valor (ex.: Marca).')
+  if (condicoes.length > MAX_CONDICOES)
+    erros.push(`O rodapé comporta até ${MAX_CONDICOES} campos — tire ${condicoes.length - MAX_CONDICOES}.`)
   return erros
 }
 
@@ -99,6 +138,9 @@ export function paraEnvio(s: SolicitacaoCotacao): SolicitacaoLida {
       quantidade: lerQuantidade(it.quantidade) ?? 0,
       unidade: it.unidade.trim().toUpperCase() || 'UND',
     })),
+    condicoes: s.condicoes
+      .filter((c) => c.rotulo.trim())
+      .map((c) => ({ rotulo: c.rotulo.trim(), valor: c.valor.trim() })),
   }
 }
 
@@ -108,7 +150,8 @@ export function nomeArquivoCotacao(numero: string): string {
 
 /**
  * Junta as solicitações recém-lidas às que já estão na tela. O mesmo nº lido de
- * novo substitui a anterior (o PDF mais novo vale); devolve quais foram trocadas.
+ * novo substitui a anterior (o PDF mais novo vale, mas o rodapé já editado é
+ * mantido); devolve quais foram trocadas.
  */
 export function juntarSolicitacoes(
   atuais: SolicitacaoCotacao[],
@@ -119,7 +162,7 @@ export function juntarSolicitacoes(
   for (const n of novas) {
     const i = lista.findIndex((s) => s.numero === n.numero)
     if (i >= 0) {
-      lista[i] = n
+      lista[i] = { ...n, condicoes: lista[i].condicoes }
       substituidas.push(n.numero)
     } else lista.push(n)
   }
