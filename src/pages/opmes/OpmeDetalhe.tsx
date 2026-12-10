@@ -263,7 +263,7 @@ export default function OpmeDetalhe() {
                 <div className="flex flex-wrap gap-2">
                   {forn.email && (
                     <a
-                      href={linkOutlookCompose(forn.email, assunto)}
+                      href={linkOutlookCompose(forn.email, assunto, mensagem)}
                       target="_blank"
                       rel="noreferrer"
                       onClick={() => void copiarMensagem()}
@@ -298,7 +298,7 @@ export default function OpmeDetalhe() {
                     </Link>
                   </p>
                 )}
-                {forn.email && <p className="text-[11px] text-slate-500">No e-mail, a mensagem já vai copiada — é só colar.</p>}
+                {forn.email && <p className="text-[11px] text-slate-500">O e-mail abre com a mensagem pronta. Se o corpo vier vazio, é só colar (Ctrl+V).</p>}
                 <Link to={`/ocs/fornecedores/${forn.id}`} className="text-xs font-medium text-blue-700 hover:underline">
                   Ver página do fornecedor →
                 </Link>

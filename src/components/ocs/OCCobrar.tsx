@@ -64,12 +64,12 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
       return
     }
     try {
+      // reserva: se o Outlook não preencher o corpo, dá pra colar com Ctrl+V
       await navigator.clipboard.writeText(corpo)
-      toast.show('Mensagem copiada — cole no corpo do e-mail')
     } catch {
       // clipboard pode falhar sem permissão; segue mesmo assim
     }
-    window.open(linkOutlookCompose(forn.email, `[${hospitalNome}] Cobrança — OC nº ${oc.id}`), '_blank')
+    window.open(linkOutlookCompose(forn.email, `[${hospitalNome}] Cobrança — OC nº ${oc.id}`, corpo), '_blank')
     await registrarEFechar('mail')
   }
 

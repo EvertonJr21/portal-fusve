@@ -71,8 +71,21 @@ export function linkWhatsApp(numero: string, texto: string): string {
   return `https://web.whatsapp.com/send?phone=${numero}&text=${encodeURIComponent(texto)}`
 }
 
-export function linkOutlookCompose(email: string, assunto: string): string {
-  return `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(email)}&subject=${encodeURIComponent(assunto)}`
+/**
+ * Abre o "Novo e-mail" do Outlook na web já com destinatário, assunto e corpo.
+ * Antes o corpo não ia no link (só era copiado pra área de transferência), e o
+ * e-mail abria em branco. O texto continua sendo copiado como reserva.
+ * Corpo muito longo é cortado pra caber no limite de tamanho do endereço.
+ */
+export const MAX_CORPO_LINK = 6000
+
+export function linkOutlookCompose(email: string, assunto: string, corpo?: string): string {
+  let url = `https://outlook.office.com/mail/deeplink/compose?to=${encodeURIComponent(email)}&subject=${encodeURIComponent(assunto)}`
+  if (corpo) {
+    const texto = corpo.length > MAX_CORPO_LINK ? `${corpo.slice(0, MAX_CORPO_LINK)}…` : corpo
+    url += `&body=${encodeURIComponent(texto)}`
+  }
+  return url
 }
 
 export function fornecedorTemContato(forn: Fornecedor | undefined | null): boolean {
