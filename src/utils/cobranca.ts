@@ -1,70 +1,100 @@
 import type { Fornecedor, OC, Solicitacao } from '@/types'
-import { diasEntre, fmt, getHoje } from '@/utils/date'
-import { contar, plural } from '@/utils/texto'
+import { diasEntre, fmt, getHoje, parseDMY } from '@/utils/date'
+import { contar } from '@/utils/texto'
 
 /**
- * Mensagem de cobrança individual de uma OC. `prazoEntrega` é a data prometida
- * (data da OC + prazo do contrato ou padrão — a mesma da lista e do Desempenho
- * de Entrega, item 82), não mais solicitação + 15.
+ * Mensagens de cobrança no estilo dos e-mails do próprio comprador (item 127):
+ * curtas, "Prezados, bom dia!", pedido da previsão, "Fico no aguardo." e
+ * "Atenciosamente," — a assinatura o Outlook coloca sozinho. Três tons:
+ * normal (dentro do prazo), prazo vencido e previsão anterior não cumprida.
+ * `prazoEntrega` é a data prometida (data da OC + contrato ou padrão, item 82).
  */
-export function gerarMensagemCobranca(oc: OC, sols: Solicitacao[], hospitalNome: string, prazoEntrega: Date | null): string {
-  const dr = prazoEntrega ? diasEntre(getHoje(), prazoEntrega) : null
+export function saudacao(agora: Date = new Date()): string {
+  const h = agora.getHours()
+  return h < 12 ? 'bom dia' : h < 18 ? 'boa tarde' : 'boa noite'
+}
 
-  const linhas = [
-    `Olá, ${oc.fornecedorNome}.`,
-    '',
-    `Gostaríamos de obter uma atualização sobre a OC nº ${oc.id}.`,
-  ]
+function dataCurta(d: Date): string {
+  return fmt(d).slice(0, 5)
+}
 
-  if (oc.solicitacaoId) {
-    const sol = sols.find((s) => s.id === oc.solicitacaoId)
-    if (sol) linhas.push(`Referente à Solicitação nº ${sol.id} — ${sol.produto}.`)
+/** Assunto no mesmo padrão dos e-mails de envio do pedido. */
+export function assuntoCobranca(ocId: number, fornecedorNome: string): string {
+  return `PEDIDO DE COMPRAS ${ocId} - ${fornecedorNome} | Previsão de entrega`
+}
+
+export function assuntoCobrancaLote(fornecedorNome: string, qtd: number): string {
+  return `PEDIDOS DE COMPRAS - ${fornecedorNome} | Previsão de entrega (${contar(qtd, 'pedido')})`
+}
+
+export function gerarMensagemCobranca(
+  oc: OC,
+  sols: Solicitacao[],
+  _hospitalNome: string,
+  prazoEntrega: Date | null,
+  agora: Date = new Date(),
+): string {
+  const hoje = getHoje()
+  const dr = prazoEntrega ? diasEntre(hoje, prazoEntrega) : null
+  const previsao = oc.previsaoForn ? parseDMY(oc.previsaoForn) : null
+  const previsaoVencida = !!previsao && previsao < hoje
+
+  const linhas = [`Prezados, ${saudacao(agora)}!`, '']
+
+  if (previsaoVencida && oc.previsaoForn) {
+    linhas.push(
+      `A previsão de entrega informada para o Pedido de Compra nº ${oc.id} (${oc.previsaoForn.slice(0, 5)}) não foi cumprida e o material ainda não foi recebido.`,
+      '',
+      'Solicito, por gentileza, a confirmação imediata de uma nova previsão de entrega e das providências adotadas.',
+    )
+  } else if (dr !== null && dr < 0 && prazoEntrega) {
+    linhas.push(
+      `O prazo de entrega do Pedido de Compra nº ${oc.id} venceu em ${dataCurta(prazoEntrega)} e o material ainda não foi recebido.`,
+      '',
+      'Solicito, por gentileza, a confirmação imediata da previsão de entrega e das providências adotadas para o atendimento.',
+    )
+  } else {
+    linhas.push(`Podem me passar a previsão de entrega do Pedido de Compra nº ${oc.id}, por favor?`)
   }
 
-  linhas.push('')
-  linhas.push(`Situação atual: ${oc.sit}`)
-  if (prazoEntrega) linhas.push(`Prazo de entrega: ${fmt(prazoEntrega)}`)
-  if (dr !== null) {
-    linhas.push(dr < 0 ? `Prazo vencido há ${contar(Math.abs(dr), 'dia')}.` : `${plural(dr, 'Falta', 'Faltam')} ${contar(dr, 'dia')} para o prazo.`)
-  }
-  if (oc.previsaoForn) linhas.push(`Previsão anteriormente confirmada: ${oc.previsaoForn}`)
+  const sol = oc.solicitacaoId ? sols.find((s) => s.id === oc.solicitacaoId) : undefined
+  if (sol?.produto) linhas.push('', `Material: ${sol.produto}`)
+  if (oc.sit === 'Parcialmente Atendida') linhas.push('', 'O pedido foi atendido apenas parcialmente — preciso da previsão do saldo pendente.')
 
-  linhas.push(
-    '',
-    'Caso o pedido já tenha sido despachado, pedimos gentileza em nos informar a previsão de chegada.',
-    '',
-    'Permanecemos à disposição para qualquer esclarecimento.',
-    '',
-    'Atenciosamente,',
-    `Setor de Compras — ${hospitalNome}`,
-  )
-
+  linhas.push('', 'Fico no aguardo.', '', 'Atenciosamente,')
   return linhas.join('\n')
 }
 
-/** Mensagem de cobrança em lote — todas as OCs pendentes de um fornecedor. */
+/** Cobrança em lote — todas as OCs pendentes de um fornecedor numa mensagem só. */
 export function gerarMensagemCobrancaLote(
-  fornecedorNome: string,
+  _fornecedorNome: string,
   itens: { oc: OC; prazoEntrega: Date | null }[],
-  hospitalNome: string,
+  _hospitalNome: string,
+  agora: Date = new Date(),
 ): string {
-  const linhas = [`Olá, ${fornecedorNome}.`, '', 'Gostaríamos de obter uma atualização sobre as seguintes OCs em aberto:', '']
+  const hoje = getHoje()
+  const algumVencido = itens.some(({ prazoEntrega }) => prazoEntrega && diasEntre(hoje, prazoEntrega) < 0)
+  const linhas = [
+    `Prezados, ${saudacao(agora)}!`,
+    '',
+    itens.length === 1 ? 'Podem me passar a previsão de entrega do pedido abaixo, por favor?' : 'Podem me passar a previsão de entrega dos pedidos abaixo, por favor?',
+    '',
+  ]
 
   for (const { oc, prazoEntrega } of itens) {
-    const dr = prazoEntrega ? diasEntre(getHoje(), prazoEntrega) : null
-    const situacaoPrazo = dr === null ? '' : dr < 0 ? ` (vencida há ${Math.abs(dr)}d)` : ` (${dr}d restantes)`
-    linhas.push(`• OC ${oc.id} — ${oc.sit}${situacaoPrazo}`)
+    const dr = prazoEntrega ? diasEntre(hoje, prazoEntrega) : null
+    const obs = dr !== null && dr < 0 && prazoEntrega ? ` — prazo vencido em ${dataCurta(prazoEntrega)}` : oc.sit === 'Parcialmente Atendida' ? ' — saldo pendente' : ''
+    linhas.push(`• Pedido de Compra nº ${oc.id}${obs}`)
   }
 
-  linhas.push(
-    '',
-    'Pedimos gentileza em nos informar a previsão de entrega de cada uma.',
-    '',
-    'Atenciosamente,',
-    `Setor de Compras — ${hospitalNome}`,
-  )
-
+  if (algumVencido) linhas.push('', 'Para os pedidos com prazo vencido, solicito também as providências adotadas para o atendimento.')
+  linhas.push('', 'Fico no aguardo.', '', 'Atenciosamente,')
   return linhas.join('\n')
+}
+
+/** No WhatsApp não há assinatura automática: fecha com o setor. */
+export function assinaturaWhatsApp(texto: string, hospitalNome: string): string {
+  return `${texto}\nSetor de Compras — ${hospitalNome}`
 }
 
 export function linkWhatsApp(numero: string, texto: string): string {

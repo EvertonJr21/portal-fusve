@@ -7,7 +7,7 @@ import { useRegistrarCobrancas } from '@/hooks/useHistOC'
 import { useAtualizarOCsEmLote } from '@/hooks/useOCs'
 import { useToast } from '@/hooks/useToast'
 import type { Fornecedor } from '@/types'
-import { gerarMensagemCobrancaLote, linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
+import { assinaturaWhatsApp, assuntoCobrancaLote, gerarMensagemCobrancaLote, linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
 import { fmt, getHoje } from '@/utils/date'
 import { agruparPorFornecedor, type LinhaOC } from '@/utils/ocLista'
 import { textoErro } from '@/utils/erro'
@@ -57,9 +57,9 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
         .writeText(msg)
         .then(() => toast.show('Mensagem copiada — se o e-mail abrir vazio, clique no corpo e aperte Ctrl+V'))
         .catch(() => {})
-      window.open(linkOutlookCompose(contato, `[${hospitalNome}] Cobrança — ${g.fornecedorNome}`, msg), '_blank')
+      window.open(linkOutlookCompose(contato, assuntoCobrancaLote(g.fornecedorNome, g.linhas.length), msg), '_blank')
     } else {
-      window.open(linkWhatsApp(contato, msg), '_blank')
+      window.open(linkWhatsApp(contato, assinaturaWhatsApp(msg, hospitalNome)), '_blank')
     }
     setEnviando(g.chave)
     try {

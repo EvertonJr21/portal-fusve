@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { linkOutlookCompose, MAX_CORPO_LINK } from './cobranca'
+import type { OC } from '@/types'
+import { addDias, fmt, getHoje } from '@/utils/date'
+import { assuntoCobranca, gerarMensagemCobranca, gerarMensagemCobrancaLote, linkOutlookCompose, MAX_CORPO_LINK, saudacao } from './cobranca'
 
 describe('linkOutlookCompose', () => {
   it('leva destinatário, assunto e corpo com quebras de linha', () => {
@@ -17,5 +19,52 @@ describe('linkOutlookCompose', () => {
   it('corta corpo longo demais', () => {
     const url = new URL(linkOutlookCompose('teste@exemplo.com', 'x', 'a'.repeat(MAX_CORPO_LINK + 50)))
     expect(url.searchParams.get('body')).toHaveLength(MAX_CORPO_LINK + 1)
+  })
+})
+
+function oc(p: Partial<OC> = {}): OC {
+  return {
+    id: 80000, dataSolic: '03/11/2026', fornecedorNome: 'Fornecedor Teste', fornecedorId: 1, sit: 'Autorizada', estoque: 'SUP CAF',
+    solicitacaoId: null, cobrado: false, previsaoForn: null, previsaoForn2: null, dataEntregaReal: null, dataParcial: null,
+    dataEntregaOrigem: null, entradaMv: '', qtdEntradas: 0, diasAtraso: 0, hospitalId: 'huv', proximaAcao: null,
+    motivoAtraso: null, ultimaMovimentacao: null, previsaoDescumprida: false, ...p,
+  } as OC
+}
+const manha = new Date(2026, 11, 10, 9)
+
+describe('mensagens de cobrança', () => {
+  it('saudação pelo horário', () => {
+    expect(saudacao(manha)).toBe('bom dia')
+    expect(saudacao(new Date(2026, 11, 10, 14))).toBe('boa tarde')
+    expect(saudacao(new Date(2026, 11, 10, 19))).toBe('boa noite')
+  })
+
+  it('dentro do prazo: pedido simples da previsão, sem assinatura', () => {
+    const m = gerarMensagemCobranca(oc(), [], 'HUV', addDias(getHoje(), 5), manha)
+    expect(m).toBe('Prezados, bom dia!\n\nPodem me passar a previsão de entrega do Pedido de Compra nº 80000, por favor?\n\nFico no aguardo.\n\nAtenciosamente,')
+  })
+
+  it('prazo vencido: tom firme com a data', () => {
+    const venc = addDias(getHoje(), -3)
+    const m = gerarMensagemCobranca(oc(), [], 'HUV', venc, manha)
+    expect(m).toContain(`venceu em ${fmt(venc).slice(0, 5)}`)
+    expect(m).toContain('confirmação imediata')
+  })
+
+  it('previsão descumprida tem prioridade sobre prazo', () => {
+    const prev = fmt(addDias(getHoje(), -2))
+    const m = gerarMensagemCobranca(oc({ previsaoForn: prev }), [], 'HUV', addDias(getHoje(), 5), manha)
+    expect(m).toContain(`(${prev.slice(0, 5)}) não foi cumprida`)
+  })
+
+  it('lote lista os pedidos', () => {
+    const m = gerarMensagemCobrancaLote('F', [{ oc: oc({ id: 1 }), prazoEntrega: addDias(getHoje(), -1) }, { oc: oc({ id: 2 }), prazoEntrega: null }], 'HUV', manha)
+    expect(m).toContain('• Pedido de Compra nº 1 — prazo vencido')
+    expect(m).toContain('• Pedido de Compra nº 2\n')
+    expect(m).toContain('providências')
+  })
+
+  it('assunto no padrão do pedido', () => {
+    expect(assuntoCobranca(82112, 'FORNECEDOR')).toBe('PEDIDO DE COMPRAS 82112 - FORNECEDOR | Previsão de entrega')
   })
 })

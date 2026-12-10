@@ -8,7 +8,7 @@ import { useRegistrarCobranca } from '@/hooks/useHistOC'
 import { useToast } from '@/hooks/useToast'
 import type { Fornecedor, OC, Solicitacao } from '@/types'
 import { fmt, getHoje, parseDMY } from '@/utils/date'
-import { gerarMensagemCobranca, linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
+import { assinaturaWhatsApp, assuntoCobranca, gerarMensagemCobranca, linkOutlookCompose, linkWhatsApp } from '@/utils/cobranca'
 import { useGuardaSaida } from '@/hooks/useGuardaSaida'
 import { textoErro } from '@/utils/erro'
 
@@ -70,7 +70,7 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
     } catch {
       // clipboard pode falhar sem permissão; segue mesmo assim
     }
-    window.open(linkOutlookCompose(forn.email, `[${hospitalNome}] Cobrança — OC nº ${oc.id}`, corpo), '_blank')
+    window.open(linkOutlookCompose(forn.email, assuntoCobranca(oc.id, oc.fornecedorNome), corpo), '_blank')
     await registrarEFechar('mail')
   }
 
@@ -79,7 +79,7 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
       toast.show('Fornecedor sem WhatsApp cadastrado', 'warn')
       return
     }
-    window.open(linkWhatsApp(forn.wpp, corpo), '_blank')
+    window.open(linkWhatsApp(forn.wpp, assinaturaWhatsApp(corpo, hospitalNome)), '_blank')
     await registrarEFechar('wpp')
   }
 
