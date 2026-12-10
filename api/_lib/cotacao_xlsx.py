@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import datetime as dt
 import io
+import math
 import re
 import unicodedata
 import zipfile
@@ -34,6 +35,7 @@ from pathlib import Path
 from xml.etree import ElementTree
 
 import openpyxl
+from openpyxl.cell.cell import ILLEGAL_CHARACTERS_RE
 
 MODELO = Path(__file__).resolve().parent / "modelo_cotacao.xlsx"
 PRIMEIRA, ULTIMA = 6, 155
@@ -52,16 +54,42 @@ class CotacaoInvalida(ValueError):
     """Dados da solicitação que não cabem ou não fazem sentido na planilha."""
 
 
+NUMERO_MAX = 99_999_999
+
+
 def _texto(v, limite: int = 500) -> str:
-    s = re.sub(r"\s+", " ", str(v or "")).strip()
+    if isinstance(v, (dict, list)):
+        v = ""
+    s = ILLEGAL_CHARACTERS_RE.sub("", str(v or ""))  # caractere de controle quebra o .xlsx
+    s = re.sub(r"\s+", " ", s).strip()
     return s[:limite]
 
 
-def _quantidade(v):
+def _escrever(cel, valor) -> None:
+    """Grava na célula sem deixar texto virar fórmula (item 125).
+
+    O openpyxl trata todo texto que começa com "=" como fórmula: uma descrição
+    vinda do PDF como '=HYPERLINK(...)' viraria fórmula ativa na planilha.
+    """
+    cel.value = valor
+    if isinstance(valor, str) and valor.startswith("="):
+        cel.data_type = "s"
+
+
+def _finito(v, erro: str) -> float:
+    if isinstance(v, bool):
+        raise CotacaoInvalida(erro)
     try:
-        q = float(str(v).replace(",", "."))
+        n = float(str(v).replace(",", "."))
     except (TypeError, ValueError):
-        raise CotacaoInvalida(f"Quantidade inválida: {v!r}") from None
+        raise CotacaoInvalida(erro) from None
+    if not math.isfinite(n):  # NaN e infinito corrompem o arquivo
+        raise CotacaoInvalida(erro)
+    return n
+
+
+def _quantidade(v):
+    q = _finito(v, f"Quantidade inválida: {v!r}")
     if q <= 0:
         raise CotacaoInvalida("A quantidade de todo item precisa ser maior que zero.")
     return int(q) if q.is_integer() else q
@@ -114,11 +142,11 @@ def _preencher_rodape(ws, condicoes) -> None:
         raise CotacaoInvalida(f"O rodapé comporta até {len(LINHAS_CONDICAO) + 1} campos (contando o frete).")
 
     def escrever(r, rotulo, valor, e_frete):
-        ws.cell(r, 3).value = rotulo
+        _escrever(ws.cell(r, 3), rotulo)
         v = _valor_condicao(valor, e_frete)
         for col in COLS_FORNECEDOR:
             cel = ws.cell(r, col)
-            cel.value = v
+            _escrever(cel, v)
             if isinstance(v, dt.datetime):
                 cel.number_format = "dd/mm/yyyy"
             elif isinstance(v, str):
@@ -139,13 +167,16 @@ def _preencher_rodape(ws, condicoes) -> None:
 def _preco(v):
     if v is None or v == "":
         return None
-    try:
-        p = float(str(v).replace(",", "."))
-    except ValueError:
-        raise CotacaoInvalida(f"Preço inválido: {v!r}") from None
+    p = _finito(v, f"Preço inválido: {v!r}")
     if p < 0:
         raise CotacaoInvalida("Preço negativo.")
     return p
+
+
+def _numero_ou_texto(v):
+    if isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v):
+        return v
+    return _texto(v, 60) or None
 
 
 def _aba_respostas(wb, respostas) -> None:
@@ -169,13 +200,14 @@ def _aba_respostas(wb, respostas) -> None:
     for r, resp in enumerate(respostas, 2):
         if not isinstance(resp, dict):
             raise CotacaoInvalida("Respostas em formato inválido.")
-        valores = [resp.get("item"), _texto(resp.get("codigo"), 30), _texto(resp.get("produto")),
+        valores = [_numero_ou_texto(resp.get("item")), _texto(resp.get("codigo"), 30), _texto(resp.get("produto")),
                    _texto(resp.get("fornecedor"), 200), _texto(resp.get("marca")), _texto(resp.get("ofertado")),
-                   _texto(resp.get("embalagem"), 200), resp.get("quantidade"), _preco(resp.get("preco")),
+                   _texto(resp.get("embalagem"), 200), _numero_ou_texto(resp.get("quantidade")), _preco(resp.get("preco")),
                    _preco(resp.get("total")), "Sim" if resp.get("na_planilha") else "Não",
                    _texto(resp.get("status"), 60), _texto(resp.get("observacao"), 1000)]
         for c, v in enumerate(valores, 1):
-            cel = ws.cell(r, c, v if v != "" else None)
+            cel = ws.cell(r, c)
+            _escrever(cel, v if v != "" else None)
             cel.alignment = Alignment(vertical="top", wrap_text=True)
             cel.border = borda
             if c in (9, 10):
@@ -194,12 +226,14 @@ def _aba_respostas(wb, respostas) -> None:
 
 
 def gerar_cotacao(solicitacao: dict) -> bytes:
-    numero = solicitacao.get("numero")
-    try:
-        numero = int(numero)
-    except (TypeError, ValueError):
-        raise CotacaoInvalida("Número da solicitação inválido.") from None
+    erro_numero = "Número da solicitação inválido."
+    n = _finito(solicitacao.get("numero"), erro_numero)
+    if not n.is_integer() or not 0 < n <= NUMERO_MAX:
+        raise CotacaoInvalida(erro_numero)
+    numero = int(n)
     itens = solicitacao.get("itens") or []
+    if not isinstance(itens, list) or not all(isinstance(it, dict) for it in itens):
+        raise CotacaoInvalida("Itens em formato inválido.")
     if not itens:
         raise CotacaoInvalida("A solicitação não tem nenhum item.")
     if len(itens) > CAPACIDADE:
@@ -216,9 +250,9 @@ def gerar_cotacao(solicitacao: dict) -> bytes:
 
     wb = openpyxl.load_workbook(MODELO)
     ws = wb.active
-    ws["B2"].value = _texto(solicitacao.get("centro_custos")) or CENTRO_CUSTOS_PADRAO
+    _escrever(ws["B2"], _texto(solicitacao.get("centro_custos")) or CENTRO_CUSTOS_PADRAO)
     ws["D2"].value = numero
-    ws["B3"].value = _texto(solicitacao.get("solicitante"))
+    _escrever(ws["B3"], _texto(solicitacao.get("solicitante")))
 
     for i in range(CAPACIDADE):
         r = PRIMEIRA + i
@@ -228,14 +262,14 @@ def gerar_cotacao(solicitacao: dict) -> bytes:
             if not descricao:
                 raise CotacaoInvalida(f"O item {i + 1} está sem descrição.")
             ws.cell(r, 1).value = i + 1
-            ws.cell(r, 2).value = descricao
+            _escrever(ws.cell(r, 2), descricao)
             ws.cell(r, 3).value = _quantidade(it.get("quantidade"))
-            ws.cell(r, 4).value = _texto(it.get("unidade"), 10).upper() or "UND"
+            _escrever(ws.cell(r, 4), _texto(it.get("unidade"), 10).upper() or "UND")
             ws.row_dimensions[r].hidden = False
             precos = it.get("precos") or []
             if not isinstance(precos, list) or len(precos) > len(fornecedores):
                 raise CotacaoInvalida(f"Os preços do item {i + 1} não batem com os fornecedores.")
-            for col, v in zip(COLS_VISIVEIS, precos):
+            for col, v in zip(COLS_VISIVEIS, precos, strict=False):
                 ws.cell(r, col).value = _preco(v)
         else:
             ws.cell(r, 1).value = i + 1
@@ -244,8 +278,8 @@ def gerar_cotacao(solicitacao: dict) -> bytes:
             ws.cell(r, 4).value = "UND"
             ws.row_dimensions[r].hidden = True
 
-    for col, nome in zip(COLS_VISIVEIS, fornecedores):
-        ws.cell(4, col).value = nome
+    for col, nome in zip(COLS_VISIVEIS, fornecedores, strict=False):
+        _escrever(ws.cell(4, col), nome)
     if fornecedores:
         ws.row_dimensions[4].height = 48  # nomes longos quebram em até 4 linhas
 
@@ -268,7 +302,7 @@ def validar_xlsx(dados: bytes) -> None:
     with zipfile.ZipFile(io.BytesIO(dados)) as z:
         for nome in z.namelist():
             if nome.endswith(".xml") or nome.endswith(".rels"):
-                ElementTree.fromstring(z.read(nome))  # XML bem formado
+                ElementTree.fromstring(z.read(nome))  # noqa: S314 — XML que nós mesmos geramos, não vem de fora
     wb = openpyxl.load_workbook(io.BytesIO(dados))
     ws = wb.worksheets[0]
     tabela = ws.tables["Tabela3"]

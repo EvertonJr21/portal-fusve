@@ -30,7 +30,10 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(dados)
 
     def do_POST(self):  # noqa: N802
-        tamanho = int(self.headers.get("Content-Length") or 0)
+        try:
+            tamanho = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            tamanho = 0
         if tamanho <= 0:
             return self._responder(400, {"erro": "Nenhum arquivo enviado."})
         if tamanho > LIMITE_BYTES:

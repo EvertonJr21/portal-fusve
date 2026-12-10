@@ -26,7 +26,7 @@ from typing import Union
 
 import pdfplumber
 
-from solicitacao_pdf import LayoutNaoSuportado, UNIDADES, _limpar, _linhas, _numero_br, _texto
+from solicitacao_pdf import LayoutNaoSuportado, UNIDADES, abrir_pdf, _limpar, _linhas, _numero_br, _texto
 
 TITULO = "relatorio geral de pdc"
 FIM = "resumo dos valores por fornecedor"
@@ -62,10 +62,7 @@ def _numero(q):
 
 def ler_bionexo(fonte: Union[bytes, bytearray, str]) -> dict:
     arquivo = io.BytesIO(fonte) if isinstance(fonte, (bytes, bytearray)) else fonte
-    try:
-        pdf = pdfplumber.open(arquivo)
-    except Exception as e:  # noqa: BLE001
-        raise LayoutNaoSuportado("Não foi possível abrir o arquivo como PDF.") from e
+    pdf = abrir_pdf(arquivo)
 
     numero = None
     centro = ""

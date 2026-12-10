@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { buscarTudo } from './paginacao'
 import { BUCKET_PDFS, sanitizarParaStorage } from './parecerRepository'
 import type { ParecerAnexo, MarcaCategoria } from '@/types'
 import type { Database } from '@/types/database'
@@ -41,9 +42,10 @@ export async function uploadPdf(cod: string, categoria: MarcaCategoria, marca: s
 
 /** Todos os anexos de todos os pareceres — pareceres é uma tabela pequena e sem paginação, mesmo padrão de `listarPareceres`. */
 export async function listarTodosAnexos(): Promise<ParecerAnexo[]> {
-  const { data, error } = await supabase.from('parecer_anexos').select('*').is('deleted_at', null).order('created_at')
-  if (error) throw error
-  return (data as AnexoRow[]).map(toParecerAnexo)
+  const rows = await buscarTudo<AnexoRow>((de, ate) =>
+    supabase.from('parecer_anexos').select('*').is('deleted_at', null).order('created_at').order('id').range(de, ate),
+  )
+  return rows.map(toParecerAnexo)
 }
 
 export async function listarAnexosPorParecer(cod: string): Promise<ParecerAnexo[]> {

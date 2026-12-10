@@ -37,6 +37,22 @@ TITULO_RELATORIO = "relatorio de solicitacao de compras"
 UNIDADES = {"UNIDADE": "UND", "CAIXA": "CX"}
 
 
+MAX_PAGINAS = 100  # item 125: um PDF de solicitação real tem poucas páginas
+
+
+def abrir_pdf(arquivo):
+    """Abre o PDF e recusa arquivo corrompido ou com páginas demais."""
+    try:
+        pdf = pdfplumber.open(arquivo)
+        paginas = len(pdf.pages)
+    except Exception as e:  # noqa: BLE001 — PDF corrompido / não é PDF
+        raise LayoutNaoSuportado("Não foi possível abrir o arquivo como PDF.") from e
+    if paginas > MAX_PAGINAS:
+        pdf.close()
+        raise LayoutNaoSuportado(f"O PDF tem {paginas} páginas; o limite é {MAX_PAGINAS}. Envie uma solicitação por arquivo.")
+    return pdf
+
+
 class LayoutNaoSuportado(ValueError):
     """O PDF não é um "Relatório de Solicitação de Compras" do SoulMV."""
 
@@ -134,10 +150,7 @@ def _primeiras(s: str, n: int = 4) -> list[str]:
 def ler_solicitacoes(fonte: Union[bytes, bytearray, str]) -> list[dict]:
     """Lê o PDF e devolve as solicitações (dicts prontos pra JSON)."""
     arquivo = io.BytesIO(fonte) if isinstance(fonte, (bytes, bytearray)) else fonte
-    try:
-        pdf = pdfplumber.open(arquivo)
-    except Exception as e:  # PDF corrompido / não é PDF
-        raise LayoutNaoSuportado("Não foi possível abrir o arquivo como PDF.") from e
+    pdf = abrir_pdf(arquivo)
 
     solicitacoes: dict[int, Solicitacao] = {}
     atual: Solicitacao | None = None

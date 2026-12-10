@@ -1,6 +1,7 @@
 import { fmt, fromInput, getHoje, toInput } from '@/utils/date'
 import type { HospitalId } from '@/constants'
 import { supabase } from '@/lib/supabase'
+import { buscarTudo } from './paginacao'
 import type { OC, OrigemDataEntrega, SituacaoOC } from '@/types'
 import type { Database } from '@/types/database'
 
@@ -92,14 +93,16 @@ function toRow(oc: Partial<OC> & Pick<OC, 'id' | 'dataSolic' | 'fornecedorNome' 
 }
 
 export async function listarOCs(hospitalId: HospitalId): Promise<OC[]> {
-  const { data, error } = await supabase
-    .from('ocs')
-    .select('*')
-    .eq('hospital_id', hospitalId)
-    .is('deleted_at', null)
-    .order('id', { ascending: false })
-  if (error) throw error
-  return (data as OCRow[]).map(toOC)
+  const rows = await buscarTudo<OCRow>((de, ate) =>
+    supabase
+      .from('ocs')
+      .select('*')
+      .eq('hospital_id', hospitalId)
+      .is('deleted_at', null)
+      .order('id', { ascending: false })
+      .range(de, ate),
+  )
+  return rows.map(toOC)
 }
 
 /**

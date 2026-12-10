@@ -1,6 +1,7 @@
 import type { HospitalId } from '@/constants'
 import { fromInput, toInput } from '@/utils/date'
 import { supabase } from '@/lib/supabase'
+import { buscarTudo } from './paginacao'
 import type { Solicitacao } from '@/types'
 import type { Database } from '@/types/database'
 
@@ -32,14 +33,16 @@ export function toSolicitacao(row: SolRow): Solicitacao {
 }
 
 export async function listarSols(hospitalId: HospitalId): Promise<Solicitacao[]> {
-  const { data, error } = await supabase
-    .from('sols')
-    .select('*')
-    .eq('hospital_id', hospitalId)
-    .is('deleted_at', null)
-    .order('id', { ascending: false })
-  if (error) throw error
-  return (data as SolRow[]).map(toSolicitacao)
+  const rows = await buscarTudo<SolRow>((de, ate) =>
+    supabase
+      .from('sols')
+      .select('*')
+      .eq('hospital_id', hospitalId)
+      .is('deleted_at', null)
+      .order('id', { ascending: false })
+      .range(de, ate),
+  )
+  return rows.map(toSolicitacao)
 }
 
 export interface SalvarSolInput {

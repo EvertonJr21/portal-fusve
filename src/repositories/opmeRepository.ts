@@ -1,5 +1,6 @@
 import type { HospitalId, StatusOpme } from '@/constants'
 import { supabase } from '@/lib/supabase'
+import { buscarTudo } from './paginacao'
 import type { Opme } from '@/types'
 import type { Database } from '@/types/database'
 
@@ -34,14 +35,17 @@ function toRow(o: Omit<Opme, 'id'> & { id?: string }) {
 }
 
 export async function listarOpmes(hospitalId: HospitalId): Promise<Opme[]> {
-  const { data, error } = await supabase
-    .from('opmes')
-    .select('*')
-    .eq('hospital_id', hospitalId)
-    .is('deleted_at', null)
-    .order('data_cirurgia')
-  if (error) throw error
-  return (data as OpmeRow[]).map(toOpme)
+  const rows = await buscarTudo<OpmeRow>((de, ate) =>
+    supabase
+      .from('opmes')
+      .select('*')
+      .eq('hospital_id', hospitalId)
+      .is('deleted_at', null)
+      .order('data_cirurgia')
+      .order('id')
+      .range(de, ate),
+  )
+  return rows.map(toOpme)
 }
 
 export async function salvarOpme(o: Omit<Opme, 'id'> & { id?: string }): Promise<void> {

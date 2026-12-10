@@ -1,38 +1,11 @@
 import { supabase } from '@/lib/supabase'
 import type { Fornecedor } from '@/types'
 import type { Database } from '@/types/database'
+import { buscarTudo } from './paginacao'
 
 /** Acesso ao Supabase pra `forns` — mesmo padrão de `ocRepository.ts` (Hardening P2). */
 
 type FornRow = Database['public']['Tables']['forns']['Row']
-
-const TAMANHO_PAGINA = 1000
-
-/**
- * Busca todas as linhas de uma query, paginando com `.range()` — o PostgREST
- * do Supabase limita a **1000 linhas por padrão** mesmo sem `.limit()`
- * explícito. Bug real (21/09/2026, achado depois da importação do
- * R_FORNEC.csv fazer `forns` passar de algumas dezenas pra ~4.446 linhas):
- * `listarFornecedores()`/`mapaFornecedoresExistentes()` sem paginação
- * devolviam só as primeiras ~1000 — a lista de fornecedores da tela e a
- * comparação "já existe?" da importação ficavam incompletas em silêncio
- * (sem erro nenhum, só menos linhas do que deveria). A query passada
- * **precisa** ter uma ordenação com desempate único (`id`, que é PK) —
- * `.range()` sem ordem estável pode pular ou repetir linha entre páginas.
- */
-async function buscarTudo<T>(query: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: { message: string } | null }>) {
-  const todas: T[] = []
-  let inicio = 0
-  for (;;) {
-    const { data, error } = await query(inicio, inicio + TAMANHO_PAGINA - 1)
-    if (error) throw error
-    const pagina = data ?? []
-    todas.push(...pagina)
-    if (pagina.length < TAMANHO_PAGINA) break
-    inicio += TAMANHO_PAGINA
-  }
-  return todas
-}
 
 export function toFornecedor(row: FornRow): Fornecedor {
   return {

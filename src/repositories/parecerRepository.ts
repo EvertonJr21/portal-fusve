@@ -1,5 +1,6 @@
 import { fromInput, toInput } from '@/utils/date'
 import { supabase } from '@/lib/supabase'
+import { buscarTudo } from './paginacao'
 import type { Parecer } from '@/types'
 import type { Database } from '@/types/database'
 
@@ -105,9 +106,8 @@ export async function obterUrlAssinadaPdf(path: string): Promise<string> {
 
 /** Pareceres são compartilhados entre hospitais — sem filtro de hospital_id. */
 export async function listarPareceres(): Promise<Parecer[]> {
-  const { data, error } = await supabase.from('pareceres').select('*').order('cod')
-  if (error) throw error
-  return (data as ParecerRow[]).map(toParecer)
+  const rows = await buscarTudo<ParecerRow>((de, ate) => supabase.from('pareceres').select('*').order('cod').range(de, ate))
+  return rows.map(toParecer)
 }
 
 export async function buscarParecer(cod: string): Promise<Parecer | null> {

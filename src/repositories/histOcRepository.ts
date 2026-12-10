@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { buscarTudo, emLotes } from './paginacao'
 import type { HistOC } from '@/types'
 import type { Database } from '@/types/database'
 
@@ -31,14 +32,23 @@ export async function listarHistOC(ocId: number): Promise<HistOC[]> {
 
 /** Última cobrança de cada OC, numa query só — evita N+1 ao popular os cards da Central de Pendências. */
 export async function listarHistoricoRecentePorOC(ocIds: number[]): Promise<Map<number, HistOC>> {
-  const { data, error } = await supabase
-    .from('hist_oc')
-    .select('*')
-    .in('oc_id', ocIds)
-    .order('ts', { ascending: false })
-  if (error) throw error
+  const rows: HistOCRow[] = []
+  for (const lote of emLotes(ocIds)) {
+    rows.push(
+      ...(await buscarTudo<HistOCRow>((de, ate) =>
+        supabase
+          .from('hist_oc')
+          .select('*')
+          .in('oc_id', lote)
+          .order('ts', { ascending: false })
+          .order('hid', { ascending: false })
+          .range(de, ate),
+      )),
+    )
+  }
+  rows.sort((a, b) => (b.ts ?? 0) - (a.ts ?? 0) || b.hid - a.hid)
   const mapa = new Map<number, HistOC>()
-  for (const row of data as HistOCRow[]) {
+  for (const row of rows) {
     const ocId = row.oc_id ?? 0
     if (!mapa.has(ocId)) mapa.set(ocId, toHistOC(row))
   }
@@ -47,9 +57,11 @@ export async function listarHistoricoRecentePorOC(ocIds: number[]): Promise<Map<
 
 /** Toda a tabela hist_oc — só pra agregação de score de fornecedor, não pro dia a dia. */
 export async function listarHistoricoTodos(): Promise<HistOC[]> {
-  const { data, error } = await supabase.from('hist_oc').select('*').order('ts', { ascending: false }).limit(5000)
-  if (error) throw error
-  return (data as HistOCRow[]).map(toHistOC)
+  // Antes era `.limit(5000)`, mas o Supabase corta em 1.000 de qualquer jeito.
+  const rows = await buscarTudo<HistOCRow>((de, ate) =>
+    supabase.from('hist_oc').select('*').order('ts', { ascending: false }).order('hid', { ascending: false }).range(de, ate),
+  )
+  return rows.map(toHistOC)
 }
 
 export interface RegistrarCobrancaInput {

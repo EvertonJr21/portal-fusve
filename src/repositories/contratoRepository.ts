@@ -1,5 +1,6 @@
 import type { HospitalId } from '@/constants'
 import { supabase } from '@/lib/supabase'
+import { buscarTudo } from './paginacao'
 import type { ContratoComodato, ContratoHeader, ContratoProduto } from '@/types'
 import { sanitizarParaStorage } from './parecerRepository'
 import type { Database } from '@/types/database'
@@ -107,15 +108,18 @@ function toContratoProdutoRow(p: ContratoProduto) {
 
 /** Contratos são visíveis por hospital específico ou 'ambos'. */
 export async function listarContratos(hospitalId: HospitalId): Promise<ContratoHeader[]> {
-  const { data, error } = await supabase
-    .from('contratos')
-    .select('*')
-    .in('hospital_id', [hospitalId, 'ambos'])
-    .is('deleted_at', null)
-    .order('fornecedor_nome')
-    .order('titulo')
-  if (error) throw error
-  return (data as ContratoRow[]).map(toContrato)
+  const rows = await buscarTudo<ContratoRow>((de, ate) =>
+    supabase
+      .from('contratos')
+      .select('*')
+      .in('hospital_id', [hospitalId, 'ambos'])
+      .is('deleted_at', null)
+      .order('fornecedor_nome')
+      .order('titulo')
+      .order('id')
+      .range(de, ate),
+  )
+  return rows.map(toContrato)
 }
 
 export async function listarContratoProdutos(contratoId: string): Promise<ContratoProduto[]> {

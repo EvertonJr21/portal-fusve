@@ -28,7 +28,10 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(dados)
 
     def do_POST(self):  # noqa: N802
-        tamanho = int(self.headers.get("Content-Length") or 0)
+        try:
+            tamanho = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            tamanho = 0
         if tamanho <= 0:
             return self._erro(400, "Nenhum dado enviado.")
         if tamanho > LIMITE_BYTES:
@@ -50,7 +53,7 @@ class handler(BaseHTTPRequestHandler):
             return self._erro(422, str(e))
         except Exception:  # noqa: BLE001
             return self._erro(500, "Erro inesperado ao gerar a planilha.")
-        nome = f"Cotacao_{int(corpo['numero'])}.xlsx"
+        nome = f"Cotacao_{int(float(str(corpo['numero']).replace(',', '.')))}.xlsx"
         self.send_response(200)
         self.send_header("Content-Type", XLSX)
         self.send_header("Content-Disposition", f'attachment; filename="{nome}"')
