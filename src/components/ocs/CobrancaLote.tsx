@@ -53,7 +53,10 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
     if (!contato) return
     const msg = mensagem(g)
     if (canal === 'mail') {
-      await navigator.clipboard.writeText(msg).catch(() => {})
+      await navigator.clipboard
+        .writeText(msg)
+        .then(() => toast.show('Mensagem copiada — se o e-mail abrir vazio, clique no corpo e aperte Ctrl+V'))
+        .catch(() => {})
       window.open(linkOutlookCompose(contato, `[${hospitalNome}] Cobrança — ${g.fornecedorNome}`, msg), '_blank')
     } else {
       window.open(linkWhatsApp(contato, msg), '_blank')

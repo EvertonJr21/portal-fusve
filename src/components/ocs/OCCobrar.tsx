@@ -66,6 +66,7 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
     try {
       // reserva: se o Outlook não preencher o corpo, dá pra colar com Ctrl+V
       await navigator.clipboard.writeText(corpo)
+      toast.show('Mensagem copiada — se o e-mail abrir vazio, clique no corpo e aperte Ctrl+V')
     } catch {
       // clipboard pode falhar sem permissão; segue mesmo assim
     }
