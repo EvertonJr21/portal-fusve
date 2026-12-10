@@ -64,12 +64,20 @@ describe('mensagens de cobrança', () => {
     expect(m).toContain('poderiam verificar')
   })
 
-  it('WhatsApp: mais conversado e fecha com o setor', () => {
-    const m = gerarMensagemCobranca(oc(), [], 'HUV', addDias(getHoje(), -2), new Date(2026, 11, 10, 15), 'wpp')
-    expect(m.startsWith('Olá, boa tarde! Tudo bem?')).toBe(true)
+  it('WhatsApp: "Oii" com o nome do contato e fecha só com "Fico no aguardo."', () => {
+    const m = gerarMensagemCobranca(oc(), [], 'HUV', addDias(getHoje(), -2), new Date(2026, 11, 10, 15), 'wpp', 'ANA PAULA')
+    expect(m.startsWith('Oii, Ana, boa tarde! Tudo bem?')).toBe(true)
     expect(m).toContain('Poderiam verificar o pedido nº 80000')
     expect(m).toContain('Consegue me passar uma nova previsão?')
-    expect(m.endsWith('Fico no aguardo, obrigado! Tenha uma ótima tarde!\nSetor de Compras — HUV')).toBe(true)
+    expect(m.endsWith('\n\nFico no aguardo.')).toBe(true)
+  })
+
+  it('WhatsApp sem nome do contato', () => {
+    const m = gerarMensagemCobranca(oc(), [], 'HUV', null, new Date(2026, 11, 10, 9), 'wpp')
+    expect(m.startsWith('Oii, bom dia! Tudo bem?')).toBe(true)
+    const l = gerarMensagemCobrancaLote('F', [{ oc: oc({ id: 1 }), prazoEntrega: null }], 'HUV', new Date(2026, 11, 10, 9), 'wpp', ' joão ')
+    expect(l.startsWith('Oii, João, bom dia! Tudo bem?')).toBe(true)
+    expect(l.endsWith('Fico no aguardo.')).toBe(true)
   })
 
   it('despedida pela hora e pelo dia', () => {

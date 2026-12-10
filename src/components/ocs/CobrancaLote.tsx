@@ -47,6 +47,7 @@ export function CobrancaLote({ linhas, forns, hospitalId, onClose }: CobrancaLot
       hospitalNome,
       new Date(),
       canal,
+      fornDe(g.fornecedorId)?.contatoNome,
     )
 
   const enviar = async (g: (typeof grupos)[number], canal: 'mail' | 'wpp') => {

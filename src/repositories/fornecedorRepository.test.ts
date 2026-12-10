@@ -11,6 +11,7 @@ function rowBase(overrides: Partial<FornRow> = {}): FornRow {
     email: 'contato@fornecedor.com',
     wpp: '5524999999999',
     cnpj: null,
+    contato_nome: null,
     created_at: null,
     updated_at: null,
     deleted_at: null,

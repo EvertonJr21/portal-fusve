@@ -14,6 +14,7 @@ export function toFornecedor(row: FornRow): Fornecedor {
     email: row.email ?? '',
     wpp: row.wpp ?? '',
     cnpj: row.cnpj,
+    contatoNome: row.contato_nome,
   }
 }
 
@@ -43,6 +44,9 @@ export async function salvarFornecedor(forn: Fornecedor): Promise<void> {
     wpp: forn.wpp.replace(/\D/g, ''),
   }
   if (forn.cnpj !== undefined) payload.cnpj = forn.cnpj
+  // Mesmo cuidado pro nome do contato: só vai quando o formulário mexeu nele,
+  // então salvar continua funcionando antes da migration 202612100002 rodar.
+  if (forn.contatoNome !== undefined) payload.contato_nome = forn.contatoNome?.trim() || null
   const { error } = await supabase.from('forns').upsert(payload)
   if (error) throw error
 }

@@ -36,7 +36,7 @@ export function OCCobrar({ oc, sols, forn, hospitalId, canalInicial, prazoEntreg
     const agora = new Date()
     return {
       mail: gerarMensagemCobranca(oc, sols, hospitalNome, prazoEntrega, agora, 'mail'),
-      wpp: gerarMensagemCobranca(oc, sols, hospitalNome, prazoEntrega, agora, 'wpp'),
+      wpp: gerarMensagemCobranca(oc, sols, hospitalNome, prazoEntrega, agora, 'wpp', forn?.contatoNome),
     }
   })
   const [resposta, setResposta] = useState('')

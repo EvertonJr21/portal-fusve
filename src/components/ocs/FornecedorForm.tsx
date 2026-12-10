@@ -21,6 +21,7 @@ export function FornecedorForm({ forn, onClose }: FornecedorFormProps) {
   const [nome, setNome] = useState(forn?.nome ?? '')
   const [email, setEmail] = useState(forn?.email ?? '')
   const [wpp, setWpp] = useState(forn?.wpp ?? '')
+  const [contatoNome, setContatoNome] = useState(forn?.contatoNome ?? '')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -30,7 +31,9 @@ export function FornecedorForm({ forn, onClose }: FornecedorFormProps) {
       return
     }
     try {
-      await salvar.mutateAsync({ id: idNum, nome, email, wpp })
+      // Só manda o nome do contato se ele mudou — assim salvar funciona mesmo antes da coluna existir no banco.
+      const contatoMudou = contatoNome.trim() !== (forn?.contatoNome ?? '').trim()
+      await salvar.mutateAsync({ id: idNum, nome, email, wpp, ...(contatoMudou ? { contatoNome } : {}) })
       toast.show(forn ? `Fornecedor ${idNum} atualizado` : `Fornecedor ${idNum} criado`)
       onClose()
     } catch (err) {
@@ -95,6 +98,17 @@ export function FornecedorForm({ forn, onClose }: FornecedorFormProps) {
             value={wpp}
             onChange={(e) => setWpp(e.target.value)}
           />
+        </label>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="font-medium text-slate-700">Nome do contato</span>
+          <input
+            type="text"
+            placeholder="Ex.: Ana"
+            className="rounded-md border border-slate-300 px-2 py-1.5"
+            value={contatoNome}
+            onChange={(e) => setContatoNome(e.target.value)}
+          />
+          <span className="text-xs text-slate-500">Usado na saudação do WhatsApp: "Oii, Ana, bom dia!"</span>
         </label>
       </form>
     </Modal>

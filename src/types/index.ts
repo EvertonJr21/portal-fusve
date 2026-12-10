@@ -61,6 +61,8 @@ export interface Fornecedor {
   wpp: string
   /** CNPJ oficial (`00.000.000/0000-00`) — vem do cadastro do SoulMV, não do formulário manual. `undefined` = não coletado ainda. */
   cnpj?: string | null
+  /** Nome de quem atende a cobrança (usado no "Oii, <nome>" do WhatsApp). `undefined` = coluna ainda não existe no banco. */
+  contatoNome?: string | null
 }
 
 export interface HistOC {

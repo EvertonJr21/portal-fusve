@@ -350,6 +350,7 @@ export type Database = {
       forns: {
         Row: {
           cnpj: string | null
+          contato_nome: string | null
           created_at: string | null
           deleted_at: string | null
           email: string | null
@@ -360,6 +361,7 @@ export type Database = {
         }
         Insert: {
           cnpj?: string | null
+          contato_nome?: string | null
           created_at?: string | null
           deleted_at?: string | null
           email?: string | null
@@ -370,6 +372,7 @@ export type Database = {
         }
         Update: {
           cnpj?: string | null
+          contato_nome?: string | null
           created_at?: string | null
           deleted_at?: string | null
           email?: string | null

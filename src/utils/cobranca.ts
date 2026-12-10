@@ -28,13 +28,24 @@ export function despedida(agora: Date = new Date()): string {
   return 'Tenha uma ótima noite!'
 }
 
-function abertura(canal: CanalCobranca, agora: Date): string[] {
-  const s = saudacao(agora)
-  return canal === 'wpp' ? [`Olá, ${s}! Tudo bem?`, ''] : [`Prezados, ${s}!`, '']
+/** Primeiro nome do contato, com só a inicial maiúscula ("MARIA SILVA" → "Maria"). */
+export function primeiroNome(nome: string | null | undefined): string {
+  const p = (nome ?? '').trim().split(/\s+/)[0] ?? ''
+  if (!p) return ''
+  return p.charAt(0).toLocaleUpperCase('pt-BR') + p.slice(1).toLocaleLowerCase('pt-BR')
 }
 
-function fechamento(canal: CanalCobranca, agora: Date, hospitalNome: string): string[] {
-  if (canal === 'wpp') return ['', `Fico no aguardo, obrigado! ${despedida(agora)}`, `Setor de Compras — ${hospitalNome}`]
+function abertura(canal: CanalCobranca, agora: Date, contatoNome?: string | null): string[] {
+  const s = saudacao(agora)
+  if (canal === 'wpp') {
+    const nome = primeiroNome(contatoNome)
+    return [nome ? `Oii, ${nome}, ${s}! Tudo bem?` : `Oii, ${s}! Tudo bem?`, '']
+  }
+  return [`Prezados, ${s}!`, '']
+}
+
+function fechamento(canal: CanalCobranca, agora: Date): string[] {
+  if (canal === 'wpp') return ['', 'Fico no aguardo.']
   return ['', `Fico no aguardo. ${despedida(agora)}`, '', 'Atenciosamente,']
 }
 
@@ -54,10 +65,11 @@ export function assuntoCobrancaLote(fornecedorNome: string, qtd: number): string
 export function gerarMensagemCobranca(
   oc: OC,
   sols: Solicitacao[],
-  hospitalNome: string,
+  _hospitalNome: string,
   prazoEntrega: Date | null,
   agora: Date = new Date(),
   canal: CanalCobranca = 'mail',
+  contatoNome?: string | null,
 ): string {
   const hoje = getHoje()
   const wpp = canal === 'wpp'
@@ -66,7 +78,7 @@ export function gerarMensagemCobranca(
   const previsaoVencida = !!previsao && previsao < hoje
   const pedido = wpp ? `o pedido nº ${oc.id}` : `o Pedido de Compra nº ${oc.id}`
 
-  const linhas = abertura(canal, agora)
+  const linhas = abertura(canal, agora, contatoNome)
 
   const dataPassada = previsaoVencida && oc.previsaoForn ? oc.previsaoForn.slice(0, 5) : dr !== null && dr < 0 && prazoEntrega ? dataCurta(prazoEntrega) : null
   if (dataPassada) {
@@ -84,7 +96,7 @@ export function gerarMensagemCobranca(
   if (sol?.produto) linhas.push('', `Material: ${sol.produto}`)
   if (oc.sit === 'Parcialmente Atendida') linhas.push('', 'O pedido foi atendido em parte — preciso da previsão do que ficou pendente.')
 
-  linhas.push(...fechamento(canal, agora, hospitalNome))
+  linhas.push(...fechamento(canal, agora))
   return linhas.join('\n')
 }
 
@@ -92,16 +104,17 @@ export function gerarMensagemCobranca(
 export function gerarMensagemCobrancaLote(
   _fornecedorNome: string,
   itens: { oc: OC; prazoEntrega: Date | null }[],
-  hospitalNome: string,
+  _hospitalNome: string,
   agora: Date = new Date(),
   canal: CanalCobranca = 'mail',
+  contatoNome?: string | null,
 ): string {
   const hoje = getHoje()
   const wpp = canal === 'wpp'
   const algumVencido = itens.some(({ prazoEntrega }) => prazoEntrega && diasEntre(hoje, prazoEntrega) < 0)
   const um = itens.length === 1
   const linhas = [
-    ...abertura(canal, agora),
+    ...abertura(canal, agora, contatoNome),
     wpp
       ? `Consegue me passar a previsão de entrega ${um ? 'do pedido abaixo' : 'dos pedidos abaixo'}, por favor?`
       : `Podem me passar a previsão de entrega ${um ? 'do pedido abaixo' : 'dos pedidos abaixo'}, por favor?`,
@@ -115,7 +128,7 @@ export function gerarMensagemCobrancaLote(
   }
 
   if (algumVencido) linhas.push('', 'Nos pedidos marcados, a previsão de entrega já passou e o material ainda não deu entrada em nosso sistema — poderiam verificar, por gentileza?')
-  linhas.push(...fechamento(canal, agora, hospitalNome))
+  linhas.push(...fechamento(canal, agora))
   return linhas.join('\n')
 }
 
