@@ -7,12 +7,14 @@ export interface Produto {
 }
 
 /**
- * Base de 17.733 produtos do SoulMV — só usada dentro do módulo Pareceres, carregada sob demanda.
+ * Base de 18.310 produtos do SoulMV — só usada dentro do módulo Pareceres, carregada sob demanda.
  * Expandida em 15/09/2026 a partir de R_PRODUTO.csv (export completo do SoulMV) além do material
  * médico hospitalar original: medicamentos, laboratório, odontologia, manutenção, limpeza,
  * rouparia/uniformes, segurança do trabalho, produtos químicos, gases, terapia nutricional,
  * informática, acessórios/equipamentos, oncológicos e doados. Categorias fora do fluxo de
  * compras/parecer de marca (patrimônio, energia, decoração, gráficos, obras, refeitório,
  * alimentícios, consignado, papelaria) foram deixadas de fora por decisão do Everton.
+ * Atualizada em 17/12/2026 com um R_PRODUTO.csv novo: nomes e categorias renovados, 577 produtos
+ * novos; os 484 códigos que não vieram no arquivo novo foram mantidos (podem ter parecer ou contrato).
  */
 export const PRODUTOS_SOULMV: Produto[] = produtosJson as Produto[]
