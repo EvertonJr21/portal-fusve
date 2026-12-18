@@ -1,4 +1,5 @@
 import { AlertTriangle, CheckCircle2, Eye, FileDown, FileText, Pencil, SearchX, Trash2, Wrench } from 'lucide-react'
+import { FornecedorPadraoFaixa } from '@/components/pareceres/FornecedorPadrao'
 import { abrirPdfGerado } from '@/utils/pdfDataUrl'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
@@ -194,6 +195,7 @@ export default function Base() {
                       {p.nome}
                     </Link>
                     <div className="text-[11px] text-slate-500">{p.cat}</div>
+                    <FornecedorPadraoFaixa fornecedorId={p.fornecedorPadraoId} compacto />
                     {p.requisitoTecnico && (
                       <div
                         className="mt-1 rounded border border-status-amber/40 bg-status-amber-bg px-1.5 py-0.5 text-[11px] text-status-amber"

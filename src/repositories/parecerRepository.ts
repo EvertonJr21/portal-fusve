@@ -64,11 +64,14 @@ export function toParecer(row: ParecerRow): Parecer {
     parecer: row.parecer ?? '',
     pdfDataUrl: row.pdf_data_url,
     pdfPath: row.pdf_path,
+    // Sem a coluna (migration 202612180001 ainda não rodada) fica `undefined`,
+    // e `toRow` não a envia.
+    fornecedorPadraoId: 'fornecedor_padrao_id' in row ? row.fornecedor_padrao_id : undefined,
   }
 }
 
 function toRow(p: Parecer) {
-  return {
+  const row: Database['public']['Tables']['pareceres']['Insert'] = {
     cod: p.cod,
     nome: p.nome,
     cat: p.cat,
@@ -84,6 +87,8 @@ function toRow(p: Parecer) {
     pdf_data_url: p.pdfDataUrl,
     pdf_path: p.pdfPath,
   }
+  if (p.fornecedorPadraoId !== undefined) row.fornecedor_padrao_id = p.fornecedorPadraoId
+  return row
 }
 
 /** Envia o PDF pro Storage e devolve o `path` pra gravar em `pareceres.pdf_path`. */

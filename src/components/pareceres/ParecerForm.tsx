@@ -8,6 +8,7 @@ import type { Produto } from '@/data/produtos'
 import type { MarcaCategoria, Parecer } from '@/types'
 import { toInput, fromInput } from '@/utils/date'
 import { temConteudoParecer } from '@/utils/marcas'
+import { FornecedorPadraoCampo } from './FornecedorPadrao'
 import { MarcasEditor, type AnexosPendentes, type MarcasPorCategoria } from './MarcasEditor'
 import { textoErro } from '@/utils/erro'
 
@@ -42,6 +43,8 @@ export function ParecerForm({ produto, parecerExistente, onSalvo }: ParecerFormP
       : MARCAS_VAZIAS,
   )
   const [requisitoTecnico, setRequisitoTecnico] = useState(parecerExistente?.requisitoTecnico ?? '')
+  const fornecedorOriginal = parecerExistente?.fornecedorPadraoId ?? null
+  const [fornecedorPadraoId, setFornecedorPadraoId] = useState<number | null>(fornecedorOriginal)
   const [observacao, setObservacao] = useState(parecerExistente?.observacao ?? '')
   const [responsavel, setResponsavel] = useState(parecerExistente?.responsavel ?? '')
   const [data, setData] = useState(toInput(parecerExistente?.dataParecer))
@@ -87,6 +90,8 @@ export function ParecerForm({ produto, parecerExistente, onSalvo }: ParecerFormP
         cat: produto.cat,
         ...marcas,
         requisitoTecnico,
+        // Só envia quando mudou — assim salvar funciona mesmo antes da migration 202612180001.
+        fornecedorPadraoId: fornecedorPadraoId !== fornecedorOriginal ? fornecedorPadraoId : undefined,
         observacao,
         responsavel,
         dataParecer: data ? fromInput(data) : '',
@@ -150,6 +155,8 @@ export function ParecerForm({ produto, parecerExistente, onSalvo }: ParecerFormP
           placeholder="Opcional"
         />
       </label>
+
+      <FornecedorPadraoCampo value={fornecedorPadraoId} onChange={setFornecedorPadraoId} />
 
       <label className="flex flex-col gap-1 text-sm">
         <span className="font-medium text-slate-700">Observação</span>

@@ -20,6 +20,7 @@ function rowBase(overrides: Partial<ParecerRow> = {}): ParecerRow {
     parecer: 'Texto do parecer',
     pdf_data_url: null,
     pdf_path: null,
+    fornecedor_padrao_id: null,
     created_at: null,
     owner_id: null,
     updated_at: null,
@@ -28,6 +29,14 @@ function rowBase(overrides: Partial<ParecerRow> = {}): ParecerRow {
 }
 
 describe('toParecer', () => {
+  it('fornecedor padrão: número, null, ou undefined quando a coluna ainda não existe', () => {
+    expect(toParecer(rowBase({ fornecedor_padrao_id: 1234 })).fornecedorPadraoId).toBe(1234)
+    expect(toParecer(rowBase()).fornecedorPadraoId).toBeNull()
+    const semColuna = { ...rowBase() } as Partial<ParecerRow>
+    delete semColuna.fornecedor_padrao_id
+    expect(toParecer(semColuna as ParecerRow).fornecedorPadraoId).toBeUndefined()
+  })
+
   it('mapeia snake_case pra camelCase preservando os valores', () => {
     const p = toParecer(rowBase())
     expect(p.cod).toBe('22045')

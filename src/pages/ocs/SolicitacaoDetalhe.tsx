@@ -1,4 +1,5 @@
 import { ArrowLeft, CalendarDays, Clock, Hash, Package, Pencil, Stethoscope, Trash2 } from 'lucide-react'
+import { FornecedorPadraoFaixa } from '@/components/pareceres/FornecedorPadrao'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { SolForm } from '@/components/ocs/SolForm'
@@ -234,6 +235,7 @@ export default function SolicitacaoDetalhe() {
                     <span className="font-bold">Requisito:</span> {parecer.requisitoTecnico}
                   </p>
                 )}
+                <FornecedorPadraoFaixa fornecedorId={parecer.fornecedorPadraoId} />
                 <Link to={`/pareceres/base/${encodeURIComponent(parecer.cod)}`} className="text-xs font-medium text-blue-700 hover:underline">
                   Abrir parecer →
                 </Link>

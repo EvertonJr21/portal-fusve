@@ -665,6 +665,7 @@ export type Database = {
           cod: string
           created_at: string | null
           data_parecer_date: string | null
+          fornecedor_padrao_id: number | null
           nome: string
           observacao: string
           owner_id: string | null
@@ -684,6 +685,7 @@ export type Database = {
           cod: string
           created_at?: string | null
           data_parecer_date?: string | null
+          fornecedor_padrao_id?: number | null
           nome?: string
           observacao?: string
           owner_id?: string | null
@@ -703,6 +705,7 @@ export type Database = {
           cod?: string
           created_at?: string | null
           data_parecer_date?: string | null
+          fornecedor_padrao_id?: number | null
           nome?: string
           observacao?: string
           owner_id?: string | null

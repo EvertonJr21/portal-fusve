@@ -93,6 +93,12 @@ export interface Parecer {
   parecer: string
   pdfDataUrl: string | null
   pdfPath: string | null
+  /**
+   * Fornecedor de quem o produto é comprado por padrão (ex.: distribuidor com
+   * acordo comercial). Opcional — `undefined` = não mexer na coluna ao salvar
+   * (o app funciona antes da migration 202612180001); `null` = sem fornecedor.
+   */
+  fornecedorPadraoId?: number | null
 }
 
 /** PDF vinculado a uma marca específica de um parecer — um parecer pode ter vários (um por marca). */

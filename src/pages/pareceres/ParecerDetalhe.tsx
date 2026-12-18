@@ -1,4 +1,5 @@
 import { ArrowLeft, CalendarDays, FileDown, FileText, Paperclip, Pencil, Tags, Trash2, User } from 'lucide-react'
+import { FornecedorPadraoFaixa } from '@/components/pareceres/FornecedorPadrao'
 import { abrirPdfGerado } from '@/utils/pdfDataUrl'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
@@ -187,6 +188,8 @@ export default function ParecerDetalhe() {
           <p className="mt-1 whitespace-pre-line text-sm font-medium text-slate-800">{p.requisitoTecnico}</p>
         </div>
       )}
+
+      <FornecedorPadraoFaixa fornecedorId={p.fornecedorPadraoId} />
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">

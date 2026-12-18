@@ -5,6 +5,7 @@ import { useAbrirPdfParecer } from '@/hooks/usePareceres'
 import { useAbrirAnexo, useAnexosParecer } from '@/hooks/useParecerAnexos'
 import type { Parecer } from '@/types'
 import { CATEGORIAS_MARCA, temAlgumaMarca, temConteudoParecer } from '@/utils/marcas'
+import { FornecedorPadraoFaixa } from './FornecedorPadrao'
 import { MarcasBadge } from './MarcasBadge'
 
 interface ParecerCardProps {
@@ -95,6 +96,7 @@ export function ParecerCard({ produto, parecer, marcasSugeridas }: ParecerCardPr
                 Sem marca definida — qualquer marca serve, desde que atenda ao requisito acima.
               </p>
             )}
+            <FornecedorPadraoFaixa fornecedorId={parecer!.fornecedorPadraoId} />
             {parecer!.observacao && (
               <div className="flex gap-1.5 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-600">
                 <StickyNote className="mt-px h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden="true" /> {parecer!.observacao}
