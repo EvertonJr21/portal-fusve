@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import * as parecerAnexoRepository from '@/repositories/parecerAnexoRepository'
 import * as parecerRepository from '@/repositories/parecerRepository'
+import type { MarcaCategoria } from '@/types'
 
 /** Adaptador React pro `parecerAnexoRepository` — sem SQL/mapeamento aqui. */
 export function useAnexosParecer(cod: string) {
@@ -37,6 +38,15 @@ export function useExcluirAnexo(cod: string) {
       queryClient.invalidateQueries({ queryKey: ['parecer_anexos', cod] })
       queryClient.invalidateQueries({ queryKey: ['parecer_anexos'] })
     },
+  })
+}
+
+export function useRenomearMarcaAnexos() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (v: { parecerCod: string; categoria: MarcaCategoria; de: string; para: string }) =>
+      parecerAnexoRepository.renomearMarcaAnexos(v.parecerCod, v.categoria, v.de, v.para),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['parecer_anexos'] }),
   })
 }
 

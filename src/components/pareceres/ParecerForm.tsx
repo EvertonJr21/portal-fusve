@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
 import { useConfirm } from '@/hooks/useConfirm'
-import { useAnexosParecer, useExcluirAnexo, useSalvarAnexo, useAbrirAnexo } from '@/hooks/useParecerAnexos'
+import { useAnexosParecer, useExcluirAnexo, useSalvarAnexo, useAbrirAnexo, useRenomearMarcaAnexos } from '@/hooks/useParecerAnexos'
 import { useSalvarParecer } from '@/hooks/usePareceres'
 import { useToast } from '@/hooks/useToast'
 import type { Produto } from '@/data/produtos'
@@ -31,6 +31,34 @@ export function ParecerForm({ produto, parecerExistente, onSalvo }: ParecerFormP
   const excluirAnexo = useExcluirAnexo(produto.cod)
   const abrirAnexo = useAbrirAnexo()
   const [anexosPendentes, setAnexosPendentes] = useState<AnexosPendentes>(ANEXOS_PENDENTES_VAZIO)
+  const renomearAnexos = useRenomearMarcaAnexos()
+  // Marca renomeada nesta edição → nome com que os PDFs dela estão salvos (aplicado no Salvar).
+  const [nomesSalvos, setNomesSalvos] = useState<Record<MarcaCategoria, Record<string, string>>>({
+    padrao: {},
+    permitidas: {},
+    restritas: {},
+    proibidas: {},
+  })
+  const nomeSalvo = (c: MarcaCategoria, m: string) => nomesSalvos[c][m] ?? m
+
+  const handleRenomear = (categoria: MarcaCategoria, de: string, para: string) => {
+    setMarcas((prev) => ({ ...prev, [categoria]: prev[categoria].map((m) => (m === de ? para : m)) }))
+    setNomesSalvos((prev) => {
+      const doCat = { ...prev[categoria] }
+      const original = doCat[de] ?? de
+      delete doCat[de]
+      if (original !== para) doCat[para] = original
+      return { ...prev, [categoria]: doCat }
+    })
+    setAnexosPendentes((prev) => {
+      const doCat = { ...prev[categoria] }
+      if (doCat[de]) {
+        doCat[para] = doCat[de]
+        delete doCat[de]
+      }
+      return { ...prev, [categoria]: doCat }
+    })
+  }
 
   const [marcas, setMarcas] = useState<MarcasPorCategoria>(
     parecerExistente
@@ -102,6 +130,15 @@ export function ParecerForm({ produto, parecerExistente, onSalvo }: ParecerFormP
         pdfDataUrl: parecerExistente?.pdfDataUrl ?? null,
       })
 
+      // Marcas renomeadas: os PDFs já salvos passam a apontar pro nome novo.
+      for (const categoria of Object.keys(nomesSalvos) as MarcaCategoria[]) {
+        for (const [para, de] of Object.entries(nomesSalvos[categoria])) {
+          if (!marcas[categoria].includes(para)) continue
+          if (!anexosExistentes.some((a) => a.categoria === categoria && a.marca === de)) continue
+          await renomearAnexos.mutateAsync({ parecerCod: produto.cod, categoria, de, para })
+        }
+      }
+
       // Parecer já existe (upsert acima garante isso) — agora sobe os PDFs pendentes por marca.
       for (const categoria of Object.keys(anexosPendentes) as MarcaCategoria[]) {
         for (const [marca, arquivos] of Object.entries(anexosPendentes[categoria])) {
@@ -140,6 +177,8 @@ export function ParecerForm({ produto, parecerExistente, onSalvo }: ParecerFormP
         onRemoverPendente={handleRemoverPendente}
         onExcluirExistente={handleExcluirExistente}
         onAbrirExistente={(a) => abrirAnexo.abrir(a.pdfPath)}
+        onRenomear={handleRenomear}
+        nomeSalvo={nomeSalvo}
       />
 
       <label className="flex flex-col gap-1 text-sm">

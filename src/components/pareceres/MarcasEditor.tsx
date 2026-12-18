@@ -1,4 +1,4 @@
-import { FileText, Paperclip, X } from 'lucide-react'
+import { FileText, Paperclip, Pencil, X } from 'lucide-react'
 import { useState } from 'react'
 import { CATEGORIAS_MARCA } from '@/utils/marcas'
 import type { MarcaCategoria, ParecerAnexo } from '@/types'
@@ -17,6 +17,10 @@ interface MarcasEditorProps {
   onRemoverPendente: (categoria: MarcaCategoria, marca: string, index: number) => void
   onExcluirExistente: (anexo: ParecerAnexo) => void
   onAbrirExistente: (anexo: ParecerAnexo) => void
+  /** Troca o nome de uma marca (mesma categoria). Quem chama ajusta os PDFs ligados a ela. */
+  onRenomear: (categoria: MarcaCategoria, de: string, para: string) => void
+  /** Nome com que os PDFs já salvos estão ligados (o nome antigo, se a marca foi renomeada e ainda não salva). */
+  nomeSalvo?: (categoria: MarcaCategoria, marca: string) => string
 }
 
 /** Editor de marcas por categoria — uma marca só pode estar em uma categoria por vez (replica `aM`/`rM` do legado). */
@@ -29,7 +33,22 @@ export function MarcasEditor({
   onRemoverPendente,
   onExcluirExistente,
   onAbrirExistente,
+  onRenomear,
+  nomeSalvo = (_c, m) => m,
 }: MarcasEditorProps) {
+  const [editando, setEditando] = useState<{ categoria: MarcaCategoria; marca: string; texto: string } | null>(null)
+
+  const confirmarEdicao = () => {
+    if (!editando) return
+    const para = editando.texto.trim().toUpperCase()
+    const { categoria, marca } = editando
+    setEditando(null)
+    if (!para || para === marca) return
+    // Nome já usado em alguma categoria: não troca (evita marca repetida).
+    if (CATEGORIAS_MARCA.some((c) => value[c.key].includes(para))) return
+    onRenomear(categoria, marca, para)
+  }
+
   const [inputs, setInputs] = useState<Record<MarcaCategoria, string>>({
     padrao: '',
     permitidas: '',
@@ -65,12 +84,42 @@ export function MarcasEditor({
           <div className="mb-2 flex flex-col gap-1.5">
             {value[key].length === 0 && <span className="text-xs text-slate-300">Nenhuma</span>}
             {value[key].map((m) => {
-              const existentesDaMarca = anexosExistentes.filter((a) => a.categoria === key && a.marca === m)
+              const existentesDaMarca = anexosExistentes.filter((a) => a.categoria === key && a.marca === nomeSalvo(key, m))
               const pendentesDaMarca = anexosPendentes[key][m] ?? []
               return (
                 <div key={m} className="flex flex-col gap-1 rounded bg-slate-100 px-1.5 py-1 text-xs">
                   <div className="flex items-center justify-between gap-1">
-                    <span className="font-medium">{m}</span>
+                    {editando?.categoria === key && editando.marca === m ? (
+                      <input
+                        type="text"
+                        autoFocus
+                        aria-label={`Novo nome da marca ${m}`}
+                        className="min-w-0 flex-1 rounded border border-blue-700 bg-white px-1.5 py-0.5 text-xs font-medium"
+                        value={editando.texto}
+                        onChange={(e) => setEditando({ ...editando, texto: e.target.value })}
+                        onBlur={confirmarEdicao}
+                        onKeyDown={(e) => {
+                          if (e.key === 'Enter') {
+                            e.preventDefault()
+                            confirmarEdicao()
+                          } else if (e.key === 'Escape') {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            setEditando(null)
+                          }
+                        }}
+                      />
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setEditando({ categoria: key, marca: m, texto: m })}
+                        title="Clique para editar o nome"
+                        className="group flex min-w-0 items-center gap-1 rounded text-left font-medium hover:text-blue-700"
+                      >
+                        <span className="min-w-0 break-words">{m}</span>
+                        <Pencil className="h-3 w-3 shrink-0 text-slate-400 group-hover:text-blue-700" aria-hidden="true" />
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => remover(key, m)}

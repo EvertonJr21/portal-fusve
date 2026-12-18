@@ -82,3 +82,18 @@ export async function excluirAnexo(id: string): Promise<void> {
   const { error } = await supabase.from('parecer_anexos').update({ deleted_at: new Date().toISOString() }).eq('id', id)
   if (error) throw error
 }
+
+/**
+ * Renomear uma marca no parecer: os PDFs já salvos dela passam a apontar pro
+ * nome novo (o arquivo no Storage não muda — o caminho não é lido de volta).
+ */
+export async function renomearMarcaAnexos(parecerCod: string, categoria: MarcaCategoria, de: string, para: string): Promise<void> {
+  const { error } = await supabase
+    .from('parecer_anexos')
+    .update({ marca: para })
+    .eq('parecer_cod', parecerCod)
+    .eq('categoria', categoria)
+    .eq('marca', de)
+    .is('deleted_at', null)
+  if (error) throw error
+}
