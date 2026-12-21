@@ -8,7 +8,6 @@ export const GRUPOS_PRODUTO = [
   'Material Médico',
   'Medicamentos',
   'Nutrição',
-  'Alimentação',
   'Laboratório',
   'Odontologia',
   'Gases Medicinais',

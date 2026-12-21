@@ -21,7 +21,7 @@ export interface Produto {
  * Em 21/12/2026 cada produto ganhou `grupo` (categoria principal, a partir da Espécie do R_PRODUTO.csv;
  * códigos que não estão no arquivo herdam o grupo mais comum da sua subcategoria).
  * Também em 21/12/2026 entrou a Espécie 006 (alimentícios e mantimentos, 1.444 itens) a pedido do
- * Everton, porque outros compradores cuidam dessas compras: grupo "Alimentação", e as subclasses de
- * nutrição enteral/fórmulas/suplementos no grupo "Nutrição".
+ * Everton, porque outros compradores cuidam dessas compras. Tudo no grupo "Nutrição" (é a compradora
+ * de nutrição que cuida desses itens); nutrição enteral/fórmulas/suplementos com as subcategorias de lá.
  */
 export const PRODUTOS_SOULMV: Produto[] = produtosJson as Produto[]
