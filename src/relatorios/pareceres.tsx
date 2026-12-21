@@ -1,6 +1,7 @@
 import { Document, pdf, Text, View } from '@react-pdf/renderer'
 import type { Parecer } from '@/types'
 import { CATEGORIAS_MARCA, rotuloValidade, validadeParecer } from '@/utils/marcas'
+import { ordemGrupo } from '@/utils/grupoProduto'
 import {
   Barras,
   CabecalhoTabela,
@@ -100,8 +101,24 @@ const COLUNAS: ColunaTabela[] = [
   { titulo: 'Validade', largura: 62 },
 ]
 
-function BasePareceres({ lista, totalGeral }: { lista: Parecer[]; totalGeral?: number }) {
-  const ordenados = [...lista].sort((a, b) => (a.cat || '').localeCompare(b.cat || '') || a.nome.localeCompare(b.nome))
+export interface OpcoesBasePareceres {
+  /** Total sem filtro — quando informado, a capa mostra "Filtrado: X de Y". */
+  totalGeral?: number
+  /** Categoria principal de cada parecer (Material Médico, Medicamentos…), quando conhecida. */
+  grupoDe?: (p: Parecer) => string
+  /** Categoria principal escolhida no filtro — vira o título do relatório. */
+  grupo?: string
+  /** Descrição dos filtros aplicados, pra capa. */
+  filtro?: string
+}
+
+function BasePareceres({ lista, totalGeral, grupoDe, grupo, filtro }: { lista: Parecer[] } & OpcoesBasePareceres) {
+  const g = (p: Parecer) => grupoDe?.(p) ?? ''
+  const ordenados = [...lista].sort(
+    (a, b) => ordemGrupo(g(a), g(b)) || (a.cat || '').localeCompare(b.cat || '') || a.nome.localeCompare(b.nome),
+  )
+  const nSub = new Set(lista.map((p) => p.cat || '')).size
+  const porGrupo = grupoDe ? contarNomes(lista.map(g), 13) : []
   const n = (f: (p: Parecer) => boolean) => lista.filter(f).length
   const revisar = n((p) => validadeParecer(p.dataParecer)?.nivel === 'revisar')
   const documento = 'Base de pareceres técnicos'
@@ -112,11 +129,15 @@ function BasePareceres({ lista, totalGeral }: { lista: Parecer[]; totalGeral?: n
         barra={BARRA}
         documento={documento}
         rotulo="Pareceres técnicos"
-        titulo="Base de pareceres"
-        subtitulo={totalGeral ? `Filtrado: ${lista.length} de ${totalGeral}` : 'Todos os pareceres'}
+        titulo={grupo ? `Pareceres — ${grupo}` : 'Base de pareceres'}
+        subtitulo={
+          totalGeral
+            ? `Filtrado: ${lista.length} de ${totalGeral}${filtro ? `\n${filtro}` : ''}`
+            : 'Todos os pareceres'
+        }
         coluna={
           <>
-            <CaixaNumero rotulo="Pareceres" valor={String(lista.length)} detalhe={`${porCategoria.length} categorias`} />
+            <CaixaNumero rotulo="Pareceres" valor={String(lista.length)} detalhe={`${nSub} subcategoria${nSub === 1 ? '' : 's'}`} />
             <ParNumeros a={{ rotulo: 'Com proibida', valor: String(n((p) => p.proibidas.length > 0)) }} b={{ rotulo: 'Com requisito', valor: String(n((p) => !!p.requisitoTecnico)) }} />
             <CaixaNumero rotulo="A revisar" valor={String(revisar)} detalhe="parecer com 18 meses ou mais" />
           </>
@@ -136,8 +157,13 @@ function BasePareceres({ lista, totalGeral }: { lista: Parecer[]; totalGeral?: n
             </View>
           ))}
         </Secao>
-        <Secao numero="02" titulo="Por categoria">
-          <Barras titulo="Pareceres por categoria de produto" itens={porCategoria} />
+        {porGrupo.length > 1 && (
+          <Secao numero="02" titulo="Por categoria">
+            <Barras titulo="Pareceres por categoria principal" itens={porGrupo} />
+          </Secao>
+        )}
+        <Secao numero={porGrupo.length > 1 ? '03' : '02'} titulo="Por subcategoria">
+          <Barras titulo="Pareceres por subcategoria de produto" itens={porCategoria} />
         </Secao>
       </PaginaCapa>
 
@@ -153,7 +179,7 @@ function BasePareceres({ lista, totalGeral }: { lista: Parecer[]; totalGeral?: n
               colunas={COLUNAS}
               celulas={[
                 { texto: p.cod, negrito: true, cor: COR.azul },
-                `${p.nome}${p.cat ? `\n${p.cat}` : ''}`,
+                `${p.nome}${g(p) || p.cat ? `\n${[g(p), p.cat].filter(Boolean).join(' › ')}` : ''}`,
                 { texto: juntar(p.padrao), cor: COR.azul },
                 { texto: juntar(p.permitidas), cor: COR.verdeEscuro },
                 { texto: juntar(p.restritas), cor: COR.ambar },
@@ -173,6 +199,6 @@ export async function gerarParecerPDF(p: Parecer): Promise<Blob> {
   return pdf(<ParecerUnico p={p} />).toBlob()
 }
 
-export async function gerarBasePareceresPDF(lista: Parecer[], totalGeral?: number): Promise<Blob> {
-  return pdf(<BasePareceres lista={lista} totalGeral={totalGeral} />).toBlob()
+export async function gerarBasePareceresPDF(lista: Parecer[], opcoes: OpcoesBasePareceres = {}): Promise<Blob> {
+  return pdf(<BasePareceres lista={lista} {...opcoes} />).toBlob()
 }

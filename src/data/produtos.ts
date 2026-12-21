@@ -4,6 +4,8 @@ export interface Produto {
   cod: string
   nome: string
   cat: string
+  /** Categoria principal (Espécie do SoulMV agrupada: Medicamentos, Material Médico, Nutrição…). */
+  grupo?: string
 }
 
 /**
@@ -16,5 +18,7 @@ export interface Produto {
  * alimentícios, consignado, papelaria) foram deixadas de fora por decisão do Everton.
  * Atualizada em 17/12/2026 com um R_PRODUTO.csv novo: nomes e categorias renovados, 577 produtos
  * novos; os 484 códigos que não vieram no arquivo novo foram mantidos (podem ter parecer ou contrato).
+ * Em 21/12/2026 cada produto ganhou `grupo` (categoria principal, a partir da Espécie do R_PRODUTO.csv;
+ * códigos que não estão no arquivo herdam o grupo mais comum da sua subcategoria).
  */
 export const PRODUTOS_SOULMV: Produto[] = produtosJson as Produto[]

@@ -56,7 +56,7 @@ export default function ConsultaPareceres({ token }: { token: string }) {
       await abrirPdfGerado(async () => {
         const { gerarBasePareceresPDF } = await import('@/relatorios/pareceres')
         const total = pareceres?.length ?? 0
-        return gerarBasePareceresPDF(lista.map(parecerPublicoParaParecer), lista.length !== total ? total : undefined)
+        return gerarBasePareceresPDF(lista.map(parecerPublicoParaParecer), { totalGeral: lista.length !== total ? total : undefined })
       }, 'Base de pareceres técnicos')
     } catch (err) {
       setAviso(textoErro(err, 'Não foi possível gerar o relatório.'))

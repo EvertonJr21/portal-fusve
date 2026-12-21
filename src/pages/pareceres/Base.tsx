@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2, Eye, FileDown, FileText, Pencil, SearchX, Trash2, Wrench } from 'lucide-react'
 import { FornecedorPadraoFaixa } from '@/components/pareceres/FornecedorPadrao'
 import { abrirPdfGerado } from '@/utils/pdfDataUrl'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { MarcasBadge } from '@/components/pareceres/MarcasBadge'
 import { ModalEditarParecer } from '@/components/pareceres/ModalEditarParecer'
@@ -13,11 +13,13 @@ import { Table, TableHead } from '@/components/ui/Table'
 import { useConfirm } from '@/hooks/useConfirm'
 import { useAbrirAnexo, useTodosAnexos } from '@/hooks/useParecerAnexos'
 import { useAbrirPdfParecer, useExcluirParecer, usePareceres } from '@/hooks/usePareceres'
+import { useProdutos } from '@/hooks/useProdutos'
 import { useToast } from '@/hooks/useToast'
 import type { Parecer, ParecerAnexo } from '@/types'
 import { rotuloValidade, validadeParecer } from '@/utils/marcas'
 import { textoErro } from '@/utils/erro'
 import { contar } from '@/utils/texto'
+import { grupoDoItem, montarMapaGrupos, ordemGrupo } from '@/utils/grupoProduto'
 
 const CLASSE_VALIDADE = { ok: 'text-status-green', atencao: 'text-status-amber', revisar: 'text-status-red' } as const
 
@@ -40,6 +42,11 @@ export default function Base() {
     return acc
   }, {})
 
+  const { data: produtos } = useProdutos()
+  const mapaGrupos = useMemo(() => montarMapaGrupos(produtos ?? []), [produtos])
+  const grupoDe = (p: Parecer) => grupoDoItem(p, mapaGrupos)
+
+  const [grupo, setGrupo] = useState('')
   const [categoria, setCategoria] = useState('')
   const [busca, setBusca] = useState('')
   const [soRevisar, setSoRevisar] = useState(false)
@@ -48,9 +55,16 @@ export default function Base() {
   const [editando, setEditando] = useState<Parecer | null>(null)
   const [gerandoPdf, setGerandoPdf] = useState(false)
 
-  const categorias = [...new Set(pareceres.map((p) => p.cat).filter(Boolean))].sort()
+  const contagemGrupos = pareceres.reduce<Record<string, number>>((acc, p) => {
+    const g = grupoDe(p)
+    acc[g] = (acc[g] ?? 0) + 1
+    return acc
+  }, {})
+  const grupos = Object.keys(contagemGrupos).sort(ordemGrupo)
+  const categorias = [...new Set(pareceres.filter((p) => !grupo || grupoDe(p) === grupo).map((p) => p.cat).filter(Boolean))].sort()
 
   const filtrados = pareceres.filter((p) => {
+    if (grupo && grupoDe(p) !== grupo) return false
     if (categoria && p.cat !== categoria) return false
     if (busca) {
       const q = busca.toUpperCase()
@@ -66,7 +80,7 @@ export default function Base() {
 
   useEffect(() => {
     setPagina(0)
-  }, [categoria, busca, soRevisar, soRequisito])
+  }, [grupo, categoria, busca, soRevisar, soRequisito])
 
   const inicio = pagina * PG
   const paginados = filtrados.slice(inicio, inicio + PG)
@@ -87,7 +101,18 @@ export default function Base() {
     try {
       await abrirPdfGerado(async () => {
         const { gerarBasePareceresPDF } = await import('@/relatorios/pareceres')
-        return gerarBasePareceresPDF(filtrados, filtrados.length !== pareceres.length ? pareceres.length : undefined)
+        const filtro = [
+          categoria,
+          busca && `busca “${busca}”`,
+          soRevisar && 'a revisar',
+          soRequisito && 'com requisito técnico',
+        ].filter(Boolean).join(' · ')
+        return gerarBasePareceresPDF(filtrados, {
+          totalGeral: filtrados.length !== pareceres.length ? pareceres.length : undefined,
+          grupoDe,
+          grupo: grupo || undefined,
+          filtro: filtro || undefined,
+        })
       }, 'Base de pareceres técnicos')
     } catch (err) {
       toast.show(textoErro(err, 'Erro ao gerar PDF'), 'error')
@@ -110,11 +135,28 @@ export default function Base() {
 
       <div className="flex flex-wrap gap-2">
         <select
+          aria-label="Categoria"
+          className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+          value={grupo}
+          onChange={(e) => {
+            setGrupo(e.target.value)
+            setCategoria('')
+          }}
+        >
+          <option value="">Todas as categorias</option>
+          {grupos.map((g) => (
+            <option key={g} value={g}>
+              {g} ({contagemGrupos[g]})
+            </option>
+          ))}
+        </select>
+        <select
+          aria-label="Subcategoria"
           className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"
           value={categoria}
           onChange={(e) => setCategoria(e.target.value)}
         >
-          <option value="">Todas as categorias</option>
+          <option value="">Todas as subcategorias</option>
           {categorias.map((c) => (
             <option key={c} value={c}>
               {c}
@@ -194,7 +236,10 @@ export default function Base() {
                     <Link to={`/pareceres/base/${encodeURIComponent(p.cod)}`} className="font-medium text-slate-800 hover:text-blue-700 hover:underline">
                       {p.nome}
                     </Link>
-                    <div className="text-[11px] text-slate-500">{p.cat}</div>
+                    <div className="text-[11px] text-slate-500">
+                      {grupoDe(p)}
+                      {p.cat && ` › ${p.cat}`}
+                    </div>
                     <FornecedorPadraoFaixa fornecedorId={p.fornecedorPadraoId} compacto />
                     {p.requisitoTecnico && (
                       <div
