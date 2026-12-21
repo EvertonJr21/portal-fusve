@@ -9,7 +9,7 @@ export interface Produto {
 }
 
 /**
- * Base de 18.310 produtos do SoulMV — só usada dentro do módulo Pareceres, carregada sob demanda.
+ * Base de 19.754 produtos do SoulMV — só usada dentro do módulo Pareceres, carregada sob demanda.
  * Expandida em 15/09/2026 a partir de R_PRODUTO.csv (export completo do SoulMV) além do material
  * médico hospitalar original: medicamentos, laboratório, odontologia, manutenção, limpeza,
  * rouparia/uniformes, segurança do trabalho, produtos químicos, gases, terapia nutricional,
@@ -20,5 +20,8 @@ export interface Produto {
  * novos; os 484 códigos que não vieram no arquivo novo foram mantidos (podem ter parecer ou contrato).
  * Em 21/12/2026 cada produto ganhou `grupo` (categoria principal, a partir da Espécie do R_PRODUTO.csv;
  * códigos que não estão no arquivo herdam o grupo mais comum da sua subcategoria).
+ * Também em 21/12/2026 entrou a Espécie 006 (alimentícios e mantimentos, 1.444 itens) a pedido do
+ * Everton, porque outros compradores cuidam dessas compras: grupo "Alimentação", e as subclasses de
+ * nutrição enteral/fórmulas/suplementos no grupo "Nutrição".
  */
 export const PRODUTOS_SOULMV: Produto[] = produtosJson as Produto[]
