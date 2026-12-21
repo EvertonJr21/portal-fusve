@@ -1,6 +1,8 @@
 import { AlertTriangle, CheckCircle2, FileText, Search, Stethoscope, Wrench } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useConsultaPublica } from '@/hooks/useConsultaPublica'
+import { useProdutos } from '@/hooks/useProdutos'
+import { grupoDoItem, montarMapaGrupos, ordemGrupo } from '@/utils/grupoProduto'
 import { urlPdfPublico, type ParecerPublico } from '@/repositories/consultaPublicaRepository'
 import { MarcasBadge } from '@/components/pareceres/MarcasBadge'
 import { Pagination } from '@/components/ui/Pagination'
@@ -24,14 +26,35 @@ const POR_PAGINA = 20
 export default function ConsultaPareceres({ token }: { token: string }) {
   const { data, isLoading, error } = useConsultaPublica(token)
   const [busca, setBusca] = useState('')
+  const [grupo, setGrupo] = useState('')
   const [categoria, setCategoria] = useState('')
   const [pagina, setPagina] = useState(0)
   const [aviso, setAviso] = useState('')
   const [gerando, setGerando] = useState(false)
 
   const pareceres = data?.pareceres
-  const categorias = useMemo(() => [...new Set((pareceres ?? []).map((p) => p.cat).filter(Boolean))].sort(), [pareceres])
-  const lista = useMemo(() => filtrarPareceresPublicos(pareceres ?? [], busca, categoria), [pareceres, busca, categoria])
+  // Categoria principal (Material Médico, Medicamentos…) vem da base de produtos do SoulMV, pelo código (item 137).
+  const { data: produtos } = useProdutos()
+  const grupoPorCod = useMemo(() => {
+    const mapa = montarMapaGrupos(produtos ?? [])
+    return new Map((pareceres ?? []).map((p) => [p.cod, grupoDoItem(p, mapa)]))
+  }, [produtos, pareceres])
+  const grupoDe = (cod: string) => grupoPorCod.get(cod) ?? ''
+  const contagemGrupos = useMemo(() => {
+    const c = new Map<string, number>()
+    for (const g of grupoPorCod.values()) c.set(g, (c.get(g) ?? 0) + 1)
+    return c
+  }, [grupoPorCod])
+  const grupos = [...contagemGrupos.keys()].sort(ordemGrupo)
+  const categorias = useMemo(
+    () => [...new Set((pareceres ?? []).filter((p) => !grupo || grupoPorCod.get(p.cod) === grupo).map((p) => p.cat).filter(Boolean))].sort(),
+    [pareceres, grupo, grupoPorCod],
+  )
+  const lista = useMemo(
+    () => filtrarPareceresPublicos(pareceres ?? [], busca, categoria).filter((p) => !grupo || grupoPorCod.get(p.cod) === grupo),
+    [pareceres, busca, categoria, grupo, grupoPorCod],
+  )
+  const filtrado = !!(busca || categoria || grupo)
   const anexos = useMemo(() => anexosPublicosPorCod(data?.anexos ?? []), [data?.anexos])
 
   async function abrir(alvo: { anexoId: string } | { cod: string }) {
@@ -56,7 +79,12 @@ export default function ConsultaPareceres({ token }: { token: string }) {
       await abrirPdfGerado(async () => {
         const { gerarBasePareceresPDF } = await import('@/relatorios/pareceres')
         const total = pareceres?.length ?? 0
-        return gerarBasePareceresPDF(lista.map(parecerPublicoParaParecer), { totalGeral: lista.length !== total ? total : undefined })
+        return gerarBasePareceresPDF(lista.map(parecerPublicoParaParecer), {
+          totalGeral: lista.length !== total ? total : undefined,
+          grupoDe: (p) => grupoPorCod.get(p.cod) ?? '',
+          grupo: grupo || undefined,
+          filtro: [categoria, busca && `busca “${busca}”`].filter(Boolean).join(' · ') || undefined,
+        })
       }, 'Base de pareceres técnicos')
     } catch (err) {
       setAviso(textoErro(err, 'Não foi possível gerar o relatório.'))
@@ -117,14 +145,29 @@ export default function ConsultaPareceres({ token }: { token: string }) {
               </label>
               <select
                 aria-label="Categoria"
+                value={grupo}
+                onChange={(e) => {
+                  setGrupo(e.target.value)
+                  setCategoria('')
+                  setPagina(0)
+                }}
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm sm:w-56"
+              >
+                <option value="">Todas as categorias</option>
+                {grupos.map((g) => (
+                  <option key={g} value={g}>{g} ({contagemGrupos.get(g)})</option>
+                ))}
+              </select>
+              <select
+                aria-label="Subcategoria"
                 value={categoria}
                 onChange={(e) => {
                   setCategoria(e.target.value)
                   setPagina(0)
                 }}
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm sm:w-64"
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2.5 text-sm sm:w-56"
               >
-                <option value="">Todas as categorias</option>
+                <option value="">Todas as subcategorias</option>
                 {categorias.map((c) => (
                   <option key={c} value={c}>{c}</option>
                 ))}
@@ -136,17 +179,17 @@ export default function ConsultaPareceres({ token }: { token: string }) {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-slate-500">
                 {lista.length} {lista.length === 1 ? 'produto' : 'produtos'}
-                {busca || categoria ? ` de ${pareceres?.length ?? 0}` : ''}
+                {filtrado ? ` de ${pareceres?.length ?? 0}` : ''}
               </p>
               <button
                 type="button"
                 onClick={gerarRelatorio}
                 disabled={gerando || !lista.length}
-                title={busca || categoria ? 'Gera o PDF só com os pareceres filtrados' : 'Gera o PDF com todos os pareceres'}
+                title={filtrado ? 'Gera o PDF só com os pareceres filtrados' : 'Gera o PDF com todos os pareceres'}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 shadow-soft-sm hover:bg-slate-100 disabled:opacity-50 sm:text-sm"
               >
                 <FileText className="h-4 w-4" />
-                {gerando ? 'Gerando…' : busca || categoria ? 'Gerar relatório (filtrados)' : 'Gerar relatório em PDF'}
+                {gerando ? 'Gerando…' : filtrado ? 'Gerar relatório (filtrados)' : 'Gerar relatório em PDF'}
               </button>
             </div>
 
@@ -156,7 +199,7 @@ export default function ConsultaPareceres({ token }: { token: string }) {
               <>
                 <ul className="grid gap-3 sm:grid-cols-2 lg:hidden">
                   {lista.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map((p) => (
-                    <CartaoParecer key={p.cod} p={p} anexos={anexos.get(p.cod) ?? []} onAbrir={abrir} />
+                    <CartaoParecer key={p.cod} p={p} grupo={grupoDe(p.cod)} anexos={anexos.get(p.cod) ?? []} onAbrir={abrir} />
                   ))}
                 </ul>
                 <div className="hidden lg:block">
@@ -172,7 +215,7 @@ export default function ConsultaPareceres({ token }: { token: string }) {
                   </TableHead>
                   <tbody>
                     {lista.slice(pagina * POR_PAGINA, (pagina + 1) * POR_PAGINA).map((p) => (
-                      <LinhaParecer key={p.cod} p={p} anexos={anexos.get(p.cod) ?? []} onAbrir={abrir} />
+                      <LinhaParecer key={p.cod} p={p} grupo={grupoDe(p.cod)} anexos={anexos.get(p.cod) ?? []} onAbrir={abrir} />
                     ))}
                   </tbody>
                 </Table>
@@ -208,10 +251,12 @@ const CLASSE_VALIDADE = { ok: 'text-status-green', atencao: 'text-status-amber',
 /** Uma linha no mesmo formato da Base de Pareceres do portal (sem as ações de edição). */
 function LinhaParecer({
   p,
+  grupo,
   anexos,
   onAbrir,
 }: {
   p: ParecerPublico
+  grupo: string
   anexos: ParecerAnexo[]
   onAbrir: (alvo: { anexoId: string } | { cod: string }) => void
 }) {
@@ -223,7 +268,7 @@ function LinhaParecer({
       <td className="px-3 py-2 font-mono text-xs">{p.cod}</td>
       <td className="max-w-[260px] px-3 py-2 text-xs">
         <span className="font-medium text-slate-800">{p.nome}</span>
-        <div className="text-[11px] text-slate-500">{p.cat}</div>
+        <div className="text-[11px] text-slate-500">{[grupo, p.cat].filter(Boolean).join(' › ')}</div>
         {p.requisito.trim() && (
           <div className="mt-1 rounded border border-status-amber/40 bg-status-amber-bg px-1.5 py-0.5 text-[11px] text-status-amber">
             <span className="font-bold"><Wrench className="mr-0.5 inline h-3 w-3 align-[-2px]" aria-hidden="true" />Requisito:</span> {p.requisito}
@@ -257,10 +302,12 @@ function LinhaParecer({
 /** No celular: o mesmo conteúdo da linha da tabela, em cartão (marcas empilhadas por categoria). */
 function CartaoParecer({
   p,
+  grupo,
   anexos,
   onAbrir,
 }: {
   p: ParecerPublico
+  grupo: string
   anexos: ParecerAnexo[]
   onAbrir: (alvo: { anexoId: string } | { cod: string }) => void
 }) {
@@ -274,7 +321,7 @@ function CartaoParecer({
           <h2 className="break-words text-sm font-semibold text-slate-900">{p.nome}</h2>
           <p className="text-xs text-slate-500">
             <span className="font-mono">{p.cod}</span>
-            {p.cat ? ` · ${p.cat}` : ''}
+            {grupo || p.cat ? ` · ${[grupo, p.cat].filter(Boolean).join(' › ')}` : ''}
           </p>
         </div>
         {validade && (
