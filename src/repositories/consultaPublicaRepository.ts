@@ -21,6 +21,8 @@ export interface ParecerPublico {
   /** AAAA-MM-DD ou null */
   data: string | null
   pdfGeral: boolean
+  /** Nome do fornecedor padrão (item 138); vazio quando não há ou antes da migration 202612210001. */
+  fornecedorPadrao: string
 }
 
 export interface AnexoPublico {
@@ -55,6 +57,7 @@ export async function carregarConsulta(token: string): Promise<ConsultaPublica> 
       requisito: p.requisito ?? '',
       observacao: p.observacao ?? '',
       responsavel: p.responsavel ?? '',
+      fornecedorPadrao: p.fornecedorPadrao ?? '',
     })),
     anexos: d.anexos ?? [],
   }

@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, FileText, Search, Stethoscope, Wrench } from 'lucide-react'
+import { AlertTriangle, CheckCircle2, FileText, Search, Stethoscope, Truck, Wrench } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useConsultaPublica } from '@/hooks/useConsultaPublica'
 import { useProdutos } from '@/hooks/useProdutos'
@@ -269,6 +269,7 @@ function LinhaParecer({
       <td className="max-w-[260px] px-3 py-2 text-xs">
         <span className="font-medium text-slate-800">{p.nome}</span>
         <div className="text-[11px] text-slate-500">{[grupo, p.cat].filter(Boolean).join(' › ')}</div>
+        <FornecedorPadrao nome={p.fornecedorPadrao} />
         {p.requisito.trim() && (
           <div className="mt-1 rounded border border-status-amber/40 bg-status-amber-bg px-1.5 py-0.5 text-[11px] text-status-amber">
             <span className="font-bold"><Wrench className="mr-0.5 inline h-3 w-3 align-[-2px]" aria-hidden="true" />Requisito:</span> {p.requisito}
@@ -323,6 +324,7 @@ function CartaoParecer({
             <span className="font-mono">{p.cod}</span>
             {grupo || p.cat ? ` · ${[grupo, p.cat].filter(Boolean).join(' › ')}` : ''}
           </p>
+          <FornecedorPadrao nome={p.fornecedorPadrao} />
         </div>
         {validade && (
           <span className={`shrink-0 text-xs font-semibold ${CLASSE_VALIDADE[validade.nivel]}`}>
@@ -358,5 +360,16 @@ function CartaoParecer({
         </button>
       )}
     </li>
+  )
+}
+
+/** Fornecedor padrão de compra do produto (item 138) — só aparece quando definido. */
+function FornecedorPadrao({ nome }: { nome: string }) {
+  if (!nome) return null
+  return (
+    <p className="mt-1 break-words text-[11px] text-slate-600" title="Fornecedor padrão de compra deste produto">
+      <Truck className="mr-1 inline h-3 w-3 align-[-2px] text-blue-700" aria-hidden="true" />
+      <span className="font-bold">Fornecedor padrão:</span> {nome}
+    </p>
   )
 }

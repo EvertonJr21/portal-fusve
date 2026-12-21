@@ -4,7 +4,7 @@ import { anexosPublicosPorCod, filtrarPareceresPublicos } from './consultaPublic
 
 const base: ParecerPublico = {
   cod: '1', nome: 'PRODUTO TESTE A', cat: 'CATEGORIA X', padrao: ['MARCA UM'], permitidas: [], restritas: [], proibidas: ['MARCA DOIS'],
-  requisito: '', observacao: '', responsavel: '', data: null, pdfGeral: false,
+  requisito: '', observacao: '', responsavel: '', data: null, pdfGeral: false, fornecedorPadrao: '',
 }
 const lista: ParecerPublico[] = [base, { ...base, cod: '2', nome: 'OUTRO ITEM', cat: 'CATEGORIA Y', padrao: [], proibidas: [], requisito: 'Só silicone' }]
 
@@ -28,7 +28,7 @@ describe('consulta pública de pareceres', () => {
 describe('parecerPublicoParaParecer', () => {
   it('converte data e requisito pro formato do portal', async () => {
     const { parecerPublicoParaParecer } = await import('./consultaPublica')
-    const p = parecerPublicoParaParecer({ cod: '1', nome: 'X', cat: 'C', padrao: ['A'], permitidas: [], restritas: [], proibidas: [], requisito: 'silicone', observacao: '', responsavel: 'Fulano', data: '2026-03-05', pdfGeral: false })
+    const p = parecerPublicoParaParecer({ cod: '1', nome: 'X', cat: 'C', padrao: ['A'], permitidas: [], restritas: [], proibidas: [], requisito: 'silicone', observacao: '', responsavel: 'Fulano', data: '2026-03-05', pdfGeral: false, fornecedorPadrao: '' })
     expect(p.dataParecer).toBe('05/03/2026')
     expect(p.requisitoTecnico).toBe('silicone')
     expect(p.responsavel).toBe('')
