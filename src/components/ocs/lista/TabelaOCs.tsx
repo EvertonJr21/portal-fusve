@@ -6,7 +6,7 @@ import { SITUACOES_OC } from '@/constants'
 import type { ColunaOpcional } from '@/hooks/useEstadoListaOCs'
 import type { OC } from '@/types'
 import { fmt, fromInput, toInput } from '@/utils/date'
-import { type ChaveOrdem, type DirOrdem, type GrupoFornecedor, type LinhaOC } from '@/utils/ocLista'
+import { ORIGEM_ENTREGA, type ChaveOrdem, type DirOrdem, type GrupoFornecedor, type LinhaOC } from '@/utils/ocLista'
 import { BadgePrazo, BadgePrioridade } from '../ocVisual'
 import { contar } from '@/utils/texto'
 
@@ -84,7 +84,7 @@ export function TabelaOCs(props: TabelaOCsProps) {
               <SortableTh sortKey="prazo" activeKey={ordem.chave} sortDir={ordem.dir} onSort={onOrdenar} className="w-28">
                 Prazo
               </SortableTh>
-              <th className={`${TH} w-28`}>Previsão</th>
+              <th className={`${TH} w-32`}>Previsão / entrega</th>
               {tem('motivo') && <th className={`${TH} w-28`}>Motivo</th>}
               {tem('acao') && (
                 <SortableTh sortKey="prioridade" activeKey={ordem.chave} sortDir={ordem.dir} onSort={onOrdenar} className="w-44">
@@ -182,6 +182,11 @@ function BlocoTabela(
             </td>
             <td className="px-3 py-2 text-xs" onClick={parar}>
               <CelulaPrevisao linha={l} onPrevisao={props.onPrevisao} />
+              {l.aberta && o.dataEntregaReal && (
+                <div className="mt-1">
+                  <EntregaOC oc={o} />
+                </div>
+              )}
             </td>
             {tem('motivo') && (
               <td className="px-3 py-2 text-xs">
@@ -253,6 +258,7 @@ function CartaoOC({ linha: l, selecionadas, onSelecionar, onAbrir, abertaId, ...
         <span onClick={parar}>
           <CelulaPrevisao linha={l} onPrevisao={props.onPrevisao} />
         </span>
+        {l.aberta && o.dataEntregaReal && <EntregaOC oc={o} />}
         {l.prioridade && <BadgePrioridade prioridade={l.prioridade} />}
       </div>
       {l.acao && <p className="mt-1 flex items-start gap-1 text-[11px] text-slate-500"><CornerDownRight className="mt-px h-3 w-3 shrink-0" aria-hidden="true" />{l.acao}</p>}
@@ -335,7 +341,7 @@ function CelulaPrevisao({ linha: l, onPrevisao }: { linha: LinhaOC; onPrevisao: 
         }}
       />
     )
-  if (!l.aberta) return <span className="text-slate-300">{o.previsaoForn ?? '—'}</span>
+  if (!l.aberta) return <EntregaOC oc={o} />
   const prev2 = o.sit === 'Parcialmente Atendida' && o.previsaoForn2 ? o.previsaoForn2 : null
   if (!o.previsaoForn && !prev2)
     return (
@@ -360,6 +366,31 @@ function CelulaPrevisao({ linha: l, onPrevisao }: { linha: LinhaOC; onPrevisao: 
       {prev2 ? `2ª ${prev2}` : o.previsaoForn}
       {l.previsaoDescumprida && <AlertTriangle className="ml-1 inline h-3 w-3 align-[-2px]" aria-label="Previsão descumprida" />}
     </button>
+  )
+}
+
+/** Data de entrega com a origem: verde = confirmada (entrada do MV ou digitada), cinza = estimada pela importação. */
+function EntregaOC({ oc }: { oc: OC }) {
+  if (oc.sit === 'Cancelada') return <span className="text-slate-300">—</span>
+  if (!oc.dataEntregaReal) return <span className="text-[11px] text-slate-500">sem data de entrega</span>
+  const origem = oc.dataEntregaOrigem ?? 'estimada'
+  const real = origem !== 'estimada'
+  const dica = [
+    real ? `Entrega real: ${ORIGEM_ENTREGA[origem]}${oc.entradaMv ? ` nº ${oc.entradaMv}` : ''}` : 'Data estimada pelo dia da importação. Importe o Acompanhamento de Compras (planilha ou XML) para ter a data real',
+    oc.previsaoForn ? `Previsão do fornecedor: ${oc.previsaoForn}` : '',
+  ]
+  return (
+    <span className="inline-block leading-tight" title={dica.filter(Boolean).join('. ')}>
+      <span
+        className={`inline-flex items-center gap-1 whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-semibold ${
+          real ? 'bg-status-green-bg text-status-green' : 'bg-slate-100 text-slate-500'
+        }`}
+      >
+        {real && <CheckCircle2 className="h-3 w-3" aria-hidden="true" />}
+        {oc.dataEntregaReal}
+      </span>
+      <span className={`mt-0.5 block text-[11px] ${real ? 'text-status-green' : 'text-slate-500'}`}>{ORIGEM_ENTREGA[origem]}</span>
+    </span>
   )
 }
 
