@@ -17,6 +17,15 @@ CONFIRMAR = re.compile(r"^\s*(ok|sim|confirmar|selecionar|continuar|prosseguir|e
 CLICAVEL = "a, button, li, tr, label, [role=option], [role=menuitem], [role=button], [role=radio], [role=row], [role=treeitem]"
 BOTOES = "button:visible, input[type=submit]:visible, input[type=button]:visible, a[role=button]:visible"
 ENGRENAGEM = "#dropdown-menu-3"
+# A tela "Selecione a instituição", que o MV abre depois da senha, usa a lista do Ant Design.
+LISTA_MV = ".ant-select:visible"
+OPCOES_MV = ".ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option:visible"
+APELIDOS = {"FUSVE - HUV": ("UNIVERSITARIO DE VASSOURAS", "HUV"), "HOSPITAL MARIO KROEFF": ("KROEFF",)}
+
+
+class SemHospital(Exception):
+    """O MV mostrou a lista de instituições, mas o hospital configurado não está nela."""
+
 
 # Marca o menor elemento clicável que mostra o nome pedido. O topo ("HOSPITAL | PESSOA") não conta.
 MARCAR = """([nome, clicavel]) => {
@@ -65,8 +74,50 @@ def _campos_empresa(quadro: Frame) -> list[Locator]:
     return [campos.nth(i) for i, nome in enumerate(nomes) if CAMPO_EMPRESA.search(nome)]
 
 
+def _qual(opcoes: list[str], nome: str) -> int | None:
+    """Posição do hospital na lista: o nome igual vence; senão, só vale se um único item combinar."""
+    limpas = [simples(o) for o in opcoes]
+    if simples(nome) in limpas:
+        return limpas.index(simples(nome))
+    for parte in (simples(nome), *APELIDOS.get(simples(nome), ())):
+        inteiro = re.compile(rf"(?<![\w/]){re.escape(parte)}(?![\w/])")  # "FUSVE - HUV/CIS" não é o HUV
+        certas = [i for i, o in enumerate(limpas) if inteiro.search(o)]
+        if len(certas) == 1:
+            return certas[0]
+    return None
+
+
+def _lista_mv(quadro: Frame, nome: str) -> bool:
+    lista = quadro.locator(LISTA_MV).first
+    if not lista.is_visible():
+        return False
+    opcoes, busca = quadro.locator(OPCOES_MV), lista.locator("input")
+    vistas: list[str] = []
+    # Lista grande só mostra parte dos itens: sem achar, digita um pedaço do nome para filtrar.
+    for filtro in ("", *APELIDOS.get(simples(nome), ())):
+        if not opcoes.count():
+            lista.locator(".ant-select-selector").click(timeout=5000)
+        if filtro and busca.is_editable():
+            busca.fill(filtro)
+            quadro.page.wait_for_timeout(1000)
+        if not esperar_ate(quadro.page, lambda: opcoes.count() > 0, 3 if filtro else 10):
+            continue
+        quadro.page.wait_for_timeout(500)
+        textos = [t.strip() for t in opcoes.all_inner_texts()]
+        vistas += [t for t in textos if t not in vistas]
+        certa = _qual(textos, nome)
+        if certa is not None:
+            opcoes.nth(certa).click(timeout=5000)
+            return True
+    if vistas:
+        raise SemHospital(f"{nome} não está na lista de instituições do MV, que mostrou: {'; '.join(vistas[:15])}")
+    return False
+
+
 def escolher(quadro: Frame, nome: str) -> bool:
     """Escolhe o hospital se este quadro oferecer a escolha. Não confirma."""
+    if _lista_mv(quadro, nome):
+        return True
     for lista in quadro.locator("select:visible").all():
         opcoes = lista.locator("option").evaluate_all("els => els.map(e => e.textContent)")
         certas = [i for i, o in enumerate(opcoes) if simples(nome) in simples(o)]
@@ -157,6 +208,6 @@ def trocar(contexto: BrowserContext, pagina: Page, nome: str, anotar) -> bool:
             anotar()
             pagina.keyboard.press("Escape")
             pagina.wait_for_timeout(400)
-        except Error:
+        except (Error, SemHospital):
             continue
     return trocou()

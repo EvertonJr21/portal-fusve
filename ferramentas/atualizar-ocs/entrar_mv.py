@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import BrowserContext, Error, Frame, Locator
 
 from comum import PASTA, pede_senha
-from instituicao import clicar_botao, escolher, escolher_e_confirmar
+from instituicao import SemHospital, clicar_botao, escolher, escolher_e_confirmar
 
 BOTAO = re.compile(r"^\s*(entrar|acessar|login|logar|conectar|ok|confirmar|iniciar sess[aã]o)\s*$", re.IGNORECASE)
 CAMPOS = (
@@ -78,13 +78,23 @@ def entrar(contexto: BrowserContext, url_mv: str, instituicao: str, login: tuple
         # O texto do erro do navegador pode trazer o que foi digitado: não repassa.
         raise NaoEntrou("a tela de login do MV não respondeu") from None
 
+    esperar_menu(contexto, instituicao, entrou)
+
+
+def esperar_menu(contexto: BrowserContext, instituicao: str, entrou) -> None:
+    """Depois da senha: escolhe o hospital, se o MV perguntar, e espera o menu."""
+    pagina = contexto.pages[0]
     limite, escolhas = time.time() + 90, 0
     while time.time() < limite:
         if entrou():
             return
         pagina.wait_for_timeout(1000)
         # Alguns MVs perguntam o hospital numa tela depois da senha.
-        if escolhas < 3 and not _quadro_login(contexto) and not entrou() and escolher_e_confirmar(contexto, instituicao):
+        try:
+            escolheu = escolhas < 3 and not _quadro_login(contexto) and not entrou() and escolher_e_confirmar(contexto, instituicao)
+        except SemHospital as erro:
+            raise NaoEntrou(str(erro)) from erro
+        if escolheu:
             escolhas += 1
             pagina.wait_for_timeout(3000)
     if _quadro_login(contexto):
@@ -101,7 +111,7 @@ def anotar_tela(contexto: BrowserContext) -> str:
             linhas.append(f"QUADRO {partes.scheme}://{partes.netloc}{partes.path}")
             try:
                 linhas += quadro.evaluate(
-                    """() => [...document.querySelectorAll('input,select,button,label,a,li,[role=combobox],[role=option],[role=alert]')]
+                    """() => [...document.querySelectorAll('input,select,button,label,a,li,[role=combobox],[role=option],[role=alert],.ant-select-selection-item')]
                       .filter(e => e.offsetParent)
                       .map(e => [e.tagName, e.type, e.id, e.name, e.className, e.placeholder, e.getAttribute('aria-label'),
                         ['INPUT','SELECT'].includes(e.tagName) ? '' : (e.innerText || '').trim().slice(0, 60)].join(' | '))"""

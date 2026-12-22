@@ -13,8 +13,8 @@ from playwright.sync_api import BrowserContext, Error, Frame, Locator, Page
 
 import cofre
 from comum import INSTITUICAO_MV, PASTA, Parar, abrir_endereco, esperar_ate, pagina_inicial, simples, tela_de_login, texto_do_quadro
-from entrar_mv import NaoEntrou, Recusado, anotar_tela, entrar
-from instituicao import instituicao_atual, trocar
+from entrar_mv import NaoEntrou, Recusado, anotar_tela, entrar, esperar_menu
+from instituicao import LISTA_MV, instituicao_atual, trocar
 from relatorio import Coletor
 
 # O item é "Em Aberto por Fornecedor / Estoque": é ele que abre o R_ORD_COM_FOR.
@@ -61,7 +61,7 @@ def testar_login(contexto: BrowserContext, config: ConfigParser, instituicao: st
         raise Parar(f"{erro}. A senha não ficou guardada.\nMande ao Claude o arquivo {anotar_tela(contexto)}, da pasta do programa.") from erro
 
 
-def _entrar_com_login_guardado(contexto: BrowserContext, pagina: Page, url: str, instituicao: str) -> bool:
+def _entrar_com_login_guardado(contexto: BrowserContext, pagina: Page, url: str, instituicao: str, sozinho: bool) -> bool:
     login = cofre.ler()
     if not login:
         return False
@@ -73,6 +73,20 @@ def _entrar_com_login_guardado(contexto: BrowserContext, pagina: Page, url: str,
         print(f"  {erro}. Não vou tentar de novo com essa senha.")
         return False
     except NaoEntrou as erro:
+        if sozinho:
+            raise Parar(f"No login do MV: {erro}. Nada foi importado. Mande ao Claude o arquivo {anotar_tela(contexto)}.") from erro
+        print(f"  {erro}.")
+        return False
+    return True
+
+
+def _escolher_no_inicio(contexto: BrowserContext, pagina: Page, instituicao: str) -> bool:
+    """O MV pode abrir já logado, parado na tela "Selecione a instituição"."""
+    if not pagina.locator(LISTA_MV).first.is_visible():
+        return False
+    try:
+        esperar_menu(contexto, instituicao, _menu(pagina).is_visible)
+    except (NaoEntrou, Recusado) as erro:
         print(f"  {erro}.")
         return False
     return True
@@ -80,14 +94,16 @@ def _entrar_com_login_guardado(contexto: BrowserContext, pagina: Page, url: str,
 
 def _esperar_entrada(contexto: BrowserContext, pagina: Page, url: str, hospital: str, sozinho: bool) -> None:
     menu = _menu(pagina)
-    if esperar_ate(pagina, lambda: menu.is_visible() or tela_de_login(contexto), 30) and menu.is_visible():
+    if esperar_ate(pagina, lambda: menu.is_visible() or tela_de_login(contexto) or pagina.locator(LISTA_MV).first.is_visible(), 30) and menu.is_visible():
         return
-    if tela_de_login(contexto) and _entrar_com_login_guardado(contexto, pagina, url, INSTITUICAO_MV[hospital]):
+    if _escolher_no_inicio(contexto, pagina, INSTITUICAO_MV[hospital]):
+        return
+    if tela_de_login(contexto) and _entrar_com_login_guardado(contexto, pagina, url, INSTITUICAO_MV[hospital], sozinho):
         return
     if sozinho and cofre.recusado():
         raise Parar("O MV não aceitou o login guardado. Se você mudou a senha, ligue de novo a atualização automática pelo portal. Nada foi importado.")
     if tela_de_login(contexto):
-        print("  Entre no MV com o seu login, na janela que abriu. Eu espero.")
+        print("  Entre no MV com o seu login e escolha o hospital, na janela que abriu. Eu espero.")
     else:
         print("  O menu do MV ainda não apareceu. Se ele pedir login, entre na janela que abriu. Eu espero.")
     if not esperar_ate(pagina, menu.is_visible, 600):
@@ -107,10 +123,11 @@ def _por_no_hospital(contexto: BrowserContext, pagina: Page, url: str, hospital:
     if atual != certa:
         print(f"  O MV está em {atual}. Trocando para {certa}…")
         anotados: list[str] = []
-        trocou = trocar(contexto, pagina, certa, lambda: anotados.append(anotar_tela(contexto)))
-        login = cofre.ler()
-        if not trocou and login and _sair(contexto, pagina, url):  # sem troca no topo: entra de novo já no hospital certo
-            trocou = _entrar_com_login_guardado(contexto, pagina, url, certa) and _ler_topo(pagina, certa)[0] == certa
+        trocou = False
+        if cofre.ler() and _sair(contexto, pagina, url):  # o MV pergunta o hospital depois da senha
+            trocou = _entrar_com_login_guardado(contexto, pagina, url, certa, sozinho) and _ler_topo(pagina, certa)[0] == certa
+        if not trocou:
+            trocou = trocar(contexto, pagina, certa, lambda: anotados.append(anotar_tela(contexto)))
         if not trocou:
             arquivo = f" Mande ao Claude o arquivo {anotados[0]}, da pasta do programa." if anotados else ""
             if sozinho:
