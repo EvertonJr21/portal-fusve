@@ -15,4 +15,5 @@ Bom saber
   - A janela do Chrome é própria do script. Entre no MV e no portal nela uma vez.
   - Os logins ficam no seu usuário do Windows, em FUSVE-AtualizarOCs. Não use em
     computador compartilhado. Para sair de tudo, apague essa pasta.
+  - Os ajustes de chrome://flags do seu Chrome são copiados sozinhos a cada abertura.
   - Hospital, comprador e período ficam no config.ini.

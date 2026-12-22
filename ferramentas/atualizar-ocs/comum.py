@@ -1,5 +1,6 @@
 """Peças usadas pelo gravador e pelo script de atualizar OCs."""
 import configparser
+import json
 import os
 import sys
 from pathlib import Path
@@ -29,11 +30,52 @@ def pasta_perfil() -> Path:
     return (Path(base) if base else Path.home()) / "FUSVE-AtualizarOCs" / "perfil"
 
 
+PASTA_NAVEGADOR = {"chrome": ("Google", "Chrome"), "msedge": ("Microsoft", "Edge")}
+CHAVE_FLAGS = "enabled_labs_experiments"
+
+
+def _ler_json(arquivo: Path) -> dict:
+    try:
+        dados = json.loads(arquivo.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return dados if isinstance(dados, dict) else {}
+
+
+def copiar_flags(canal: str, perfil: Path) -> int:
+    """Traz os ajustes de chrome://flags do navegador do dia a dia para a janela do script.
+
+    Lê só esses ajustes (nada de senha, histórico ou login) e não altera o navegador de origem.
+    Devolve quantos ajustes ficaram ligados.
+    """
+    base = os.environ.get("LOCALAPPDATA")
+    origem = Path(base).joinpath(*PASTA_NAVEGADOR[canal], "User Data", "Local State") if base else None
+    ajustes = {k: v for k, v in _ler_json(origem).get("browser", {}).items() if k.startswith(CHAVE_FLAGS)} if origem else {}
+
+    destino = perfil / "Local State"
+    estado = _ler_json(destino)
+    if destino.exists() and not estado:
+        return 0  # arquivo ilegível: não sobrescreve
+    navegador = estado.setdefault("browser", {})
+    for chave, valor in ajustes.items():
+        atual = navegador.get(chave)
+        if isinstance(valor, list):
+            # Mantém o que já foi ligado à mão na janela do script; em conflito vale o Chrome do dia a dia.
+            nomes = {f.split("@")[0] for f in valor}
+            navegador[chave] = [f for f in atual or [] if f.split("@")[0] not in nomes] + valor
+        elif isinstance(valor, dict):
+            navegador[chave] = {**(atual or {}), **valor}
+    if ajustes:
+        destino.write_text(json.dumps(estado), encoding="utf-8")
+    return len(navegador.get(CHAVE_FLAGS, []))
+
+
 def abrir_navegador(p: Playwright) -> BrowserContext:
     perfil = pasta_perfil()
     perfil.mkdir(parents=True, exist_ok=True)
     opcoes = {"headless": False, "no_viewport": True, "accept_downloads": True, "args": ["--start-maximized"]}
     if os.environ.get("ATUALIZAR_OCS_CHROMIUM"):  # só para os testes
+        print(f"Ajustes de chrome://flags: {copiar_flags('chrome', perfil)}")
         return p.chromium.launch_persistent_context(
             str(perfil), headless=True, accept_downloads=True, executable_path=os.environ["ATUALIZAR_OCS_CHROMIUM"],
             viewport={"width": 1366, "height": 850},
@@ -41,7 +83,10 @@ def abrir_navegador(p: Playwright) -> BrowserContext:
     ultimo = ""
     for canal in ("chrome", "msedge"):
         try:
-            return p.chromium.launch_persistent_context(str(perfil), channel=canal, **opcoes)
+            total = copiar_flags(canal, perfil)
+            contexto = p.chromium.launch_persistent_context(str(perfil), channel=canal, **opcoes)
+            print(f"Ajustes de chrome://flags nesta janela: {total}" + ("" if total else " (não achei nenhum no seu navegador)"))
+            return contexto
         except Error as erro:
             ultimo = str(erro).splitlines()[0]
     raise Parar(
