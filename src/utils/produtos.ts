@@ -6,6 +6,17 @@ export function normalizarTexto(texto: string): string {
 }
 const normalizar = normalizarTexto
 
+/** Nomes já normalizados de cada base: a busca roda a cada letra digitada sobre ~20 mil produtos. */
+const nomesNormalizados = new WeakMap<Produto[], string[]>()
+function nomesDe(produtos: Produto[]): string[] {
+  let nomes = nomesNormalizados.get(produtos)
+  if (!nomes) {
+    nomes = produtos.map((p) => normalizar(p.nome))
+    nomesNormalizados.set(produtos, nomes)
+  }
+  return nomes
+}
+
 /**
  * Busca no catálogo SoulMV, usada pelo autocomplete de Pareceres e de Contratos.
  *
@@ -27,8 +38,9 @@ export function buscarProdutos(produtos: Produto[], termo: string, limite = 14):
   const palavras = q.split(/\s+/)
   const inicio: Produto[] = []
   const meio: Produto[] = []
-  for (const p of produtos) {
-    const nome = normalizar(p.nome)
+  const nomes = nomesDe(produtos)
+  for (const [i, p] of produtos.entries()) {
+    const nome = nomes[i]
     if (!palavras.every((w) => nome.includes(w) || p.cod === w)) continue
     if (nome.startsWith(palavras[0])) inicio.push(p)
     else meio.push(p)

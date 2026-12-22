@@ -1,4 +1,4 @@
-import { AlertTriangle, ArrowLeft, History, LayoutDashboard, Link2, ShieldCheck, Users } from 'lucide-react'
+import { AlertTriangle, ArrowLeft, DatabaseBackup, History, LayoutDashboard, Link2, ShieldCheck, Users } from 'lucide-react'
 import { useMemo } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { SkeletonRows } from '@/components/ui/Skeleton'
@@ -19,6 +19,7 @@ const PAGINAS = [
   { to: '/admin/atividade', rotulo: 'Atividade', icone: History },
   { to: '/admin/erros', rotulo: 'Erros', icone: AlertTriangle },
   { to: '/admin/links', rotulo: 'Link dos pareceres', icone: Link2 },
+  { to: '/admin/backup', rotulo: 'Backup', icone: DatabaseBackup },
 ] as const
 
 export function AdminLayout() {

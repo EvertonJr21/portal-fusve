@@ -1,7 +1,7 @@
 import { fmt, fromInput, getHoje, toInput } from '@/utils/date'
 import type { HospitalId } from '@/constants'
 import { supabase } from '@/lib/supabase'
-import { buscarTudo } from './paginacao'
+import { buscarTudo, emLotes } from './paginacao'
 import type { OC, OrigemDataEntrega, SituacaoOC } from '@/types'
 import type { Database } from '@/types/database'
 
@@ -237,6 +237,11 @@ const DATE_PATCH_FIELD_MAP: Partial<Record<keyof OC, keyof OCRow>> = {
 
 /** Atualização parcial de campos operacionais (histórico, vínculo, cobrança) — não é o form de criar/editar. */
 export async function atualizarCamposOC(id: number, patch: Partial<OC>): Promise<void> {
+  await atualizarCamposOCs([id], patch)
+}
+
+/** O mesmo patch em várias OCs — uma chamada por lote de ids, em vez de uma por OC. */
+export async function atualizarCamposOCs(ids: number[], patch: Partial<OC>): Promise<void> {
   const row: OCUpdate = {}
   for (const [key, value] of Object.entries(patch)) {
     const column = PATCH_FIELD_MAP[key as keyof OC]
@@ -244,8 +249,10 @@ export async function atualizarCamposOC(id: number, patch: Partial<OC>): Promise
     const dateColumn = DATE_PATCH_FIELD_MAP[key as keyof OC]
     if (dateColumn) (row as Record<string, unknown>)[dateColumn] = paraColunaDate(value as string | null)
   }
-  const { error } = await supabase.from('ocs').update(row).eq('id', id)
-  if (error) throw error
+  for (const lote of emLotes(ids)) {
+    const { error } = await supabase.from('ocs').update(row).in('id', lote)
+    if (error) throw error
+  }
 }
 
 export async function excluirOC(id: number): Promise<void> {

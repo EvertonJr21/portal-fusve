@@ -1,7 +1,7 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { HospitalId } from '@/constants'
 import * as ocRepository from '@/repositories/ocRepository'
-import type { SituacaoOC } from '@/types'
+import type { OC, SituacaoOC } from '@/types'
 
 export type { SalvarOCInput } from '@/repositories/ocRepository'
 
@@ -15,6 +15,22 @@ export function useOCs(hospitalId: HospitalId) {
     queryKey: ['ocs', hospitalId],
     queryFn: () => ocRepository.listarOCs(hospitalId),
   })
+}
+
+/**
+ * Mostra a alteração na tela na hora e desfaz se o banco recusar. Sem isto,
+ * trocar a situação de uma OC só aparecia depois de baixar a lista inteira de
+ * novo (quase 3.000 OCs). A lista é reconferida no fim, com ou sem erro.
+ */
+async function aplicarNaTela(queryClient: QueryClient, hospitalId: HospitalId, ids: number[], mudar: (oc: OC) => OC) {
+  const queryKey = ['ocs', hospitalId]
+  await queryClient.cancelQueries({ queryKey })
+  const antes = queryClient.getQueryData<OC[]>(queryKey)
+  const alvo = new Set(ids)
+  queryClient.setQueryData<OC[]>(queryKey, (lista) =>
+    lista?.map((oc) => (alvo.has(oc.id) ? mudar(oc) : oc)),
+  )
+  return { desfazer: () => queryClient.setQueryData(queryKey, antes) }
 }
 
 /**
@@ -45,7 +61,9 @@ export function useAtualizarSituacaoOC(hospitalId: HospitalId) {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: ({ id, sit }: { id: number; sit: SituacaoOC }) => ocRepository.atualizarSituacaoOC(id, sit),
-    onSuccess: () => {
+    onMutate: ({ id, sit }) => aplicarNaTela(queryClient, hospitalId, [id], (oc) => ({ ...oc, sit })),
+    onError: (_erro, _vars, contexto) => contexto?.desfazer(),
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['ocs', hospitalId] })
     },
   })
@@ -57,7 +75,9 @@ export function useAtualizarOC(hospitalId: HospitalId) {
   return useMutation({
     mutationFn: ({ id, patch }: { id: number; patch: Parameters<typeof ocRepository.atualizarCamposOC>[1] }) =>
       ocRepository.atualizarCamposOC(id, patch),
-    onSuccess: () => {
+    onMutate: ({ id, patch }) => aplicarNaTela(queryClient, hospitalId, [id], (oc) => ({ ...oc, ...patch })),
+    onError: (_erro, _vars, contexto) => contexto?.desfazer(),
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['ocs', hospitalId] })
     },
   })
@@ -70,9 +90,10 @@ export function useAtualizarOC(hospitalId: HospitalId) {
 export function useAtualizarOCsEmLote(hospitalId: HospitalId) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ ids, patch }: { ids: number[]; patch: Parameters<typeof ocRepository.atualizarCamposOC>[1] }) => {
-      for (const id of ids) await ocRepository.atualizarCamposOC(id, patch)
-    },
+    mutationFn: ({ ids, patch }: { ids: number[]; patch: Parameters<typeof ocRepository.atualizarCamposOC>[1] }) =>
+      ocRepository.atualizarCamposOCs(ids, patch),
+    onMutate: ({ ids, patch }) => aplicarNaTela(queryClient, hospitalId, ids, (oc) => ({ ...oc, ...patch })),
+    onError: (_erro, _vars, contexto) => contexto?.desfazer(),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['ocs', hospitalId] })
     },

@@ -48,6 +48,7 @@ const AdminPermissoes = lazy(() => import('@/pages/admin/Permissoes'))
 const AdminAtividade = lazy(() => import('@/pages/admin/Atividade'))
 const AdminErros = lazy(() => import('@/pages/admin/Erros'))
 const AdminLinks = lazy(() => import('@/pages/admin/LinksPareceres'))
+const AdminBackup = lazy(() => import('@/pages/admin/Backup'))
 const Exportar = lazy(() => import('@/pages/ocs/Exportar'))
 const FornecedorDetalhe = lazy(() => import('@/pages/ocs/FornecedorDetalhe'))
 const Fornecedores = lazy(() => import('@/pages/ocs/Fornecedores'))
@@ -148,6 +149,7 @@ export default function App() {
             <Route path="atividade" element={<AdminAtividade />} />
             <Route path="erros" element={<AdminErros />} />
             <Route path="links" element={<AdminLinks />} />
+            <Route path="backup" element={<AdminBackup />} />
           </Route>
 
           <Route path="/ocs" element={<ModuloLayout modulo={NAV_OCS} />}>

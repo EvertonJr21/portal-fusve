@@ -1,6 +1,6 @@
 import { Eye, Pencil, Trash2 } from 'lucide-react'
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
 import { Pagination } from '@/components/ui/Pagination'
 import { SkeletonRows } from '@/components/ui/Skeleton'
@@ -8,14 +8,23 @@ import { Table, TableHead } from '@/components/ui/Table'
 import { FornecedorForm } from '@/components/ocs/FornecedorForm'
 import { useDesfazer } from '@/hooks/useDesfazer'
 import { useExcluirFornecedor, useFornecedores } from '@/hooks/useFornecedores'
+import { useHospital } from '@/hooks/useHospital'
+import { useOCs } from '@/hooks/useOCs'
 import { useToast } from '@/hooks/useToast'
 import type { Fornecedor } from '@/types'
 import { textoErro } from '@/utils/erro'
+import { fornecedoresSemContato } from '@/utils/fornecedores'
+import { normalizarTexto } from '@/utils/produtos'
+import { contar } from '@/utils/texto'
 
 const PG = 20
 
 export default function Fornecedores() {
-  const { data: forns = [], isLoading } = useFornecedores()
+  const { data: forns = [], isLoading, error } = useFornecedores()
+  const { hospitalId } = useHospital()
+  const { data: ocs = [] } = useOCs(hospitalId)
+  const [params, setParams] = useSearchParams()
+  const soSemContato = params.get('filtro') === 'sem_contato'
   const excluir = useExcluirFornecedor()
   const toast = useToast()
   const desfazer = useDesfazer()
@@ -25,14 +34,22 @@ export default function Fornecedores() {
   const [pagina, setPagina] = useState(0)
   const [modal, setModal] = useState<'novo' | Fornecedor | null>(null)
 
-  const filtrados = busca
-    ? forns.filter(
-        (f) =>
-          f.nome.toLowerCase().includes(busca.toLowerCase()) ||
-          String(f.id).includes(busca) ||
-          (f.cnpj ?? '').includes(busca),
+  const semContato = useMemo(() => fornecedoresSemContato(forns, ocs), [forns, ocs])
+  const filtrados = useMemo(() => {
+    const base = soSemContato ? semContato.map((s) => s.forn) : forns
+    const palavras = normalizarTexto(busca).split(' ').filter(Boolean)
+    if (!palavras.length) return base
+    const digitos = busca.replace(/\D/g, '')
+    return base.filter((f) => {
+      const nome = normalizarTexto(f.nome)
+      return (
+        palavras.every((p) => nome.includes(p)) ||
+        String(f.id).includes(busca.trim()) ||
+        (digitos.length >= 3 && (f.cnpj ?? '').replace(/\D/g, '').includes(digitos))
       )
-    : forns
+    })
+  }, [forns, semContato, soSemContato, busca])
+  const abertasDe = useMemo(() => new Map(semContato.map((s) => [s.forn.id, s.abertas])), [semContato])
   const inicio = pagina * PG
   const paginados = filtrados.slice(inicio, inicio + PG)
 
@@ -47,7 +64,7 @@ export default function Fornecedores() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900">Cadastro de Fornecedores</h1>
           <p className="text-sm text-slate-500">Contatos usados na cobrança de OCs e escolha de fornecedor em outros módulos (ex: OPME)</p>
@@ -66,6 +83,32 @@ export default function Fornecedores() {
         }}
       />
 
+      <div className="flex flex-wrap items-center gap-2">
+        {[
+          { rotulo: 'Todos', n: forns.length, ativo: !soSemContato, filtro: null },
+          { rotulo: 'Com OC aberta e sem contato', n: semContato.length, ativo: soSemContato, filtro: 'sem_contato' },
+        ].map((v) => (
+          <button
+            key={v.rotulo}
+            type="button"
+            aria-pressed={v.ativo}
+            onClick={() => {
+              setParams(v.filtro ? { filtro: v.filtro } : {}, { replace: true })
+              setPagina(0)
+            }}
+            className={`rounded-full px-3 py-1 text-xs font-medium ${v.ativo ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}
+          >
+            {v.rotulo} <span className="tabular-nums">({v.n})</span>
+          </button>
+        ))}
+      </div>
+      {soSemContato && (
+        <p className="max-w-3xl text-sm text-slate-500">
+          Sem e-mail nem WhatsApp não dá para cobrar pelo portal. Abra em Editar e use "Buscar contato na Receita" para achar pelo CNPJ.
+        </p>
+      )}
+
+      {error && <p className="text-sm text-status-red">{textoErro(error, 'Erro ao carregar fornecedores')}</p>}
       {isLoading ? (
         <SkeletonRows colunas={6} />
       ) : (
@@ -86,7 +129,7 @@ export default function Fornecedores() {
               {paginados.length === 0 && (
                 <tr>
                   <td colSpan={7} className="px-3 py-8 text-center text-sm text-slate-500">
-                    Nenhum fornecedor encontrado.
+                    {soSemContato && !busca ? 'Todos os fornecedores com OC aberta têm contato.' : 'Nenhum fornecedor encontrado.'}
                   </td>
                 </tr>
               )}
@@ -105,6 +148,9 @@ export default function Fornecedores() {
                     <Link to={`/ocs/fornecedores/${f.id}`} className="hover:text-blue-700 hover:underline">
                       {f.nome}
                     </Link>
+                    {soSemContato && (
+                      <span className="ml-2 font-normal text-slate-500">{contar(abertasDe.get(f.id) ?? 0, 'OC aberta', 'OCs abertas')}</span>
+                    )}
                   </td>
                   <td className="px-3 py-2 font-mono text-xs text-slate-500">{f.cnpj || '—'}</td>
                   <td className="px-3 py-2 text-xs text-slate-500">{f.email || '—'}</td>

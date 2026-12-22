@@ -13,8 +13,8 @@
   /* Texto secundário com contraste ≥ 4,5:1 até sobre fundo cinza (item 124 — detector do impeccable). */
   --color-slate-500: #5b6b82;
   --color-blue-800: #173f73;
-  --font-sans: 'Plus Jakarta Sans', system-ui, 'Segoe UI', Roboto, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Consolas, monospace;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Consolas, monospace;
 
   /* Paleta semântica portada de _legacy/controle-ocs/.../src/css/variables.css
      — preservada em hex exato para manter fidelidade visual ao app anterior. */

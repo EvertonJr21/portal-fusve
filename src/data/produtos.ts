@@ -15,7 +15,7 @@ export interface Produto {
  * rouparia/uniformes, segurança do trabalho, produtos químicos, gases, terapia nutricional,
  * informática, acessórios/equipamentos, oncológicos e doados. Categorias fora do fluxo de
  * compras/parecer de marca (patrimônio, energia, decoração, gráficos, obras, refeitório,
- * alimentícios, consignado, papelaria) foram deixadas de fora por decisão do Everton.
+ * consignado, papelaria) foram deixadas de fora por decisão do Everton.
  * Atualizada em 17/12/2026 com um R_PRODUTO.csv novo: nomes e categorias renovados, 577 produtos
  * novos; os 484 códigos que não vieram no arquivo novo foram mantidos (podem ter parecer ou contrato).
  * Em 21/12/2026 cada produto ganhou `grupo` (categoria principal, a partir da Espécie do R_PRODUTO.csv;

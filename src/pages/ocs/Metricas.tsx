@@ -146,6 +146,19 @@ export default function Metricas() {
       </div>
 
       <h2 className="-mb-2 text-sm font-semibold text-slate-800">Entrega dos fornecedores — OCs do período</h2>
+      {resumo.entregues > 0 && resumo.confirmadas / resumo.entregues < 0.5 && (
+        <p className="flex max-w-3xl items-start gap-2 rounded-lg bg-status-amber-bg p-3 text-sm text-status-amber">
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>
+            <b>Números aproximados.</b>{' '}
+            {resumo.confirmadas === 0
+              ? 'Nenhuma entrega deste período tem a data de entrada confirmada'
+              : `Só ${resumo.confirmadas} de ${contar(resumo.entregues, 'entrega')} deste período têm a data de entrada confirmada`}
+            . {resumo.confirmadas === 0 ? 'Todas' : 'As outras'} usam uma data estimada (o dia da importação), que costuma ser depois da entrega. O OTIF real pode ser melhor. Para corrigir,{' '}
+            <Link to="/ocs/importar" className="font-medium underline">importe o Acompanhamento de Compras</Link>.
+          </span>
+        </p>
+      )}
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <KpiCard label="OTIF" value={formatarPct(resumo.otif)} sub={`${resumo.perfeitas} de ${resumo.avaliadas} OCs`} tone={tomPct(resumo.otif)} />
         <KpiCard label="On Time" value={formatarPct(resumo.onTime)} sub={`${resumo.noPrazo} no prazo`} tone={tomPct(resumo.onTime)} />

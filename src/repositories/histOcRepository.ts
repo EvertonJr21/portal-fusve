@@ -72,21 +72,28 @@ export interface RegistrarCobrancaInput {
 }
 
 export async function registrarCobranca(input: RegistrarCobrancaInput): Promise<void> {
-  const { error } = await supabase.from('hist_oc').insert({
-    oc_id: input.ocId,
-    ts: Date.now(),
-    canal: input.canal,
-    resposta: input.resposta ?? '',
-    tipo: input.tipo,
-  })
+  await registrarCobrancas([input])
+}
+
+/** Várias cobranças numa chamada só: ou entram todas, ou nenhuma. */
+export async function registrarCobrancas(inputs: RegistrarCobrancaInput[]): Promise<void> {
+  if (!inputs.length) return
+  const ts = Date.now()
+  const { error } = await supabase
+    .from('hist_oc')
+    .insert(inputs.map((i) => ({ oc_id: i.ocId, ts, canal: i.canal, resposta: i.resposta ?? '', tipo: i.tipo })))
   if (error) throw error
 }
 
 /** Marca a cobrança como respondida pelo fornecedor — ação rápida de 1 clique (spec item 15). */
 export async function marcarRespondida(hid: number): Promise<void> {
-  const { error } = await supabase
-    .from('hist_oc')
-    .update({ respondido_em: new Date().toISOString() })
-    .eq('hid', hid)
-  if (error) throw error
+  await marcarRespondidas([hid])
+}
+
+export async function marcarRespondidas(hids: number[]): Promise<void> {
+  const respondido_em = new Date().toISOString()
+  for (const lote of emLotes(hids)) {
+    const { error } = await supabase.from('hist_oc').update({ respondido_em }).in('hid', lote)
+    if (error) throw error
+  }
 }

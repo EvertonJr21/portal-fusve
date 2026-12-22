@@ -19,13 +19,25 @@ describe('buscarTudo', () => {
     const linhas = await buscarTudo(consulta)
     expect(linhas).toHaveLength(2500)
     expect(new Set(linhas).size).toBe(2500)
-    expect(pedidos).toEqual([[0, 999], [1000, 1999], [2000, 2999]])
+    expect(linhas).toEqual([...linhas].sort((a, b) => a - b)) // ordem preservada mesmo em paralelo
+    expect(pedidos.slice(0, 3)).toEqual([[0, 999], [1000, 1999], [2000, 2999]])
   })
 
   it('com exatamente 1.000 linhas, confere a página seguinte vazia', async () => {
     const { consulta, pedidos } = tabelaFalsa(1000)
     expect(await buscarTudo(consulta)).toHaveLength(1000)
-    expect(pedidos).toHaveLength(2)
+    expect(pedidos.length).toBeGreaterThan(1)
+  })
+
+  it('tabela que passa de um bloco de páginas em paralelo', async () => {
+    const linhas = await buscarTudo(tabelaFalsa(7300).consulta)
+    expect(linhas).toEqual(Array.from({ length: 7300 }, (_, i) => i))
+  })
+
+  it('tabela pequena faz um pedido só', async () => {
+    const { consulta, pedidos } = tabelaFalsa(40)
+    await buscarTudo(consulta)
+    expect(pedidos).toHaveLength(1)
   })
 
   it('tabela vazia e erro do banco', async () => {

@@ -58,9 +58,7 @@ export function useMarcarRespondida() {
 export function useMarcarRespondidas() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (itens: { hid: number; ocId: number }[]) => {
-      for (const i of itens) await histOcRepository.marcarRespondida(i.hid)
-    },
+    mutationFn: (itens: { hid: number; ocId: number }[]) => histOcRepository.marcarRespondidas(itens.map((i) => i.hid)),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['hist_oc'] })
       queryClient.invalidateQueries({ queryKey: ['hist-recente'] })
@@ -72,9 +70,7 @@ export function useMarcarRespondidas() {
 export function useRegistrarCobrancas() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async (itens: histOcRepository.RegistrarCobrancaInput[]) => {
-      for (const i of itens) await histOcRepository.registrarCobranca(i)
-    },
+    mutationFn: histOcRepository.registrarCobrancas,
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['hist_oc'] })
       queryClient.invalidateQueries({ queryKey: ['hist-recente'] })

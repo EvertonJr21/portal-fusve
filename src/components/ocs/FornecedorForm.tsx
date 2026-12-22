@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ContatoReceita } from '@/components/ocs/ContatoReceita'
 import { Button } from '@/components/ui/Button'
 import { Modal } from '@/components/ui/Modal'
 import { useSalvarFornecedor } from '@/hooks/useFornecedores'
@@ -81,6 +82,19 @@ export function FornecedorForm({ forn, onClose }: FornecedorFormProps) {
             required
           />
         </label>
+        {forn?.cnpj && (
+          <ContatoReceita
+            cnpj={forn.cnpj}
+            onEmail={(v) => {
+              setEmail(v)
+              guarda.marcar()
+            }}
+            onWhatsApp={(v) => {
+              setWpp(v)
+              guarda.marcar()
+            }}
+          />
+        )}
         <label className="flex flex-col gap-1 text-sm">
           <span className="font-medium text-slate-700">E-mail</span>
           <input

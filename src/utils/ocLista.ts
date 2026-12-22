@@ -1,6 +1,7 @@
 import { FINAL_SIT, PRAZO } from '@/constants'
 import type { HistOC, OC, Solicitacao } from '@/types'
 import { addDias, diasEntre, parseDMY, toInput } from './date'
+import { ehFeriado } from './feriados'
 import type { AvaliacaoOC } from './kpis'
 import { dataPrazo, diasSemMovimentacao, isPrevisaoDescumprida } from './oc'
 import { avaliarPrioridade, type Prioridade } from './prioridade'
@@ -31,11 +32,10 @@ export type StatusPrazoLista = 'vencida' | 'urgente' | 'ok' | 'entregue' | 'canc
 /** Dias até vencer que já contam como "urgente" (mesmo limite do semáforo antigo). */
 export const DIAS_URGENTE = 3
 
-/** Rótulo da origem da data de entrega (`ocs.data_entrega_origem`). */
 /** Intervalo mínimo entre duas cobranças da mesma OC na visão "Cobrar hoje". */
 export const DIAS_UTEIS_ENTRE_COBRANCAS = 3
 
-/** Dias úteis (seg–sex) depois de `desde` até `ate`, inclusive `ate`. */
+/** Dias úteis (seg–sex, sem feriado nacional) depois de `desde` até `ate`, inclusive `ate`. */
 export function diasUteisEntre(desde: Date, ate: Date): number {
   const d = new Date(desde.getFullYear(), desde.getMonth(), desde.getDate())
   const fim = new Date(ate.getFullYear(), ate.getMonth(), ate.getDate())
@@ -43,11 +43,12 @@ export function diasUteisEntre(desde: Date, ate: Date): number {
   while (d < fim) {
     d.setDate(d.getDate() + 1)
     const dia = d.getDay()
-    if (dia !== 0 && dia !== 6) n++
+    if (dia !== 0 && dia !== 6 && !ehFeriado(d)) n++
   }
   return n
 }
 
+/** Rótulo da origem da data de entrega (`ocs.data_entrega_origem`). */
 export const ORIGEM_ENTREGA: Record<string, string> = { mv: 'entrada do MV', manual: 'digitada', estimada: 'estimada' }
 
 export interface LinhaOC {
