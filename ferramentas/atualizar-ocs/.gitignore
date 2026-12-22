@@ -2,3 +2,4 @@ perfil/
 .venv/
 gravacao-mv*
 *.csv
+erro-mv_*.png

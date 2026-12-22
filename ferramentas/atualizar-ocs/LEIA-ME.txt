@@ -3,13 +3,15 @@ ATUALIZAR OCs
 Uma vez só
   1. Extraia o .zip numa pasta (ex.: Documentos\Atualizar OCs). Não rode de dentro do .zip.
   2. Abra "1 - Instalar". Se faltar o Python, ele diz onde baixar.
-  3. Abra "2 - Gravar MV", entre no MV e gere o relatório uma vez.
-     Mande para o Claude o arquivo gravacao-mv_....zip que aparecer na pasta.
 
 No dia a dia
   Abra "3 - Atualizar OCs".
-  - Por enquanto você ainda gera o relatório no MV; o script pega o arquivo e envia ao portal.
-  - Ele para na prévia. Quem clica em "Confirmar importação" é você.
+  - Ele abre o relatório no MV, preenche os filtros, confere e imprime. Não mexa na janela
+    enquanto isso. Se o MV pedir login, entre: o script não digita senha.
+  - Depois envia ao portal e para na prévia. Quem clica em "Confirmar importação" é você.
+  - Se algo no MV não bater, ele não imprime: mostra o motivo, tira uma foto (erro-mv_....png)
+    e espera você gerar o relatório à mão.
+  - O "2 - Gravar MV" só é preciso de novo se o MV mudar de tela.
 
 Bom saber
   - A janela do Chrome é própria do script. Entre no MV e no portal nela uma vez.

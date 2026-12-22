@@ -1,34 +1,250 @@
-"""Etapa do MV.
+"""Etapa do MV: abre o R_ORD_COM_FOR, preenche os filtros, confere tudo e só então imprime.
 
-Por enquanto quem clica no MV é a pessoa; o script só mostra os filtros e pega o arquivo.
-Os cliques automáticos entram aqui depois da gravação feita com "2 - Gravar MV.bat".
+Os caminhos vêm da gravação feita com "2 - Gravar MV.bat" (22/12/2026). Se o MV mudar ou algo não
+bater, o script não imprime: mostra o que falta e espera a pessoa gerar o relatório à mão.
 """
+import re
+import time
+import unicodedata
 from configparser import ConfigParser
+from datetime import datetime
 from pathlib import Path
 
-from playwright.sync_api import BrowserContext
+from playwright.sync_api import BrowserContext, Error, Frame, Locator, Page
 
-from comum import INSTITUICAO_MV, abrir_endereco, pagina_inicial
+from comum import INSTITUICAO_MV, PASTA, Parar, abrir_endereco, pagina_inicial, tela_de_login
 from relatorio import Coletor
+
+# O item é "Em Aberto por Fornecedor / Estoque": é ele que abre o R_ORD_COM_FOR.
+MENU = ["Materiais e Logística", "Compras", "Relatórios", "Ordem de Compra", "Em Aberto por Fornecedor / Estoque"]
+CODIGO = re.compile(r"\bR_ORD_COM_FOR\b")
+OCUPADO = "por favor esperar"
+
+
+class NaoDeu(Exception):
+    """Um passo automático não funcionou: a pessoa termina à mão."""
+
+
+def _igual(a: str, b: str) -> bool:
+    return _simples(a) == _simples(b)
+
+
+def _simples(texto: str) -> str:
+    sem_acento = unicodedata.normalize("NFD", texto or "")
+    return " ".join("".join(c for c in sem_acento if unicodedata.category(c) != "Mn").upper().split())
+
+
+def _texto(quadro: Frame) -> str:
+    try:
+        return quadro.evaluate("() => document.body?.innerText ?? ''")
+    except Error:
+        return ""
+
+
+def _esperar_ate(pagina: Page, condicao, segundos: float) -> bool:
+    limite = time.time() + segundos
+    while time.time() < limite:
+        try:
+            if condicao():
+                return True
+        except Error as erro:
+            if pagina.is_closed():
+                raise Parar("a janela do navegador foi fechada antes do relatório ficar pronto.") from erro
+        pagina.wait_for_timeout(250)
+    return False
+
+
+# ---- entrada e instituição ----
+
+
+def _esperar_entrada(contexto: BrowserContext, pagina: Page) -> None:
+    menu = pagina.locator(f'a[role=menuitem][title="{MENU[0]}"]').first
+    if _esperar_ate(pagina, menu.is_visible, 15):
+        return
+    if tela_de_login(contexto):
+        print("  Entre no MV com o seu login, na janela que abriu. O script não lê nem guarda a senha.")
+    else:
+        print("  O menu do MV ainda não apareceu. Se ele pedir login, entre na janela que abriu. Eu espero.")
+    if not _esperar_ate(pagina, menu.is_visible, 600):
+        raise Parar("O MV não abriu em 10 minutos. Nada foi gerado.")
+
+
+def _conferir_instituicao(pagina: Page, hospital: str) -> str:
+    """Para tudo se o MV estiver em outro hospital. Devolve o nome de quem está logado."""
+    certa = INSTITUICAO_MV[hospital]
+    achado: list[re.Match] = []
+
+    def topo() -> bool:
+        for instituicao in INSTITUICAO_MV.values():
+            m = re.search(rf"{re.escape(_simples(instituicao))}\s*\|\s*([^|]*)", _simples(_texto(pagina.main_frame)))
+            if m:
+                achado[:] = [m]
+                return True
+        return False
+
+    if not _esperar_ate(pagina, topo, 15):
+        raise NaoDeu(f"não consegui ler a instituição no topo do MV (deve ser {certa})")
+    if not achado[0].group(0).startswith(_simples(certa)):
+        raise Parar(f"O MV não está em {certa}. Troque a instituição no MV e rode de novo. Nada foi gerado.")
+    print(f"  Instituição: {certa}")
+    return achado[0].group(1).strip()
+
+
+# ---- menu ----
+
+
+def _abrir_relatorio(contexto: BrowserContext, pagina: Page) -> Frame:
+    item = pagina.locator(f'#workspace-menubar > ul > li:has(> a[title="{MENU[0]}"])').first
+    for proximo in MENU[1:]:
+        filho = item.locator(f'xpath=./div/ul/li[a[@title="{proximo}"]]').first
+        link = filho.locator(":scope > a")
+        for _ in range(3):  # o clique abre e fecha: só clica se ainda não estiver aberto
+            if link.is_visible():
+                break
+            item.locator(":scope > a").click(timeout=10_000)
+            _esperar_ate(pagina, link.is_visible, 4)
+        if not link.is_visible():
+            raise NaoDeu(f'não achei "{proximo}" no menu do MV')
+        item = filho
+    item.locator(":scope > a").click(timeout=10_000)
+
+    achado: list[Frame] = []
+
+    def formulario() -> bool:
+        achado[:] = [f for p in contexto.pages for f in p.frames if f.locator('[id="inp:dtInicial"]').is_visible()]
+        return bool(achado)
+
+    if not _esperar_ate(pagina, formulario, 90):
+        raise NaoDeu("a tela do relatório não abriu")
+    quadro = achado[0]
+    if not _esperar_ate(pagina, lambda: any(CODIGO.search(_texto(f)) for f in quadro.page.frames), 15):
+        raise NaoDeu("a tela que abriu não é a R_ORD_COM_FOR")
+    _pronto(quadro)
+    print("  Tela aberta: R_ORD_COM_FOR")
+    return quadro
+
+
+# ---- filtros ----
+
+
+def _pronto(quadro: Frame) -> None:
+    """Espera o MV terminar o que está fazendo (o rodapé mostra "por favor esperar")."""
+    quadro.page.wait_for_timeout(400)
+    if not _esperar_ate(quadro.page, lambda: OCUPADO not in _texto(quadro).lower(), 60):
+        raise NaoDeu("o MV ficou ocupado por mais de 1 minuto")
+
+
+def _digitar(quadro: Frame, campo_id: str, valor: str) -> None:
+    campo = quadro.locator(f'[id="inp:{campo_id}"]')
+    for tentativa in (valor, re.sub(r"\D", "", valor)):  # a 2ª sem as barras, caso a máscara já as coloque
+        campo.click(timeout=10_000)
+        campo.press("Control+A")
+        campo.press_sequentially(tentativa, delay=60)
+        campo.press("Tab")
+        _pronto(quadro)
+        if campo.input_value() == valor:
+            return
+    raise NaoDeu(f'o campo {campo_id} ficou com "{campo.input_value()}" em vez de "{valor}"')
+
+
+def _lista(quadro: Frame, rotulo: str) -> Locator:
+    return quadro.get_by_label(rotulo, exact=True)
+
+
+def _escolher(quadro: Frame, rotulo: str, valor: str) -> None:
+    campo = _lista(quadro, rotulo)
+    if _igual(campo.input_value(timeout=10_000), valor):
+        return
+    campo.locator("xpath=ancestor::*[button][1]/button").click(timeout=10_000)
+    opcao = quadro.locator("a.ui-menu-item-wrapper:visible").filter(has_text=re.compile(rf"^\s*{re.escape(valor)}\s*$"))
+    opcao.first.click(timeout=10_000)
+    _pronto(quadro)
+
+
+def _preencher(quadro: Frame, r, usuario: str) -> None:
+    _digitar(quadro, "cdCotador", r["comprador"])
+    nome = quadro.locator('[id="inp:dsCotador"]')
+    if not _esperar_ate(quadro.page, lambda: _simples(nome.input_value()) not in ("", "TODOS"), 15):
+        raise NaoDeu(f"o MV não mostrou o nome do comprador {r['comprador']}")
+    comprador = _simples(nome.input_value())
+    if usuario and usuario.split()[0] != comprador.split()[0]:
+        raise NaoDeu(f"o comprador {r['comprador']} é {comprador}, diferente de quem está logado no MV")
+    _escolher(quadro, "Saída do Relatório", "Tela")
+    _escolher(quadro, "Tipo de Impressão", "CSV")
+    _digitar(quadro, "dtInicial", r["periodo_inicio"])
+    _digitar(quadro, "dtFinal", r["periodo_fim"])
+
+
+def _conferir(quadro: Frame, r) -> None:
+    """Última olhada antes de imprimir: um filtro pode mudar outro."""
+    esperado = {
+        "Comprador": (quadro.locator('[id="inp:cdCotador"]'), r["comprador"]),
+        "Período de": (quadro.locator('[id="inp:dtInicial"]'), r["periodo_inicio"]),
+        "Período até": (quadro.locator('[id="inp:dtFinal"]'), r["periodo_fim"]),
+        "Saída do Relatório": (_lista(quadro, "Saída do Relatório"), "Tela"),
+        "Tipo de Impressão": (_lista(quadro, "Tipo de Impressão"), "CSV"),
+    }
+    for rotulo, (campo, valor) in esperado.items():
+        atual = campo.input_value(timeout=10_000)
+        if not _igual(atual, valor):
+            raise NaoDeu(f'{rotulo} ficou "{atual}" em vez de "{valor}"')
+    nome = quadro.locator('[id="inp:dsCotador"]').input_value()
+    print(f"  Comprador: {r['comprador']} - {nome}")
+    print(f"  Período: {r['periodo_inicio']} a {r['periodo_fim']} | Saída: Tela | Tipo: CSV")
+
+
+# ---- etapa completa ----
+
+
+def _foto(contexto: BrowserContext, pagina: Page) -> None:
+    if pagina.is_closed() or tela_de_login(contexto):
+        return
+    destino = PASTA / f"erro-mv_{datetime.now():%Y-%m-%d_%H%M%S}.png"
+    try:
+        pagina.screenshot(path=destino, timeout=8000)
+        print(f"  Foto da tela para mandar ao Claude: {destino.name}")
+    except Error:
+        pass
+
+
+def _a_mao(motivo: str, r, hospital: str) -> None:
+    print(
+        f"""
+  NÃO CONSEGUI SOZINHO: {motivo}.
+  Nada foi impresso. Termine na janela do MV, que eu continuo quando o arquivo baixar:
+   - Instituição no topo: {INSTITUICAO_MV[hospital]}
+   - Caminhão > {' > '.join(MENU[1:])}
+   - Saída: Tela | Tipo de Impressão: CSV | Comprador: {r['comprador']}
+   - Período: {r['periodo_inicio']} a {r['periodo_fim']}
+   - Clique em Imprimir."""
+    )
 
 
 def gerar_relatorio(contexto: BrowserContext, config: ConfigParser, hospital: str) -> tuple[Path, int]:
+    print("\n1) NO MV — não mexa na janela enquanto eu preencho")
     coletor = Coletor(contexto)
-    abrir_endereco(pagina_inicial(contexto), config["geral"]["url_mv"])
+    pagina = pagina_inicial(contexto)
     r = config["relatorio"]
-    print(
-        f"""
-1) NO MV (na janela que abriu)
-   - Entre com o seu login, se pedir. O script não lê nem guarda a senha.
-   - Confira no topo a instituição: {INSTITUICAO_MV[hospital]}
-   - Caminhão > Compras > Relatórios > Ordem de Compra > Ordem de Compra
-     (o código no rodapé deve ser R_ORD_COM_FOR)
-   - Saída: Tela | Tipo de Impressão: CSV | Comprador: {r['comprador']}
-   - Período: {r['periodo_inicio']} a {r['periodo_fim']}
-   - Clique em Imprimir.
-
-Esperando o relatório… (até 20 minutos)"""
-    )
-    arquivo, total = coletor.esperar(20)
+    abrir_endereco(pagina, config["geral"]["url_mv"])
+    _esperar_entrada(contexto, pagina)
+    resultado = None
+    try:
+        usuario = _conferir_instituicao(pagina, hospital)
+        quadro = _abrir_relatorio(contexto, pagina)
+        _preencher(quadro, r, usuario)
+        _conferir(quadro, r)
+        quadro.locator("button:visible").filter(has_text=re.compile(r"^\s*Imprimir\s*$")).first.click(timeout=10_000)
+        print("  Cliquei em Imprimir. Esperando o relatório…")
+        resultado = coletor.esperar(1, obrigatorio=False)
+        if not resultado:
+            print("  Ainda não chegou. Olhe se o MV mostrou algum aviso; continuo esperando (até 20 minutos).")
+            _foto(contexto, pagina)
+    except (NaoDeu, Error) as erro:
+        if pagina.is_closed():
+            raise Parar("a janela do navegador foi fechada antes do relatório ficar pronto.") from erro
+        motivo = str(erro) if isinstance(erro, NaoDeu) else f"o MV não respondeu a um clique ({str(erro).splitlines()[0]})"
+        _a_mao(motivo, r, hospital)
+        _foto(contexto, pagina)
+    arquivo, total = resultado or coletor.esperar(20)
     print(f"  Relatório pronto: {arquivo.name} ({total} OCs)")
     return arquivo, total

@@ -73,7 +73,7 @@ class Coletor:
         time.sleep(1.5)
         return arquivo if tamanho > 0 and arquivo.stat().st_size == tamanho else None
 
-    def esperar(self, minutos: float) -> tuple[Path, int]:
+    def esperar(self, minutos: float, obrigatorio: bool = True) -> tuple[Path, int] | None:
         limite = time.time() + minutos * 60
         while time.time() < limite:
             arquivo = self._da_janela() or self._da_pasta()
@@ -86,4 +86,6 @@ class Coletor:
             if not self.contexto.pages:
                 raise Parar("a janela do navegador foi fechada antes do relatório ficar pronto.")
             self.contexto.pages[0].wait_for_timeout(700)
+        if not obrigatorio:
+            return None
         raise Parar(f"O relatório não apareceu em {minutos:g} minutos. Nada foi importado.")
