@@ -134,17 +134,41 @@ def _pronto(quadro: Frame) -> None:
         raise NaoDeu("o MV ficou ocupado por mais de 1 minuto")
 
 
-def _digitar(quadro: Frame, campo_id: str, valor: str) -> None:
+def _tecla_a_tecla(campo: Locator, texto: str) -> None:
+    campo.press_sequentially(texto, delay=150)
+
+
+def _primeira_e_resto(campo: Locator, texto: str) -> None:
+    """Para quando o MV seleciona o campo depois da 1ª tecla e a seguinte apagaria a anterior."""
+    campo.press_sequentially(texto[0])
+    campo.page.wait_for_timeout(600)
+    campo.press("End")
+    campo.press_sequentially(texto[1:], delay=150)
+
+
+def _digitar(quadro: Frame, campo_id: str, rotulo: str, valor: str) -> None:
     campo = quadro.locator(f'[id="inp:{campo_id}"]')
-    for tentativa in (valor, re.sub(r"\D", "", valor)):  # a 2ª sem as barras, caso a máscara já as coloque
+    numeros = re.sub(r"\D", "", valor)
+    tentativas = [
+        (_tecla_a_tecla, valor),
+        (_primeira_e_resto, valor),
+        (_tecla_a_tecla, numeros),  # sem as barras, caso a máscara já as coloque
+        (lambda c, t: c.fill(t), valor),
+    ]
+    for escrever, texto in tentativas:
         campo.click(timeout=10_000)
-        campo.press("Control+A")
-        campo.press_sequentially(tentativa, delay=60)
+        _pronto(quadro)
+        quadro.page.wait_for_timeout(400)  # o MV ainda mexe no campo logo depois do clique
+        campo.evaluate("e => e.select()")
+        escrever(campo, texto)
+        quadro.page.wait_for_timeout(300)
+        if re.sub(r"\D", "", campo.input_value()) != numeros:
+            continue  # saiu errado: tenta de outro jeito sem sair do campo
         campo.press("Tab")
         _pronto(quadro)
         if campo.input_value() == valor:
             return
-    raise NaoDeu(f'o campo {campo_id} ficou com "{campo.input_value()}" em vez de "{valor}"')
+    raise NaoDeu(f'{rotulo} ficou com "{campo.input_value()}" em vez de "{valor}"')
 
 
 def _lista(quadro: Frame, rotulo: str) -> Locator:
@@ -162,7 +186,7 @@ def _escolher(quadro: Frame, rotulo: str, valor: str) -> None:
 
 
 def _preencher(quadro: Frame, r, usuario: str) -> None:
-    _digitar(quadro, "cdCotador", r["comprador"])
+    _digitar(quadro, "cdCotador", "Comprador", r["comprador"])
     nome = quadro.locator('[id="inp:dsCotador"]')
     if not _esperar_ate(quadro.page, lambda: _simples(nome.input_value()) not in ("", "TODOS"), 15):
         raise NaoDeu(f"o MV não mostrou o nome do comprador {r['comprador']}")
@@ -171,8 +195,8 @@ def _preencher(quadro: Frame, r, usuario: str) -> None:
         raise NaoDeu(f"o comprador {r['comprador']} é {comprador}, diferente de quem está logado no MV")
     _escolher(quadro, "Saída do Relatório", "Tela")
     _escolher(quadro, "Tipo de Impressão", "CSV")
-    _digitar(quadro, "dtInicial", r["periodo_inicio"])
-    _digitar(quadro, "dtFinal", r["periodo_fim"])
+    _digitar(quadro, "dtInicial", "Período de", r["periodo_inicio"])
+    _digitar(quadro, "dtFinal", "Período até", r["periodo_fim"])
 
 
 def _conferir(quadro: Frame, r) -> None:
