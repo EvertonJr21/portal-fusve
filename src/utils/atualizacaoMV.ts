@@ -13,10 +13,13 @@ export interface ConfigMV {
   /** AAAA-MM-DD (formato do input de data). */
   inicio: string
   fim: string
+  /** Horários da atualização automática, de segunda a sexta (HH:MM). */
+  horario1: string
+  horario2: string
 }
 
 /** Os mesmos valores do config.ini do programa. */
-export const CONFIG_MV_PADRAO: ConfigMV = { hospital: 'huv', comprador: '31', inicio: '2025-01-01', fim: '2027-12-31' }
+export const CONFIG_MV_PADRAO: ConfigMV = { hospital: 'huv', comprador: '31', inicio: '2025-01-01', fim: '2027-12-31', horario1: '09:00', horario2: '17:00' }
 
 export const CHAVE_CONFIG_MV = 'fusve:atualizacaoMV'
 
@@ -26,6 +29,8 @@ export function erroConfigMV(c: ConfigMV): string | null {
   if (!/^\d{1,6}$/.test(c.comprador)) return 'O código do comprador deve ter só números.'
   if (!/^\d{4}-\d{2}-\d{2}$/.test(c.inicio) || !/^\d{4}-\d{2}-\d{2}$/.test(c.fim)) return 'Preencha as duas datas do período.'
   if (c.inicio > c.fim) return 'O início do período deve ser antes do fim.'
+  if (![c.horario1, c.horario2].every((h) => /^([01]\d|2[0-3]):[0-5]\d$/.test(h))) return 'Preencha os dois horários.'
+  if (c.horario1 === c.horario2) return 'Os dois horários estão iguais.'
   return null
 }
 
@@ -41,8 +46,20 @@ export function lerConfigMV(texto: string | null): ConfigMV {
 
 /** Lido por `ferramentas/atualizar-ocs/ligacao.py` — mudou aqui, conferir lá. */
 export function linkAtualizarMV(c: ConfigMV): string {
-  const campos = new URLSearchParams({ hospital: HOSPITAIS[c.hospital].sigla, comprador: c.comprador, inicio: c.inicio, fim: c.fim })
-  return `fusve-ocs:atualizar?${campos}`
+  return `fusve-ocs:atualizar?${camposLink(c)}`
+}
+
+/** Abre a janela que pede o login do MV e agenda no Windows. */
+export function linkAgendarMV(c: ConfigMV): string {
+  const campos = camposLink(c)
+  campos.set('horarios', `${c.horario1},${c.horario2}`)
+  return `fusve-ocs:agendar?${campos}`
+}
+
+export const LINK_DESLIGAR_MV = 'fusve-ocs:desligar'
+
+function camposLink(c: ConfigMV): URLSearchParams {
+  return new URLSearchParams({ hospital: HOSPITAIS[c.hospital].sigla, comprador: c.comprador, inicio: c.inicio, fim: c.fim })
 }
 
 export function resumoConfigMV(c: ConfigMV): string {

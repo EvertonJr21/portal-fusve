@@ -3,6 +3,7 @@ import configparser
 import json
 import os
 import sys
+import threading
 from pathlib import Path
 
 from playwright.sync_api import BrowserContext, Error, Frame, Page, Playwright
@@ -22,12 +23,42 @@ def ler_config() -> configparser.ConfigParser:
     return config
 
 
+def pasta_dados() -> Path:
+    base = os.environ.get("LOCALAPPDATA")
+    pasta = (Path(base) if base else Path.home()) / "FUSVE-AtualizarOCs"
+    pasta.mkdir(parents=True, exist_ok=True)
+    return pasta
+
+
 def pasta_perfil() -> Path:
     """Perfil próprio do navegador: guarda os logins, separado do Chrome do dia a dia."""
     if os.environ.get("ATUALIZAR_OCS_PERFIL"):
         return Path(os.environ["ATUALIZAR_OCS_PERFIL"])
-    base = os.environ.get("LOCALAPPDATA")
-    return (Path(base) if base else Path.home()) / "FUSVE-AtualizarOCs" / "perfil"
+    return pasta_dados() / "perfil"
+
+
+_avisos: list[threading.Thread] = []
+
+
+def avisar(texto: str) -> None:
+    """Janela de aviso do Windows, por cima das outras, sem travar o programa."""
+    if sys.platform != "win32":
+        print(f"\nAVISO: {texto}")
+        return
+    import ctypes
+
+    icone_atencao, na_frente = 0x30, 0x50000
+    aviso = threading.Thread(
+        target=ctypes.windll.user32.MessageBoxW, args=(None, texto, "Atualizar OCs", icone_atencao | na_frente), daemon=True
+    )
+    aviso.start()
+    _avisos.append(aviso)
+
+
+def esperar_avisos(horas: float = 6) -> None:
+    """Mantém o aviso na tela até a pessoa ver, sem segurar a próxima execução para sempre."""
+    for aviso in _avisos:
+        aviso.join(horas * 3600)
 
 
 PASTA_NAVEGADOR = {"chrome": ("Google", "Chrome"), "msedge": ("Microsoft", "Edge")}

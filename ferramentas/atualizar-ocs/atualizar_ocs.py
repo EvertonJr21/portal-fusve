@@ -9,14 +9,16 @@ from mv import gerar_relatorio
 from portal import enviar
 
 
-def rodar(config: ConfigParser, hospital: str) -> None:
+def rodar(config: ConfigParser, hospital: str, sozinho: bool = False) -> None:
+    """`sozinho`: execução agendada — confirma a prévia sem alertas e não espera ninguém no fim."""
     print(f"ATUALIZAR OCs — {hospital}")
     with sync_playwright() as p:
         contexto = abrir_navegador(p)
-        arquivo, _ = gerar_relatorio(contexto, config, hospital)
-        enviar(contexto, config["geral"]["url_portal"], hospital, arquivo)
-        print("\nTerminou. Pode conferir a tela do portal.")
-        input("Aperte Enter aqui para fechar o navegador. ")
+        arquivo, _ = gerar_relatorio(contexto, config, hospital, sozinho)
+        enviar(contexto, config["geral"]["url_portal"], hospital, arquivo, sozinho)
+        print("\nTerminou." + ("" if sozinho else " Pode conferir a tela do portal."))
+        if not sozinho:
+            input("Aperte Enter aqui para fechar o navegador. ")
         contexto.close()
 
 

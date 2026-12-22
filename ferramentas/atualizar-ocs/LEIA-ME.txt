@@ -8,11 +8,21 @@ No dia a dia
   No portal, clique em "Atualizar pelo MV" (Compras > Importar relatórios). Na primeira vez
   o navegador pergunta se pode abrir o programa: aceite. Ou abra "3 - Atualizar OCs".
   - Ele abre o relatório no MV, preenche os filtros, confere e imprime. Não mexa na janela
-    enquanto isso. Se o MV pedir login, entre: o script não digita senha.
+    enquanto isso. Se o MV pedir login, entre. Ele só entra sozinho se você ligou o automático.
   - Depois envia ao portal e para na prévia. Quem clica em "Confirmar importação" é você.
   - Se algo no MV não bater, ele não imprime: mostra o motivo, tira uma foto (erro-mv_....png)
     e espera você gerar o relatório à mão.
   - O "2 - Gravar MV" só é preciso de novo se o MV mudar de tela.
+
+Automático (segunda a sexta)
+  Ligue e desligue em Compras > Atualização pelo MV, no portal.
+  - Ao ligar, você digita o login do MV nesta janela. O programa testa e guarda no Gerenciador
+    de Credenciais do Windows, só neste computador. O portal não recebe a senha.
+  - No horário, o computador precisa estar ligado e com você logado (pode estar bloqueado).
+    Se perder o horário, roda quando você entrar.
+  - Prévia sem alertas: confirma sozinho. Com alertas ou erro: não grava e mostra um aviso.
+  - Mudou a senha do MV? Ligue de novo.
+  - O que cada execução fez fica em FUSVE-AtualizarOCs\historico.
 
 Bom saber
   - A janela do Chrome é própria do script. Entre no MV e no portal nela uma vez.

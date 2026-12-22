@@ -8,17 +8,23 @@ import re
 import sys
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 PROTOCOLO = "fusve-ocs"
 PASTA = Path(__file__).resolve().parent
 
 
-def ler_link(link: str) -> dict[str, str]:
-    """Devolve hospital, comprador, periodo_inicio e periodo_fim (DD/MM/AAAA). Erro: ValueError em português."""
+def ler_link(link: str) -> tuple[str, dict[str, str]]:
+    """Devolve a ação e hospital, comprador, periodo_inicio e periodo_fim (DD/MM/AAAA).
+
+    Em "agendar" vem também "horarios" ("09:00,17:00"). Erro: ValueError em português.
+    """
     partes = urlsplit(link)
-    if partes.scheme != PROTOCOLO or partes.path.strip("/") != "atualizar":
+    acao = partes.path.strip("/")
+    if partes.scheme != PROTOCOLO or acao not in ("atualizar", "agendar", "desligar"):
         raise ValueError("o link que abriu este programa não é o do portal")
+    if acao == "desligar":
+        return acao, {}
     campos = parse_qs(partes.query)
 
     def campo(nome: str, formato: str) -> str:
@@ -36,12 +42,23 @@ def ler_link(link: str) -> dict[str, str]:
     inicio, fim = data("inicio"), data("fim")
     if inicio > fim:
         raise ValueError("o início do período é depois do fim")
-    return {
+    escolhas = {
         "hospital": campo("hospital", "HUV|HMK"),
         "comprador": campo("comprador", r"\d{1,6}"),
         "periodo_inicio": f"{inicio:%d/%m/%Y}",
         "periodo_fim": f"{fim:%d/%m/%Y}",
     }
+    if acao == "agendar":
+        hora = r"([01]\d|2[0-3]):[0-5]\d"
+        escolhas["horarios"] = campo("horarios", f"{hora}(,{hora}){{0,3}}")
+    return acao, escolhas
+
+
+def link_atualizar(link_agendar: str) -> str:
+    """O mesmo link, com a ação que o agendamento executa e sem os horários."""
+    partes = urlsplit(link_agendar)
+    campos = {k: v[0] for k, v in parse_qs(partes.query).items() if k in ("hospital", "comprador", "inicio", "fim")}
+    return f"{PROTOCOLO}:atualizar?{urlencode(campos)}"
 
 
 def registrar() -> None:

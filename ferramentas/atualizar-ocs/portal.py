@@ -1,13 +1,14 @@
 """Etapa do portal: seleciona o hospital, envia o CSV e para na prévia.
 
-Quem confirma é a pessoa — este arquivo nunca clica em "Confirmar importação".
+Quem confirma é a pessoa. A exceção é a execução agendada, que ela autorizou: sem nenhum alerta na
+prévia, confirma sozinha; com alerta, espera a pessoa como sempre.
 """
 import re
 from pathlib import Path
 
 from playwright.sync_api import BrowserContext, Locator, Page, TimeoutError as Esgotou
 
-from comum import Parar, abrir_endereco, pede_senha
+from comum import Parar, abrir_endereco, avisar, pede_senha
 
 PREVIA = "Prévia da importação"
 
@@ -49,11 +50,18 @@ def _numeros(previa: Locator) -> list[tuple[int, str]]:
     return [(int(re.sub(r"\D", "", n) or 0), rotulo.strip()) for n, rotulo in textos]
 
 
+def previa_sem_alertas(numeros: list[tuple[int, str]]) -> bool:
+    """Só vale se a prévia tiver o formato conhecido: novas, atualizações, sem mudança, outro hospital, inválidas."""
+    if len(numeros) != 5 or "outro hospital" not in numeros[3][1] or "inválido" not in numeros[4][1]:
+        return False
+    return numeros[3][0] == 0 and numeros[4][0] == 0
+
+
 def _log(pagina: Page) -> list[str]:
     return pagina.locator("div.max-h-96.font-mono > div").all_inner_texts()
 
 
-def enviar(contexto: BrowserContext, url: str, hospital: str, arquivo: Path) -> None:
+def enviar(contexto: BrowserContext, url: str, hospital: str, arquivo: Path, sozinho: bool = False) -> None:
     print(f"\n2) NO PORTAL — enviando para o {hospital}")
     pagina = _abrir(contexto, url)
     pagina.bring_to_front()
@@ -92,12 +100,26 @@ def enviar(contexto: BrowserContext, url: str, hospital: str, arquivo: Path) -> 
     if alertas:
         print(f"\n  ATENÇÃO: {' e '.join(alertas)}. Confira antes de confirmar.")
     painel.scroll_into_view_if_needed()
-    print("\n  Confira na janela do portal e clique em Confirmar importação (ou Cancelar).")
 
-    # Sem prazo: a decisão é da pessoa.
-    painel.wait_for(state="hidden", timeout=0)
+    if sozinho and previa_sem_alertas(numeros):
+        print("\n  Sem alertas: confirmando a importação.")
+        painel.get_by_role("button", name="Confirmar importação", exact=True).click(timeout=15_000)
+        prazo = 20 * 60_000
+    else:
+        print("\n  Confira na janela do portal e clique em Confirmar importação (ou Cancelar).")
+        prazo = 0  # sem prazo: a decisão é da pessoa
+        if sozinho:
+            prazo = 5 * 3_600_000
+            avisar("A atualização das OCs precisa de você: a prévia tem alertas.\n\nConfira na janela do portal e confirme ou cancele.")
+    try:
+        painel.wait_for(state="hidden", timeout=prazo)
+    except Esgotou as erro:
+        raise Parar("Ninguém confirmou a prévia, que tinha alertas. Nada foi gravado.") from erro
     fim = pagina.locator("div.font-mono > div").filter(has_text=re.compile(r"^─")).last
-    fim.or_(falhou).first.wait_for(timeout=0)
+    try:
+        fim.or_(falhou).first.wait_for(timeout=prazo)
+    except Esgotou as erro:
+        raise Parar("A importação começou, mas não vi o fim. Confira as OCs no portal.") from erro
     _mostrar_log(pagina)
     if falhou.is_visible():
         raise Parar("A importação deu erro. Veja o log acima.")

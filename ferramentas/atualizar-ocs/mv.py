@@ -9,10 +9,13 @@ import unicodedata
 from configparser import ConfigParser
 from datetime import datetime
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from playwright.sync_api import BrowserContext, Error, Frame, Locator, Page
 
+import cofre
 from comum import INSTITUICAO_MV, PASTA, Parar, abrir_endereco, pagina_inicial, tela_de_login
+from entrar_mv import NaoEntrou, Recusado, anotar_tela, entrar
 from relatorio import Coletor
 
 # O item é "Em Aberto por Fornecedor / Estoque": é ele que abre o R_ORD_COM_FOR.
@@ -57,10 +60,53 @@ def _esperar_ate(pagina: Page, condicao, segundos: float) -> bool:
 # ---- entrada e instituição ----
 
 
-def _esperar_entrada(contexto: BrowserContext, pagina: Page) -> None:
-    menu = pagina.locator(f'a[role=menuitem][title="{MENU[0]}"]').first
-    if _esperar_ate(pagina, menu.is_visible, 15):
+def _menu(pagina: Page) -> Locator:
+    return pagina.locator(f'a[role=menuitem][title="{MENU[0]}"]').first
+
+
+def testar_login(contexto: BrowserContext, config: ConfigParser, instituicao: str, login: tuple[str, str]) -> None:
+    """Sai do MV e entra de novo com o login informado. Para se não funcionar."""
+    pagina = pagina_inicial(contexto)
+    url = config["geral"]["url_mv"]
+    abrir_endereco(pagina, url)
+    pagina.evaluate("() => { try { localStorage.clear(); sessionStorage.clear() } catch {} }")
+    contexto.clear_cookies(domain=re.compile(r"(^|\.)" + re.escape(re.sub(r"^[^.]+\.", "", urlsplit(url).hostname or ""))))
+    abrir_endereco(pagina, url)
+    if not _esperar_ate(pagina, lambda: tela_de_login(contexto), 60):
+        raise Parar(f"O MV não mostrou a tela de login. Nada foi ligado. Mande ao Claude o arquivo {anotar_tela(contexto)}.")
+    try:
+        entrar(contexto, url, instituicao, login, _menu(pagina).is_visible)
+    except Recusado as erro:
+        raise Parar(f"{erro}. Nada foi ligado e a senha não ficou guardada. Confira e tente de novo.") from erro
+    except NaoEntrou as erro:
+        raise Parar(f"{erro}. Nada foi ligado e a senha não ficou guardada.\nMande ao Claude o arquivo {anotar_tela(contexto)}, da pasta do programa.") from erro
+
+
+def _entrar_com_login_guardado(contexto: BrowserContext, pagina: Page, url: str, instituicao: str) -> bool:
+    login = cofre.ler()
+    if not login:
+        return False
+    print("  O MV pediu login. Entrando com o login guardado neste computador…")
+    try:
+        entrar(contexto, url, instituicao, login, _menu(pagina).is_visible)
+    except Recusado as erro:
+        cofre.marcar_recusado()
+        print(f"  {erro}. Não vou tentar de novo com essa senha.")
+        return False
+    except NaoEntrou as erro:
+        print(f"  {erro}.")
+        return False
+    return True
+
+
+def _esperar_entrada(contexto: BrowserContext, pagina: Page, url: str, hospital: str, sozinho: bool) -> None:
+    menu = _menu(pagina)
+    if _esperar_ate(pagina, lambda: menu.is_visible() or tela_de_login(contexto), 30) and menu.is_visible():
         return
+    if tela_de_login(contexto) and _entrar_com_login_guardado(contexto, pagina, url, INSTITUICAO_MV[hospital]):
+        return
+    if sozinho and cofre.recusado():
+        raise Parar("O MV não aceitou o login guardado. Se você mudou a senha, ligue de novo a atualização automática pelo portal. Nada foi importado.")
     if tela_de_login(contexto):
         print("  Entre no MV com o seu login, na janela que abriu. O script não lê nem guarda a senha.")
     else:
@@ -244,13 +290,13 @@ def _a_mao(motivo: str, r, hospital: str) -> None:
     )
 
 
-def gerar_relatorio(contexto: BrowserContext, config: ConfigParser, hospital: str) -> tuple[Path, int]:
+def gerar_relatorio(contexto: BrowserContext, config: ConfigParser, hospital: str, sozinho: bool = False) -> tuple[Path, int]:
     print("\n1) NO MV — não mexa na janela enquanto eu preencho")
     coletor = Coletor(contexto)
     pagina = pagina_inicial(contexto)
     r = config["relatorio"]
     abrir_endereco(pagina, config["geral"]["url_mv"])
-    _esperar_entrada(contexto, pagina)
+    _esperar_entrada(contexto, pagina, config["geral"]["url_mv"], hospital, sozinho)
     resultado = None
     try:
         usuario = _conferir_instituicao(pagina, hospital)
@@ -267,6 +313,9 @@ def gerar_relatorio(contexto: BrowserContext, config: ConfigParser, hospital: st
         if pagina.is_closed():
             raise Parar("a janela do navegador foi fechada antes do relatório ficar pronto.") from erro
         motivo = str(erro) if isinstance(erro, NaoDeu) else f"o MV não respondeu a um clique ({str(erro).splitlines()[0]})"
+        if sozinho:
+            _foto(contexto, pagina)
+            raise Parar(f"No MV: {motivo}. Nada foi impresso nem importado.") from erro
         _a_mao(motivo, r, hospital)
         _foto(contexto, pagina)
     arquivo, total = resultado or coletor.esperar(20)
