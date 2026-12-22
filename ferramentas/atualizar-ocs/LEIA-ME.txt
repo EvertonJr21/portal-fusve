@@ -5,7 +5,8 @@ Uma vez só
   2. Abra "1 - Instalar". Se faltar o Python, ele diz onde baixar.
 
 No dia a dia
-  Abra "3 - Atualizar OCs".
+  No portal, clique em "Atualizar pelo MV" (Compras > Importar relatórios). Na primeira vez
+  o navegador pergunta se pode abrir o programa: aceite. Ou abra "3 - Atualizar OCs".
   - Ele abre o relatório no MV, preenche os filtros, confere e imprime. Não mexa na janela
     enquanto isso. Se o MV pedir login, entre: o script não digita senha.
   - Depois envia ao portal e para na prévia. Quem clica em "Confirmar importação" é você.
@@ -18,4 +19,6 @@ Bom saber
   - Os logins ficam no seu usuário do Windows, em FUSVE-AtualizarOCs. Não use em
     computador compartilhado. Para sair de tudo, apague essa pasta.
   - Os ajustes de chrome://flags do seu Chrome são copiados sozinhos a cada abertura.
-  - Hospital, comprador e período ficam no config.ini.
+  - Pelo botão do portal, valem o hospital, o comprador e o período da tela "Atualização
+    pelo MV". Pelo "3 - Atualizar OCs", valem os do config.ini.
+  - Se mudar esta pasta de lugar, abra o "1 - Instalar" de novo.

@@ -1,7 +1,9 @@
 import { AlertTriangle, CornerDownRight, Files, FileText, Info, Loader2, XCircle } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { textoErro } from '@/utils/erro'
+import { BotaoAtualizarMV } from '@/components/ocs/BotaoAtualizarMV'
 import { UploadCard, type UploadStatus } from '@/components/ocs/UploadCard'
 import { Button } from '@/components/ui/Button'
 import { useHospital } from '@/hooks/useHospital'
@@ -535,6 +537,13 @@ export default function Importar() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Importar</h1>
         <p className="text-sm text-slate-500">Relatórios do SoulMV — CSV de OCs/Solicitações e Acompanhamento (PDF ou planilha)</p>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border border-slate-200 bg-white px-4 py-3">
+        <BotaoAtualizarMV />
+        <Link to="/ocs/atualizacao-mv" className="text-sm font-medium text-blue-700 hover:underline">
+          Configurar
+        </Link>
       </div>
 
       {erroLista && (

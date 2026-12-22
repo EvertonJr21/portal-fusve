@@ -53,6 +53,7 @@ const Exportar = lazy(() => import('@/pages/ocs/Exportar'))
 const FornecedorDetalhe = lazy(() => import('@/pages/ocs/FornecedorDetalhe'))
 const Fornecedores = lazy(() => import('@/pages/ocs/Fornecedores'))
 const Importar = lazy(() => import('@/pages/ocs/Importar'))
+const AtualizacaoMV = lazy(() => import('@/pages/ocs/AtualizacaoMV'))
 const Metricas = lazy(() => import('@/pages/ocs/Metricas'))
 const OrdensDeCompra = lazy(() => import('@/pages/ocs/OrdensDeCompra'))
 const OCDetalhe = lazy(() => import('@/pages/ocs/OCDetalhe'))
@@ -169,6 +170,7 @@ export default function App() {
             <Route path="causas" element={<Navigate to="/ocs/ordens" replace />} />
             <Route path="metricas" element={<Metricas />} />
             <Route path="importar" element={<Importar />} />
+            <Route path="atualizacao-mv" element={<AtualizacaoMV />} />
             <Route path="exportar" element={<Exportar />} />
           </Route>
 

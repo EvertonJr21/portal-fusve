@@ -1,7 +1,7 @@
 {
   "functions": {
     "api/*.py": {
-      "excludeFiles": "{node_modules,src,public,dist,docs,scripts,supabase,tests,api/tests}/**"
+      "excludeFiles": "{node_modules,ferramentas,src,public,dist,docs,scripts,supabase,tests,api/tests}/**"
     }
   },
   "rewrites": [

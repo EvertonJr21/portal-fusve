@@ -71,6 +71,7 @@ export const NAV_MODULOS: ModuloNav[] = [
         titulo: 'Dados',
         paginas: [
           { to: '/ocs/importar', rotulo: 'Importar relatórios' },
+          { to: '/ocs/atualizacao-mv', rotulo: 'Atualização pelo MV', semHospital: true },
           { to: '/ocs/exportar', rotulo: 'Exportar' },
         ],
       },

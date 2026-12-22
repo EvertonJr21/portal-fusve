@@ -9,8 +9,10 @@ if not defined PY goto sempython
 echo Instalando. Leva cerca de 1 minuto...
 %PY% -m venv ".venv" || goto erro
 ".venv\Scripts\python.exe" -m pip install --disable-pip-version-check -q -r requirements.txt || goto erro
+".venv\Scripts\python.exe" ligacao.py
 echo.
-echo Instalado. Agora abra "2 - Gravar MV".
+echo Instalado. No portal: Compras, Atualizacao pelo MV, botao "Atualizar pelo MV".
+echo Se preferir, abra o "3 - Atualizar OCs" desta pasta.
 pause
 exit /b 0
 :sempython
