@@ -31,6 +31,12 @@
   --color-status-purple: #6d28d9;
   --color-status-purple-bg: #f5f3ff;
 
+  /* Gráficos (item 147) — validados pra daltonismo e contraste nos dois temas.
+     Azul = no prazo / série principal, vermelho = atraso, dourado = entrega fracionada. */
+  --color-grafico-azul: #2f6fb8;
+  --color-grafico-vermelho: #c0392b;
+  --color-grafico-dourado: #c98500;
+
   /* Sombras em camadas — mais suaves que o default do Tailwind, dão profundidade sem pesar. */
   --shadow-soft-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 1px rgba(15, 23, 42, 0.03);
   --shadow-soft-md: 0 4px 10px -2px rgba(15, 23, 42, 0.07), 0 2px 4px -2px rgba(15, 23, 42, 0.05);
@@ -129,6 +135,9 @@
   --color-status-blue-bg: #16264a;
   --color-status-purple: #c0aaff;
   --color-status-purple-bg: #251d47;
+  --color-grafico-azul: #4f8be0;
+  --color-grafico-vermelho: #d8402f;
+  --color-grafico-dourado: #b8942a;
   --shadow-soft-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
   --shadow-soft-md: 0 4px 10px -2px rgba(0, 0, 0, 0.5);
   --shadow-soft-lg: 0 12px 28px -6px rgba(0, 0, 0, 0.6);

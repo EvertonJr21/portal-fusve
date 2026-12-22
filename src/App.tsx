@@ -58,7 +58,6 @@ const Metricas = lazy(() => import('@/pages/ocs/Metricas'))
 const OrdensDeCompra = lazy(() => import('@/pages/ocs/OrdensDeCompra'))
 const OCDetalhe = lazy(() => import('@/pages/ocs/OCDetalhe'))
 const SolicitacaoDetalhe = lazy(() => import('@/pages/ocs/SolicitacaoDetalhe'))
-const RankingFornecedores = lazy(() => import('@/pages/ocs/RankingFornecedores'))
 const Solicitacoes = lazy(() => import('@/pages/ocs/Solicitacoes'))
 const Modulos = lazy(() => import('@/pages/Modulos'))
 const Calendario = lazy(() => import('@/pages/opmes/Calendario'))
@@ -162,7 +161,7 @@ export default function App() {
             <Route path="solicitacoes" element={<Solicitacoes />} />
             <Route path="solicitacoes/:solId" element={<SolicitacaoDetalhe />} />
             <Route path="fornecedores" element={<Navigate to="/ocs/ordens" replace />} />
-            <Route path="ranking" element={<RankingFornecedores />} />
+            <Route path="ranking" element={<Navigate to="/ocs/metricas?aba=fornecedores" replace />} />
             <Route path="ranking/:fornecedorId" element={<RedirecionaFornecedor />} />
             <Route path="fornecedores/:fornecedorId" element={<FornecedorDetalhe />} />
             <Route path="cadastro-fornecedores" element={<Fornecedores />} />

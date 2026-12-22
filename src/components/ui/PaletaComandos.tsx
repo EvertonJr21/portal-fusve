@@ -108,7 +108,7 @@ function Paleta({ onFechar }: { onFechar: () => void }) {
             ir('Importar relatórios do MV', '/ocs/importar'),
             ir('Exportar', '/ocs/exportar'),
             ir('Desempenho de Entrega', '/ocs/metricas'),
-            ir('Ranking de Fornecedores', '/ocs/ranking'),
+            ir('Desempenho por fornecedor (notas A a D)', '/ocs/metricas?aba=fornecedores'),
             ir('Cadastro de Fornecedores', '/ocs/cadastro-fornecedores'),
           ]
         : []),

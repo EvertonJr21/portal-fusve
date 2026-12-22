@@ -66,6 +66,7 @@ export function toOC(row: OCRow): OC {
     motivoAtraso: row.motivo_atraso,
     ultimaMovimentacao: deColunaDate(row.ultima_movimentacao_date),
     previsaoDescumprida: row.previsao_descumprida ?? false,
+    ownerId: row.owner_id,
   }
 }
 

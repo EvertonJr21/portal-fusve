@@ -62,7 +62,6 @@ export const NAV_MODULOS: ModuloNav[] = [
       {
         titulo: 'Fornecedores',
         paginas: [
-          { to: '/ocs/ranking', rotulo: 'Ranking de fornecedores' },
           { to: '/ocs/cadastro-fornecedores', rotulo: 'Cadastro de fornecedores', tambem: '/ocs/fornecedores/' },
         ],
       },

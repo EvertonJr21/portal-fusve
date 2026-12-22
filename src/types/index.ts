@@ -41,6 +41,8 @@ export interface OC {
   motivoAtraso: string | null
   ultimaMovimentacao: string | null
   previsaoDescumprida: boolean
+  /** Conta de quem cadastrou/importou — só leitura (o banco preenche); serve pro admin separar por comprador. */
+  ownerId?: string | null
 }
 
 export interface Solicitacao {
