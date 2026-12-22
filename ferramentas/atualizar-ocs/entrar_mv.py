@@ -7,8 +7,9 @@ from urllib.parse import urlsplit
 from playwright.sync_api import BrowserContext, Error, Frame, Locator
 
 from comum import PASTA, pede_senha
+from instituicao import clicar_botao, escolher, escolher_e_confirmar
 
-BOTAO = re.compile(r"^\s*(entrar|acessar|login|logar|conectar|ok|confirmar)\s*$", re.IGNORECASE)
+BOTAO = re.compile(r"^\s*(entrar|acessar|login|logar|conectar|ok|confirmar|iniciar sess[aã]o)\s*$", re.IGNORECASE)
 CAMPOS = (
     "input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=submit]):not([type=button]):not([type=image]):visible"
 )
@@ -43,13 +44,18 @@ def _campos(quadro: Frame) -> tuple[Locator, Locator]:
     return campos.nth(i - 1), campos.nth(i)
 
 
-def _escolher_empresa(quadro: Frame, instituicao: str) -> None:
-    """Se o login pedir a empresa numa lista, escolhe o hospital certo."""
-    for lista in quadro.locator("select:visible").all():
-        nomes = lista.locator("option").all_inner_texts()
-        certo = [n for n in nomes if instituicao.upper() in " ".join(n.upper().split())]
-        if len(certo) == 1:
-            lista.select_option(label=certo[0].strip())
+def _escrever(campo: Locator, texto: str) -> None:
+    """Escreve e confere, porque o MV às vezes mexe no campo logo depois do clique."""
+    for escrever in (campo.fill, lambda t: campo.press_sequentially(t, delay=120)):
+        campo.click(timeout=10_000)
+        campo.page.wait_for_timeout(400)
+        campo.fill("")
+        escrever(texto)
+        campo.press("Tab")
+        campo.page.wait_for_timeout(600)
+        if re.sub(r"\W", "", campo.input_value()) == re.sub(r"\W", "", texto):  # o campo pode pôr pontos no CPF
+            return
+    raise NaoEntrou("o MV não aceitou a digitação na tela de login")
 
 
 def entrar(contexto: BrowserContext, url_mv: str, instituicao: str, login: tuple[str, str], entrou) -> None:
@@ -62,28 +68,25 @@ def entrar(contexto: BrowserContext, url_mv: str, instituicao: str, login: tuple
     pagina = quadro.page
     try:
         usuario, senha = _campos(quadro)
-        usuario.fill(login[0], timeout=10_000)
-        usuario.press("Tab")
-        pagina.wait_for_timeout(1000)
-        senha.fill(login[1], timeout=10_000)
+        _escrever(usuario, login[0])
+        _escrever(senha, login[1])
         pagina.wait_for_timeout(1500)  # a lista de empresas pode chegar depois do usuário
-        _escolher_empresa(quadro, instituicao)
-        botao = quadro.locator("button:visible, input[type=submit]:visible, input[type=button]:visible, a[role=button]:visible")
-        rotulos = botao.evaluate_all("els => els.map(e => e.innerText || e.value || e.title || '')")
-        certos = [i for i, r in enumerate(rotulos) if BOTAO.match(r)]
-        if certos:
-            botao.nth(certos[0]).click(timeout=10_000)
-        else:
+        escolher(quadro, instituicao)
+        if not clicar_botao(quadro, BOTAO):
             senha.press("Enter")
     except Error:
         # O texto do erro do navegador pode trazer o que foi digitado: não repassa.
         raise NaoEntrou("a tela de login do MV não respondeu") from None
 
-    limite = time.time() + 60
+    limite, escolhas = time.time() + 90, 0
     while time.time() < limite:
         if entrou():
             return
-        pagina.wait_for_timeout(500)
+        pagina.wait_for_timeout(1000)
+        # Alguns MVs perguntam o hospital numa tela depois da senha.
+        if escolhas < 3 and not _quadro_login(contexto) and not entrou() and escolher_e_confirmar(contexto, instituicao):
+            escolhas += 1
+            pagina.wait_for_timeout(3000)
     if _quadro_login(contexto):
         raise Recusado("o MV não aceitou o usuário ou a senha")
     raise NaoEntrou("entrei no login, mas o menu do MV não apareceu")
@@ -98,7 +101,7 @@ def anotar_tela(contexto: BrowserContext) -> str:
             linhas.append(f"QUADRO {partes.scheme}://{partes.netloc}{partes.path}")
             try:
                 linhas += quadro.evaluate(
-                    """() => [...document.querySelectorAll('input,select,button,label,a[role=button],[role=combobox],[role=alert]')]
+                    """() => [...document.querySelectorAll('input,select,button,label,a,li,[role=combobox],[role=option],[role=alert]')]
                       .filter(e => e.offsetParent)
                       .map(e => [e.tagName, e.type, e.id, e.name, e.className, e.placeholder, e.getAttribute('aria-label'),
                         ['INPUT','SELECT'].includes(e.tagName) ? '' : (e.innerText || '').trim().slice(0, 60)].join(' | '))"""

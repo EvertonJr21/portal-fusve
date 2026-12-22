@@ -1,9 +1,10 @@
 """Login do MV guardado no Gerenciador de Credenciais do Windows, só neste usuário e neste computador.
 
-A senha é digitada pela pessoa nesta janela (agenda.py). Nunca vai para o portal, para o config.ini,
+A senha é digitada pela pessoa na janela do programa. Nunca vai para o portal, para o config.ini,
 para o histórico nem para as mensagens.
 """
 import json
+from getpass import getpass
 
 from comum import Parar, pasta_dados
 
@@ -20,6 +21,15 @@ def _keyring():
 
 def _marca_recusa():
     return pasta_dados() / "login-recusado"
+
+
+def pedir() -> tuple[str, str] | None:
+    """Pede o login à pessoa. None se ela desistir."""
+    _keyring()  # sem ele não dá para guardar: avisa antes de pedir a senha
+    print("  Fica guardado no Gerenciador de Credenciais do Windows, só neste computador. O portal não recebe.")
+    usuario = input("  Usuário do MV: ").strip()
+    senha = getpass("  Senha do MV (não aparece enquanto você digita): ") if usuario else ""
+    return (usuario, senha) if senha else None
 
 
 def ler() -> tuple[str, str] | None:

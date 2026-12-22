@@ -48,7 +48,7 @@ export default function AtualizacaoMV() {
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">Atualização pelo MV</h1>
         <p className="mt-1 text-sm text-slate-500">
-          Um programa neste computador abre o MV, preenche os filtros, gera o relatório de OCs e envia ao portal. A importação só é gravada depois que você
+          Um programa neste computador entra no MV, escolhe o hospital configurado, preenche os filtros, gera o relatório de OCs e envia ao portal. A importação só é gravada depois que você
           confere a prévia e confirma, a não ser no automático.
         </p>
       </div>
@@ -131,8 +131,7 @@ export default function AtualizacaoMV() {
           </p>
         )}
         <p className="text-sm text-slate-500">
-          Ao ligar, a janela do programa pede seu login do MV, testa e guarda no Gerenciador de Credenciais do Windows, só neste computador. O portal não recebe
-          a senha. No horário, o computador precisa estar ligado e com você logado no Windows. Mudou alguma configuração acima ou a senha do MV? Ligue de novo.
+          Ao ligar, a janela do programa pede e testa seu login do MV. No horário, o computador precisa estar ligado e com você logado no Windows. Mudou alguma configuração acima ou a senha do MV? Ligue de novo.
         </p>
       </section>
 
@@ -142,8 +141,11 @@ export default function AtualizacaoMV() {
           <li>Baixe o programa e extraia o .zip numa pasta fixa, como Documentos.</li>
           <li>Abra “1 - Instalar” e espere terminar. Precisa ser Windows, com Chrome ou Edge.</li>
           <li>Volte aqui e clique em “Atualizar pelo MV”. Quando o navegador perguntar, permita abrir o programa.</li>
-          <li>Na primeira vez, entre no MV e no portal na janela que o programa abrir.</li>
+          <li>Na primeira vez, digite seu login do MV na janela preta e entre no portal na janela do Chrome.</li>
         </ol>
+        <p className="text-sm text-slate-500">
+          O login do MV fica no Gerenciador de Credenciais do Windows, só neste computador. O portal não recebe a senha. Para apagar, use “Desligar”.
+        </p>
         <div>
           <Button variant="outline" loading={baixando} disabled={alterado} onClick={baixar}>
             {!baixando && <Download className="h-4 w-4" aria-hidden="true" />}

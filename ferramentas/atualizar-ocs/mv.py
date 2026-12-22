@@ -4,8 +4,6 @@ Os caminhos vêm da gravação feita com "2 - Gravar MV.bat" (22/12/2026). Se o 
 bater, o script não imprime: mostra o que falta e espera a pessoa gerar o relatório à mão.
 """
 import re
-import time
-import unicodedata
 from configparser import ConfigParser
 from datetime import datetime
 from pathlib import Path
@@ -14,8 +12,9 @@ from urllib.parse import urlsplit
 from playwright.sync_api import BrowserContext, Error, Frame, Locator, Page
 
 import cofre
-from comum import INSTITUICAO_MV, PASTA, Parar, abrir_endereco, pagina_inicial, tela_de_login
+from comum import INSTITUICAO_MV, PASTA, Parar, abrir_endereco, esperar_ate, pagina_inicial, simples, tela_de_login, texto_do_quadro
 from entrar_mv import NaoEntrou, Recusado, anotar_tela, entrar
+from instituicao import instituicao_atual, trocar
 from relatorio import Coletor
 
 # O item é "Em Aberto por Fornecedor / Estoque": é ele que abre o R_ORD_COM_FOR.
@@ -29,32 +28,7 @@ class NaoDeu(Exception):
 
 
 def _igual(a: str, b: str) -> bool:
-    return _simples(a) == _simples(b)
-
-
-def _simples(texto: str) -> str:
-    sem_acento = unicodedata.normalize("NFD", texto or "")
-    return " ".join("".join(c for c in sem_acento if unicodedata.category(c) != "Mn").upper().split())
-
-
-def _texto(quadro: Frame) -> str:
-    try:
-        return quadro.evaluate("() => document.body?.innerText ?? ''")
-    except Error:
-        return ""
-
-
-def _esperar_ate(pagina: Page, condicao, segundos: float) -> bool:
-    limite = time.time() + segundos
-    while time.time() < limite:
-        try:
-            if condicao():
-                return True
-        except Error as erro:
-            if pagina.is_closed():
-                raise Parar("a janela do navegador foi fechada antes do relatório ficar pronto.") from erro
-        pagina.wait_for_timeout(250)
-    return False
+    return simples(a) == simples(b)
 
 
 # ---- entrada e instituição ----
@@ -64,22 +38,27 @@ def _menu(pagina: Page) -> Locator:
     return pagina.locator(f'a[role=menuitem][title="{MENU[0]}"]').first
 
 
-def testar_login(contexto: BrowserContext, config: ConfigParser, instituicao: str, login: tuple[str, str]) -> None:
-    """Sai do MV e entra de novo com o login informado. Para se não funcionar."""
-    pagina = pagina_inicial(contexto)
-    url = config["geral"]["url_mv"]
+def _sair(contexto: BrowserContext, pagina: Page, url: str) -> bool:
+    """Encerra a sessão do MV nesta janela. Diz se a tela de login apareceu."""
     abrir_endereco(pagina, url)
     pagina.evaluate("() => { try { localStorage.clear(); sessionStorage.clear() } catch {} }")
     contexto.clear_cookies(domain=re.compile(r"(^|\.)" + re.escape(re.sub(r"^[^.]+\.", "", urlsplit(url).hostname or ""))))
     abrir_endereco(pagina, url)
-    if not _esperar_ate(pagina, lambda: tela_de_login(contexto), 60):
-        raise Parar(f"O MV não mostrou a tela de login. Nada foi ligado. Mande ao Claude o arquivo {anotar_tela(contexto)}.")
+    return esperar_ate(pagina, lambda: tela_de_login(contexto), 60)
+
+
+def testar_login(contexto: BrowserContext, config: ConfigParser, instituicao: str, login: tuple[str, str]) -> None:
+    """Sai do MV e entra de novo com o login informado. Para se não funcionar."""
+    pagina = pagina_inicial(contexto)
+    url = config["geral"]["url_mv"]
+    if not _sair(contexto, pagina, url):
+        raise Parar(f"O MV não mostrou a tela de login. A senha não ficou guardada. Mande ao Claude o arquivo {anotar_tela(contexto)}.")
     try:
         entrar(contexto, url, instituicao, login, _menu(pagina).is_visible)
     except Recusado as erro:
-        raise Parar(f"{erro}. Nada foi ligado e a senha não ficou guardada. Confira e tente de novo.") from erro
+        raise Parar(f"{erro}. A senha não ficou guardada. Confira e tente de novo.") from erro
     except NaoEntrou as erro:
-        raise Parar(f"{erro}. Nada foi ligado e a senha não ficou guardada.\nMande ao Claude o arquivo {anotar_tela(contexto)}, da pasta do programa.") from erro
+        raise Parar(f"{erro}. A senha não ficou guardada.\nMande ao Claude o arquivo {anotar_tela(contexto)}, da pasta do programa.") from erro
 
 
 def _entrar_com_login_guardado(contexto: BrowserContext, pagina: Page, url: str, instituicao: str) -> bool:
@@ -101,39 +80,52 @@ def _entrar_com_login_guardado(contexto: BrowserContext, pagina: Page, url: str,
 
 def _esperar_entrada(contexto: BrowserContext, pagina: Page, url: str, hospital: str, sozinho: bool) -> None:
     menu = _menu(pagina)
-    if _esperar_ate(pagina, lambda: menu.is_visible() or tela_de_login(contexto), 30) and menu.is_visible():
+    if esperar_ate(pagina, lambda: menu.is_visible() or tela_de_login(contexto), 30) and menu.is_visible():
         return
     if tela_de_login(contexto) and _entrar_com_login_guardado(contexto, pagina, url, INSTITUICAO_MV[hospital]):
         return
     if sozinho and cofre.recusado():
         raise Parar("O MV não aceitou o login guardado. Se você mudou a senha, ligue de novo a atualização automática pelo portal. Nada foi importado.")
     if tela_de_login(contexto):
-        print("  Entre no MV com o seu login, na janela que abriu. O script não lê nem guarda a senha.")
+        print("  Entre no MV com o seu login, na janela que abriu. Eu espero.")
     else:
         print("  O menu do MV ainda não apareceu. Se ele pedir login, entre na janela que abriu. Eu espero.")
-    if not _esperar_ate(pagina, menu.is_visible, 600):
+    if not esperar_ate(pagina, menu.is_visible, 600):
         raise Parar("O MV não abriu em 10 minutos. Nada foi gerado.")
 
 
-def _conferir_instituicao(pagina: Page, hospital: str) -> str:
-    """Para tudo se o MV estiver em outro hospital. Devolve o nome de quem está logado."""
-    certa = INSTITUICAO_MV[hospital]
-    achado: list[re.Match] = []
-
-    def topo() -> bool:
-        for instituicao in INSTITUICAO_MV.values():
-            m = re.search(rf"{re.escape(_simples(instituicao))}\s*\|\s*([^|]*)", _simples(_texto(pagina.main_frame)))
-            if m:
-                achado[:] = [m]
-                return True
-        return False
-
-    if not _esperar_ate(pagina, topo, 15):
+def _ler_topo(pagina: Page, certa: str) -> tuple[str, str]:
+    if not esperar_ate(pagina, lambda: instituicao_atual(pagina) is not None, 15):
         raise NaoDeu(f"não consegui ler a instituição no topo do MV (deve ser {certa})")
-    if not achado[0].group(0).startswith(_simples(certa)):
-        raise Parar(f"O MV não está em {certa}. Troque a instituição no MV e rode de novo. Nada foi gerado.")
+    return instituicao_atual(pagina)
+
+
+def _por_no_hospital(contexto: BrowserContext, pagina: Page, url: str, hospital: str, sozinho: bool) -> str:
+    """Deixa o MV no hospital configurado e confere no topo. Devolve o nome de quem está logado."""
+    certa = INSTITUICAO_MV[hospital]
+    atual, usuario = _ler_topo(pagina, certa)
+    if atual != certa:
+        print(f"  O MV está em {atual}. Trocando para {certa}…")
+        anotados: list[str] = []
+        trocou = trocar(contexto, pagina, certa, lambda: anotados.append(anotar_tela(contexto)))
+        login = cofre.ler()
+        if not trocou and login and _sair(contexto, pagina, url):  # sem troca no topo: entra de novo já no hospital certo
+            trocou = _entrar_com_login_guardado(contexto, pagina, url, certa) and _ler_topo(pagina, certa)[0] == certa
+        if not trocou:
+            arquivo = f" Mande ao Claude o arquivo {anotados[0]}, da pasta do programa." if anotados else ""
+            if sozinho:
+                raise Parar(f"Não consegui trocar o MV para {certa}. Nada foi gerado.{arquivo}")
+            print(f"  Não consegui trocar sozinho.{arquivo}")
+            print(f"  Troque para {certa} na janela do MV. Eu espero e continuo.")
+            if not esperar_ate(pagina, lambda: (instituicao_atual(pagina) or ("",))[0] == certa, 600):
+                raise Parar(f"O MV não ficou em {certa} em 10 minutos. Nada foi gerado.")
+        if not esperar_ate(pagina, _menu(pagina).is_visible, 60):
+            raise NaoDeu("o menu do MV não voltou depois da troca de hospital")
+        atual, usuario = _ler_topo(pagina, certa)
+        if atual != certa:
+            raise Parar(f"O MV voltou para {atual}. Nada foi gerado.")
     print(f"  Instituição: {certa}")
-    return achado[0].group(1).strip()
+    return usuario
 
 
 # ---- menu ----
@@ -148,7 +140,7 @@ def _abrir_relatorio(contexto: BrowserContext, pagina: Page) -> Frame:
             if link.is_visible():
                 break
             item.locator(":scope > a").click(timeout=10_000)
-            _esperar_ate(pagina, link.is_visible, 4)
+            esperar_ate(pagina, link.is_visible, 4)
         if not link.is_visible():
             raise NaoDeu(f'não achei "{proximo}" no menu do MV')
         item = filho
@@ -160,10 +152,10 @@ def _abrir_relatorio(contexto: BrowserContext, pagina: Page) -> Frame:
         achado[:] = [f for p in contexto.pages for f in p.frames if f.locator('[id="inp:dtInicial"]').is_visible()]
         return bool(achado)
 
-    if not _esperar_ate(pagina, formulario, 90):
+    if not esperar_ate(pagina, formulario, 90):
         raise NaoDeu("a tela do relatório não abriu")
     quadro = achado[0]
-    if not _esperar_ate(pagina, lambda: any(CODIGO.search(_texto(f)) for f in quadro.page.frames), 15):
+    if not esperar_ate(pagina, lambda: any(CODIGO.search(texto_do_quadro(f)) for f in quadro.page.frames), 15):
         raise NaoDeu("a tela que abriu não é a R_ORD_COM_FOR")
     _pronto(quadro)
     print("  Tela aberta: R_ORD_COM_FOR")
@@ -176,7 +168,7 @@ def _abrir_relatorio(contexto: BrowserContext, pagina: Page) -> Frame:
 def _pronto(quadro: Frame) -> None:
     """Espera o MV terminar o que está fazendo (o rodapé mostra "por favor esperar")."""
     quadro.page.wait_for_timeout(400)
-    if not _esperar_ate(quadro.page, lambda: OCUPADO not in _texto(quadro).lower(), 60):
+    if not esperar_ate(quadro.page, lambda: OCUPADO not in texto_do_quadro(quadro).lower(), 60):
         raise NaoDeu("o MV ficou ocupado por mais de 1 minuto")
 
 
@@ -234,9 +226,9 @@ def _escolher(quadro: Frame, rotulo: str, valor: str) -> None:
 def _preencher(quadro: Frame, r, usuario: str) -> None:
     _digitar(quadro, "cdCotador", "Comprador", r["comprador"])
     nome = quadro.locator('[id="inp:dsCotador"]')
-    if not _esperar_ate(quadro.page, lambda: _simples(nome.input_value()) not in ("", "TODOS"), 15):
+    if not esperar_ate(quadro.page, lambda: simples(nome.input_value()) not in ("", "TODOS"), 15):
         raise NaoDeu(f"o MV não mostrou o nome do comprador {r['comprador']}")
-    comprador = _simples(nome.input_value())
+    comprador = simples(nome.input_value())
     if usuario and usuario.split()[0] != comprador.split()[0]:
         raise NaoDeu(f"o comprador {r['comprador']} é {comprador}, diferente de quem está logado no MV")
     _escolher(quadro, "Saída do Relatório", "Tela")
@@ -299,7 +291,7 @@ def gerar_relatorio(contexto: BrowserContext, config: ConfigParser, hospital: st
     _esperar_entrada(contexto, pagina, config["geral"]["url_mv"], hospital, sozinho)
     resultado = None
     try:
-        usuario = _conferir_instituicao(pagina, hospital)
+        usuario = _por_no_hospital(contexto, pagina, config["geral"]["url_mv"], hospital, sozinho)
         quadro = _abrir_relatorio(contexto, pagina)
         _preencher(quadro, r, usuario)
         _conferir(quadro, r)

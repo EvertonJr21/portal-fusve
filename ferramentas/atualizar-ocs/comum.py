@@ -4,6 +4,8 @@ import json
 import os
 import sys
 import threading
+import time
+import unicodedata
 from pathlib import Path
 
 from playwright.sync_api import BrowserContext, Error, Frame, Page, Playwright
@@ -14,6 +16,32 @@ INSTITUICAO_MV = {"HUV": "FUSVE - HUV", "HMK": "Hospital Mario Kroeff"}
 
 class Parar(Exception):
     """Problema já explicado em português: o script mostra a mensagem e para."""
+
+
+def simples(texto: str) -> str:
+    """Sem acento, em maiúsculas e sem espaço repetido, para comparar."""
+    sem_acento = unicodedata.normalize("NFD", texto or "")
+    return " ".join("".join(c for c in sem_acento if unicodedata.category(c) != "Mn").upper().split())
+
+
+def texto_do_quadro(quadro: Frame) -> str:
+    try:
+        return quadro.evaluate("() => document.body?.innerText ?? ''")
+    except Error:
+        return ""
+
+
+def esperar_ate(pagina: Page, condicao, segundos: float) -> bool:
+    limite = time.time() + segundos
+    while time.time() < limite:
+        try:
+            if condicao():
+                return True
+        except Error as erro:
+            if pagina.is_closed():
+                raise Parar("a janela do navegador foi fechada antes do relatório ficar pronto.") from erro
+        pagina.wait_for_timeout(250)
+    return False
 
 
 def ler_config() -> configparser.ConfigParser:

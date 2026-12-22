@@ -3,7 +3,6 @@ import subprocess
 import sys
 import tempfile
 from datetime import date
-from getpass import getpass
 from pathlib import Path
 from xml.sax.saxutils import escape
 
@@ -77,20 +76,16 @@ def ligar(link: str, hospital: str, comprador: str, horarios: list[str]) -> None
     print("LIGAR A ATUALIZAÇÃO AUTOMÁTICA")
     print(f"  De segunda a sexta, às {' e '.join(horarios)}, para o {hospital} (comprador {comprador}).")
     print("  Quando a prévia vier sem alertas, a importação é confirmada sozinha.")
-    print("\n  Digite o seu login do MV. Ele fica guardado no Gerenciador de Credenciais do Windows, só neste")
-    print("  computador. O portal não recebe. Para desistir, aperte Enter sem digitar nada.\n")
-    usuario = input("  Usuário do MV: ").strip()
-    if not usuario:
-        raise Parar("Nada foi ligado.")
-    senha = getpass("  Senha do MV (não aparece enquanto você digita): ")
-    if not senha:
+    print("\n  Digite o seu login do MV. Para desistir, aperte Enter sem digitar nada.")
+    login = cofre.pedir()
+    if not login:
         raise Parar("Nada foi ligado.")
 
     print("\n  Testando o login no MV…")
     with sync_playwright() as p:
         contexto = abrir_navegador(p)
         try:
-            testar_login(contexto, config, INSTITUICAO_MV[hospital], (usuario, senha))
+            testar_login(contexto, config, INSTITUICAO_MV[hospital], login)
         finally:
             contexto.close()
     print("  O login funcionou.")
@@ -98,14 +93,13 @@ def ligar(link: str, hospital: str, comprador: str, horarios: list[str]) -> None
     ok, dono = _windows("whoami")
     if not ok:
         raise Parar(f"O Windows não informou o seu usuário. Nada foi ligado.\nDetalhe: {dono}")
-    cofre.guardar(usuario, senha)
+    cofre.guardar(*login)
     with tempfile.TemporaryDirectory() as pasta:
         arquivo = Path(pasta) / "tarefa.xml"
         arquivo.write_text(xml_tarefa(dono, link, horarios, date.today()), encoding="utf-16")
         ok, texto = _windows("schtasks", "/Create", "/TN", TAREFA, "/XML", str(arquivo), "/F")
     if not ok:
-        cofre.apagar()
-        raise Parar(f"O Windows não deixou agendar. A senha não ficou guardada.\nDetalhe: {texto}")
+        raise Parar(f"O Windows não deixou agendar. O login ficou guardado para o botão do portal; \"Desligar\" apaga.\nDetalhe: {texto}")
     print(f"\nLIGADO. De segunda a sexta, às {' e '.join(horarios)}, com o computador ligado e você logado no Windows.")
     print("Se mudar a senha do MV, ligue de novo pelo portal.")
 
