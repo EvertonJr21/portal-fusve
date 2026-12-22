@@ -1,0 +1,4 @@
+perfil/
+.venv/
+gravacao-mv*
+*.csv

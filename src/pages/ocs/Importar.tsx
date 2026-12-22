@@ -1,6 +1,7 @@
 import { AlertTriangle, CornerDownRight, Files, FileText, Info, Loader2, XCircle } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
+import { textoErro } from '@/utils/erro'
 import { UploadCard, type UploadStatus } from '@/components/ocs/UploadCard'
 import { Button } from '@/components/ui/Button'
 import { useHospital } from '@/hooks/useHospital'
@@ -84,8 +85,12 @@ function resumoAcomp(c: ContagemAcomp): string {
 
 export default function Importar() {
   const { hospitalId } = useHospital()
-  const { data: ocs = [] } = useOCs(hospitalId)
-  const { data: sols = [] } = useSols(hospitalId)
+  const { data: ocs = [], isPending: carregandoOCs, error: erroOCs } = useOCs(hospitalId)
+  const { data: sols = [], isPending: carregandoSols, error: erroSols } = useSols(hospitalId)
+  // Sem a lista do banco não dá pra saber o que já existe: tudo pareceria "novo".
+  const semOCs = carregandoOCs || erroOCs !== null
+  const semSols = carregandoSols || erroSols !== null
+  const erroLista = erroOCs ?? erroSols
   const queryClient = useQueryClient()
 
   const [log, setLog] = useState<string[]>([])
@@ -532,6 +537,12 @@ export default function Importar() {
         <p className="text-sm text-slate-500">Relatórios do SoulMV — CSV de OCs/Solicitações e Acompanhamento (PDF ou planilha)</p>
       </div>
 
+      {erroLista && (
+        <p role="alert" className="rounded-lg border border-status-red/40 bg-status-red-bg px-3 py-2 text-sm text-status-red">
+          Não foi possível carregar o que já está cadastrado, então a importação fica bloqueada. Recarregue a página. ({textoErro(erroLista, 'erro ao carregar')})
+        </p>
+      )}
+
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         <UploadCard
           title="OCs"
@@ -541,7 +552,7 @@ export default function Importar() {
           accentClass="border-status-blue/30 bg-status-blue-bg text-status-blue"
           icon={ICON_OCS}
           status={status.ocs}
-          disabled={processando && ativo !== 'ocs'}
+          disabled={semOCs || (processando && ativo !== 'ocs')}
           onFile={prepararOCs}
         />
         <UploadCard
@@ -552,7 +563,7 @@ export default function Importar() {
           accentClass="border-status-purple/30 bg-status-purple-bg text-status-purple"
           icon={ICON_SOLS}
           status={status.sols}
-          disabled={processando && ativo !== 'sols'}
+          disabled={semSols || (processando && ativo !== 'sols')}
           onFile={prepararSols}
         />
         <UploadCard
@@ -563,7 +574,7 @@ export default function Importar() {
           accentClass="border-status-amber/30 bg-status-amber-bg text-status-amber"
           icon={ICON_PDF}
           status={status.acomp}
-          disabled={processando && ativo !== 'acomp'}
+          disabled={semOCs || semSols || (processando && ativo !== 'acomp')}
           multiple
           onFiles={importarAcomp}
         />

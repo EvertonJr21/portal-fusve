@@ -2,3 +2,6 @@
 # dentro de api/ como uma função publicada.
 api/tests
 api/tools
+
+# Script que roda no computador do Everton, não faz parte do site.
+ferramentas

@@ -1,0 +1,18 @@
+ATUALIZAR OCs
+
+Uma vez só
+  1. Extraia o .zip numa pasta (ex.: Documentos\Atualizar OCs). Não rode de dentro do .zip.
+  2. Abra "1 - Instalar". Se faltar o Python, ele diz onde baixar.
+  3. Abra "2 - Gravar MV", entre no MV e gere o relatório uma vez.
+     Mande para o Claude o arquivo gravacao-mv_....zip que aparecer na pasta.
+
+No dia a dia
+  Abra "3 - Atualizar OCs".
+  - Por enquanto você ainda gera o relatório no MV; o script pega o arquivo e envia ao portal.
+  - Ele para na prévia. Quem clica em "Confirmar importação" é você.
+
+Bom saber
+  - A janela do Chrome é própria do script. Entre no MV e no portal nela uma vez.
+  - Os logins ficam no seu usuário do Windows, em FUSVE-AtualizarOCs. Não use em
+    computador compartilhado. Para sair de tudo, apague essa pasta.
+  - Hospital, comprador e período ficam no config.ini.
