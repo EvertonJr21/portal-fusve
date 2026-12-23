@@ -95,7 +95,6 @@ fusve-portal/
     │   ├── parecerRepository.ts     ← idem pra `pareceres` — nota: `excluirParecer` usa DELETE físico, não
     │   │                              soft delete, comportamento pré-existente preservado tal como estava
     │   │                              (mudar é decisão de produto separada) [pronto, 16/09/2026]
-    │   ├── marcaSugeridaRepository.ts ← idem pra `marcas_sugeridas` [pronto, 16/09/2026]
     │   ├── opmeRepository.ts        ← idem pra `opmes` [pronto, 16/09/2026]
     │   └── histOcRepository.ts      ← idem pra `hist_oc` [pronto, 16/09/2026]
     │                                  — as 8 tabelas do projeto estão todas no padrão repository agora
@@ -110,9 +109,6 @@ fusve-portal/
     │   │                              useHistoricoTodos, useRegistrarCobranca, useMarcarRespondida) [pronto]
     │   ├── usePareceres.ts          ← adaptador fino sobre `parecerRepository.ts` [pronto]
     │   ├── useProdutos.ts           ← useProdutos (base SoulMV) — dynamic import de src/data/ sob demanda [pronto]
-    │   ├── useMarcasSugeridas.ts    ← adaptador fino sobre `marcaSugeridaRepository.ts` — tabela `marcas_sugeridas`,
-    │   │                              editável em /pareceres/marcas-sugeridas (antes era src/data/marcasSugeridas.json
-    │   │                              estático, exigia deploy pra mudar) [pronto]
     │   ├── useHistoricoConsultas.ts ← histórico de sessão do módulo Pareceres (não persiste) [pronto]
     │   ├── useDesempenhoEntrega.ts  ← useAvaliacoesEntrega (OCs+fornecedores+contratos avaliados por kpis.ts) e prazo padrão [pronto]
     │   ├── useContratos.ts          ← adaptador fino sobre `contratoRepository.ts` [pronto]
@@ -149,7 +145,7 @@ fusve-portal/
     │   │                              removido (01/09/2026) — Dashboard Executivo cobre a mesma função
     │   ├── pareceres/                ← Consultar, Cadastrar, Base, ParecerDetalhe (`/pareceres/base/:cod`, item 105),
     │   │                              ProdutoDetalhe (`/pareceres/produto/:cod`, item 106),
-    │   │                              MarcasSugeridas, Dashboard [tudo pronto].
+    │   │                              Dashboard [tudo pronto].
     │   │                              Bionexo removido (01/09/2026, pedido do Everton — não usa mais)
     │   ├── opmes/                   ← Calendario, Gestao, OpmeDetalhe (`/opmes/:id`, item 103) [pronto]
     │   └── contratos/
@@ -181,10 +177,7 @@ fusve-portal/
         └── formatters.ts            [a fazer]
 
     src/data/                        ← PRODUTOS_SOULMV (4.579 itens), dynamic import em useProdutos.ts —
-                                        não pesa no bundle principal. marcasSugeridas.json/.ts ficaram só
-                                        como seed de `scripts/migrate-marcas-sugeridas.ts` (01/09/2026) —
-                                        os dados agora vivem na tabela `marcas_sugeridas`, editável em
-                                        /pareceres/marcas-sugeridas
+                                        não pesa no bundle principal
 
     scripts/migrate-pareceres.ts     ← migração Firebase → Supabase, pronta, não executada (ver item 4 do backlog)
 
@@ -463,6 +456,9 @@ Everton no SQL Editor (21/09/2026)**, confirmada via `SELECT count(*) FROM
 parecer_anexos` (0, tabela criada vazia). Funcionalidade ativa.
 
 ### Tabela `marcas_sugeridas`
+
+> **Fora de uso desde 23/12/2026 (item 148)**: nenhuma tela lê ou grava. A tabela e
+> os dados ficaram no banco (e entram no backup); apagar é decisão do Everton.
 
 Nova em 01/09/2026 — antes vivia em `src/data/marcasSugeridas.json` (estático,
 exigia alterar código e fazer deploy pra mudar uma recomendação). Migrada com
@@ -1453,3 +1449,4 @@ if (error) return <ErrorMessage message={error.message} />
 | 145 | **Login do MV também pelo botão e escolha automática do hospital** | OCs | Alta | ✅ Código pronto (22/12/2026), login confirmado no MV real; **falta confirmar lá a escolha do hospital**. Pedido do Everton, com print da tela de login real: `saude.fusve.com.br/mvautenticador-cas/login`, "Central de Autenticação MV", campo de usuário, senha e botão "Iniciar sessão", sem lista de empresa à vista. **Login**: sem login guardado (ou recusado), `rodar()` pede uma vez na janela preta **antes** de abrir o Chrome (`cofre.pedir()`), testa com `testar_login()` e só então guarda; Enter vazio = entrar à mão. Os campos são conferidos depois de digitar. **Hospital** (`instituicao.py`): escolhe o da configuração no login (lista ou campo), numa tela depois dele, no menu da engrenagem do topo (`#dropdown-menu-3`, "Trocar empresa" ou parecidos) ou clicando no nome no topo; se não houver troca ali, sai e entra de novo já no hospital certo. O topo do MV é sempre conferido depois; se não ficou no hospital certo, nada é gerado: no agendado para com aviso, no botão espera a pessoa trocar. Gera `login-mv_*.txt` (só nomes de controles) para ajustar. O nome do comprador continua conferido: se o código dele no HMK for outro, precisa mudar na tela de configuração. Testado com MV falso: 6 formas de escolher o hospital, sem troca disponível, sessão já aberta no outro hospital, senha errada, senha trocada, ligar automático e tela estranha. **Tela real do hospital (22/12/2026)**: o `login-mv_*.txt` do Everton mostrou que, depois da senha, o MV abre `…/mvautenticador-cas/select-company` ("Selecione a instituição"), uma lista do Ant Design (`.ant-select`, itens fora do campo) e o botão "Acessar"; a versão anterior não abria essa lista. `_lista_mv()` abre, espera carregar, filtra digitando se a lista for grande e escolhe pelo nome exato (ou por um pedaço, se só um item combinar: "FUSVE - HUV/CIS" não vale como HUV). Se o hospital não estiver lá, para e mostra os nomes da lista. Para trocar de hospital, agora sai e entra de novo primeiro (caminho conhecido); o menu do topo ficou de reserva. Também trata o MV que abre já parado nessa tela. Testado com o componente de verdade (antd 4.24) no MV falso. |
 | 146 | **Entrega real destacada na lista de OCs** | OCs | Média | ✅ Feito (22/12/2026). Pedido do Everton. A coluna "Previsão" virou "Previsão / entrega" (`EntregaOC` em `TabelaOCs.tsx`, tabela e cartão do celular): OC entregue mostra a data de entrega em verde com "entrada do MV" ou "digitada" quando confirmada, em cinza com "estimada" quando não; a previsão antiga fica na dica. Parcial com entrada registrada mostra as duas. Não virou coluna opcional porque quem já tem as colunas salvas no navegador não a veria. **Conferência no banco**: das 872 OCs atendidas do HUV da conta que importa, 717 têm a data do MV; faltam 155, sendo 144 com data da OC de 24/09 a 15/12: em 22/12, às 10h53–10h59, elas receberam só o vínculo com a solicitação (é o que o PDF grava), e a importação das datas, às 12h e 14h, foi só até a solicitação 26138. As outras 1.388 estimadas do HUV são de outra conta de comprador, visíveis só para o admin. Nenhuma mudança de schema. |
 | 147 | **Desempenho de Entrega refeito: comparação, gráficos clicáveis e detalhe até a OC** | OCs | Alta | ✅ Feito (23/12/2026). Pedido do Everton, agora que quase todas as OCs do HUV têm a data real do MV. Referências: SAP S/4HANA (do fornecedor até o documento), Infor M3, Stripe/Shopify/Plausible (período comparado com o anterior, clique filtra a tela). `Metricas.tsx` reescrita, peças em `components/ocs/analise/`, contas puras em `utils/desempenhoAnalise.ts` (13 testes); **as definições de `kpis.ts` não mudaram**. Filtros no topo valem pra tela toda e ficam no endereço (`periodo`, `mes`, `estoque`, `comprador`, `forn`, `faixa`, `ver`, `datas`, `aba`). Visão geral: 4 números com variação contra o período anterior (mínimo de 5 OCs dos dois lados) que também escolhem o gráfico mensal; clicar num mês, faixa de dias ou fornecedor filtra o resto e a lista de OCs. **"Só datas reais do MV" vem ligado** quando o hospital tem alguma data real (tira as entregas estimadas; sem nenhuma, usa tudo e avisa) — por isso, pra conta de admin, os números daqui podem diferir da página do fornecedor, dos contratos e do relatório mensal, que ainda usam todas as datas. Filtro por comprador só quando há mais de um dono (`OC.ownerId`, só leitura, nunca vai no `toRow`). A tela Ranking virou a aba Fornecedores (`/ocs/ranking` redireciona), com as últimas 10 entregas de cada um. O prazo sem contrato ficou dentro de "Como é calculado". Cores de gráfico `--color-grafico-*` validadas pra daltonismo nos dois temas. `scripts/design/mock-desempenho.mjs`: 700 OCs fictícias. Nenhuma mudança de schema. |
+| 148 | **Página do fornecedor só com datas reais + Marcas sugeridas removidas** | OCs, Pareceres | Média | ✅ Feito (23/12/2026). Pedidos do Everton. **(1)** `FornecedorDetalhe.tsx` usa `soDatasReais()`, a mesma regra do Desempenho de Entrega (item 147): nota, OTIF, tempo e lista de entregas só contam entrada confirmada, com aviso de quantas ficaram de fora. A decisão é pelo hospital inteiro: se ele não tem nenhuma data real (HMK hoje), usa todas e avisa que é aproximado. Contratos (nota na Tabela Mestre, no formulário e na página), relatório mensal e Exportar ainda contam as estimadas. **(2)** Marcas sugeridas saiu da Consulta, da página do parecer, da página do produto e do menu (`/pareceres/marcas-sugeridas` redireciona), com hook, repository, seed e script. A tabela `marcas_sugeridas` ficou no banco. Nenhuma mudança de schema. |

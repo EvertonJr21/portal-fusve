@@ -5,13 +5,11 @@ import { ParecerForm } from '@/components/pareceres/ParecerForm'
 import { SearchProduto } from '@/components/pareceres/SearchProduto'
 import { Button } from '@/components/ui/Button'
 import type { Produto } from '@/data/produtos'
-import { useMarcasSugeridas } from '@/hooks/useMarcasSugeridas'
 import { usePareceres } from '@/hooks/usePareceres'
 import { useHistoricoConsultas } from '@/hooks/useHistoricoConsultas'
 
 export default function Consultar() {
   const { data: pareceres = [] } = usePareceres()
-  const { data: marcasSugeridas = {} } = useMarcasSugeridas()
   const { registrar } = useHistoricoConsultas()
   const [searchParams] = useSearchParams()
 
@@ -39,7 +37,7 @@ export default function Consultar() {
 
       {produto && !editando && (
         <>
-          <ParecerCard produto={produto} parecer={parecer} marcasSugeridas={marcasSugeridas[produto.cat] ?? []} />
+          <ParecerCard produto={produto} parecer={parecer} />
           <div className="flex flex-wrap items-center gap-3">
             <Button variant="outline" onClick={() => setEditando(true)}>
               {parecer ? 'Editar Parecer' : 'Cadastrar Parecer'}

@@ -9,7 +9,6 @@ import { Campo, Destaque, NaoEncontrado, Secao } from '@/components/ui/Detalhe'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useConfirm } from '@/hooks/useConfirm'
 import { useHospital } from '@/hooks/useHospital'
-import { useMarcasSugeridas } from '@/hooks/useMarcasSugeridas'
 import { useAbrirAnexo, useAnexosParecer } from '@/hooks/useParecerAnexos'
 import { useAbrirPdfParecer, useExcluirParecer, usePareceres } from '@/hooks/usePareceres'
 import { useSols } from '@/hooks/useSols'
@@ -32,7 +31,7 @@ const CLASSE_VALIDADE = { ok: 'bg-status-green-bg text-status-green', atencao: '
 /**
  * Página do parecer técnico (item 105) — mesmo formato das outras páginas de
  * detalhe: marcas por categoria com os PDFs de cada marca à vista, requisito
- * técnico, validade, marcas sugeridas da categoria e solicitações do produto.
+ * técnico, validade e solicitações do produto.
  */
 export default function ParecerDetalhe() {
   const { cod: codParam = '' } = useParams<{ cod: string }>()
@@ -41,7 +40,6 @@ export default function ParecerDetalhe() {
   const { hospitalId } = useHospital()
   const { data: pareceres = [], isLoading, isFetching, error } = usePareceres()
   const { data: anexos = [] } = useAnexosParecer(cod)
-  const { data: sugeridas = {} } = useMarcasSugeridas()
   const { data: sols = [] } = useSols(hospitalId)
   const abrirAnexo = useAbrirAnexo()
   const abrirPdf = useAbrirPdfParecer()
@@ -87,7 +85,6 @@ export default function ParecerDetalhe() {
     .map((c) => `${p[c.key].length} ${c.label.toLowerCase()}`)
     .join(' · ')
   const temPdfGeral = !!(p.pdfPath || p.pdfDataUrl)
-  const marcasSugeridas = sugeridas[p.cat] ?? []
 
   const abrir = async (path: string) => {
     try {
@@ -256,22 +253,6 @@ export default function ParecerDetalhe() {
             </dl>
             <Link to={`/pareceres/produto/${encodeURIComponent(p.cod)}`} className="mt-3 inline-block text-xs font-medium text-blue-700 hover:underline">
               Página do produto: contratos, preços e solicitações →
-            </Link>
-          </Secao>
-          <Secao titulo={`Marcas sugeridas para ${p.cat || 'a categoria'}`}>
-            {marcasSugeridas.length ? (
-              <div className="flex flex-wrap gap-1">
-                {marcasSugeridas.map((m) => (
-                  <span key={m} className="rounded bg-status-purple-bg px-1.5 py-0.5 text-[11px] text-status-purple">
-                    {m}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-slate-500">Nenhuma sugestão cadastrada para esta categoria.</p>
-            )}
-            <Link to="/pareceres/marcas-sugeridas" className="mt-3 inline-block text-xs font-medium text-blue-700 hover:underline">
-              Marcas sugeridas →
             </Link>
           </Secao>
           <Secao titulo={`Solicitações deste produto (${solsDoProduto.length})`}>

@@ -69,7 +69,6 @@ const ParecerDetalhe = lazy(() => import('@/pages/pareceres/ParecerDetalhe'))
 const ProdutoDetalhe = lazy(() => import('@/pages/pareceres/ProdutoDetalhe'))
 const Consultar = lazy(() => import('@/pages/pareceres/Consultar'))
 const DashboardPareceres = lazy(() => import('@/pages/pareceres/Dashboard'))
-const MarcasSugeridas = lazy(() => import('@/pages/pareceres/MarcasSugeridas'))
 const TabelaMestre = lazy(() => import('@/pages/contratos/TabelaMestre'))
 const ContratoDetalhe = lazy(() => import('@/pages/contratos/ContratoDetalhe'))
 const RelatorioGerencial = lazy(() => import('@/pages/contratos/RelatorioGerencial'))
@@ -179,7 +178,7 @@ export default function App() {
             <Route path="base" element={<Base />} />
             <Route path="base/:cod" element={<ParecerDetalhe />} />
             <Route path="produto/:cod" element={<ProdutoDetalhe />} />
-            <Route path="marcas-sugeridas" element={<MarcasSugeridas />} />
+            <Route path="marcas-sugeridas" element={<Navigate to="/pareceres" replace />} />
             <Route path="dashboard" element={<DashboardPareceres />} />
           </Route>
 

@@ -97,7 +97,6 @@ export const NAV_MODULOS: ModuloNav[] = [
       {
         titulo: 'Referência',
         paginas: [
-          { to: '/pareceres/marcas-sugeridas', rotulo: 'Marcas sugeridas' },
           { to: '/pareceres/dashboard', rotulo: 'Painel' },
         ],
       },

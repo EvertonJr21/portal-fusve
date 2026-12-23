@@ -20,6 +20,7 @@ import { useSols } from '@/hooks/useSols'
 import type { HistOC } from '@/types'
 import { statusVigencia } from '@/utils/contrato'
 import { fmt, getHoje } from '@/utils/date'
+import { soDatasReais } from '@/utils/desempenhoAnalise'
 import { tomPct } from '@/utils/desempenhoUi'
 import {
   confiabilidadePrevisao,
@@ -66,13 +67,17 @@ export default function FornecedorDetalhe() {
   const dados = useMemo(() => {
     if (!forn) return null
     const doForn = avaliacoes.filter((a) => a.oc.fornecedorId === forn.id)
-    const desempenho = desempenhoPorFornecedor(doForn, forns)[0] ?? null
+    // Mesma regra do Desempenho de Entrega: a decisão é do hospital inteiro, não deste
+    // fornecedor — senão quem só tem data estimada ganharia nota com data aproximada.
+    const { lista, temReais } = soDatasReais(avaliacoes)
+    const contadas = lista.filter((a) => a.oc.fornecedorId === forn.id)
+    const desempenho = desempenhoPorFornecedor(contadas, forns)[0] ?? null
     const linhas = montarLinhas(doForn, sols, new Map<number, HistOC>(), getHoje())
     const abertas = linhas.filter((l) => l.aberta).sort((a, b) => (a.diasPrazo ?? 9999) - (b.diasPrazo ?? 9999))
-    const entregues = doForn
+    const entregues = contadas
       .filter((a) => a.dataEntrega)
       .sort((a, b) => (b.dataEntrega?.getTime() ?? 0) - (a.dataEntrega?.getTime() ?? 0))
-    return { desempenho, linhas, abertas, entregues, total: doForn.length }
+    return { desempenho, linhas, abertas, entregues, total: doForn.length, foraDaConta: doForn.length - contadas.length, temReais, prazo: doForn[0] }
   }, [avaliacoes, forns, sols, forn])
 
   const opmesForn = useMemo(() => {
@@ -102,10 +107,12 @@ export default function FornecedorDetalhe() {
     )
   }
 
-  const { desempenho, abertas, entregues } = dados
+  const { desempenho, abertas, entregues, foraDaConta, temReais, prazo } = dados
+  const avisoDatas = !temReais
+    ? entregues.length > 0 && `Números aproximados: o ${HOSPITAIS[hospitalId].sigla} ainda não tem nenhuma data de entrada do MV.`
+    : foraDaConta > 0 && `Só entram entregas com data real. ${contar(foraDaConta, 'entrega')} com data estimada ${foraDaConta === 1 ? 'ficou' : 'ficaram'} de fora.`
   const r = desempenho?.resumo
   const previsao = confiabilidadePrevisao(desempenho?.avaliacoes ?? [])
-  const prazo = desempenho?.avaliacoes[0]
   const vencidas = abertas.filter((l) => (l.diasPrazo ?? 0) < 0).length
   const ativos = contratosForn.filter((c) => c.status === 'Ativo' && statusVigencia(c) !== 'vencido')
   const semContato = !forn.email && !forn.wpp
@@ -171,7 +178,7 @@ export default function FornecedorDetalhe() {
           icone={<Gauge className="h-4 w-4" />}
           rotulo="Entrega no prazo e completa (OTIF)"
           valor={r ? formatarPct(r.otif) : ''}
-          detalhe={r ? `${r.perfeitas} de ${r.avaliadas} OCs · ${HOSPITAIS[hospitalId].sigla}` : 'nenhuma OC no hospital ativo'}
+          detalhe={r ? `${r.perfeitas} de ${r.avaliadas} OCs · ${HOSPITAIS[hospitalId].sigla}` : dados.total ? 'nenhuma entrega com data real' : 'nenhuma OC no hospital ativo'}
         />
         <Destaque
           icone={<Clock className="h-4 w-4" />}
@@ -230,7 +237,9 @@ export default function FornecedorDetalhe() {
 
           <Secao titulo="Desempenho de entrega">
             {!r ? (
-              <p className="text-xs text-slate-500">Nenhuma OC deste fornecedor no hospital ativo.</p>
+              <p className="text-xs text-slate-500">
+                {dados.total ? 'Nenhuma entrega com data real ainda.' : 'Nenhuma OC deste fornecedor no hospital ativo.'}
+              </p>
             ) : (
               <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                 <KpiCard embutido label="OTIF" value={formatarPct(r.otif)} sub={`${r.perfeitas} de ${r.avaliadas}`} tone={tomPct(r.otif)} />
@@ -241,11 +250,12 @@ export default function FornecedorDetalhe() {
                 <KpiCard embutido label="Abertas vencidas" value={r.abertasVencidas} sub={`${r.abertasNoPrazo} abertas no prazo`} tone={r.abertasVencidas ? 'red' : 'gray'} />
               </div>
             )}
+            {avisoDatas && <p className="mt-3 text-xs text-slate-500">{avisoDatas}</p>}
           </Secao>
 
           <Secao titulo={`Entregas recentes (${entregues.length})`}>
             {entregues.length === 0 ? (
-              <p className="text-xs text-slate-500">Nenhuma entrega registrada ainda.</p>
+              <p className="text-xs text-slate-500">{foraDaConta ? 'Nenhuma entrega com data real ainda.' : 'Nenhuma entrega registrada ainda.'}</p>
             ) : (
               <ul className="flex flex-col divide-y divide-slate-100">
                 {entregues.slice(0, LIMITE_ENTREGUES).map((a) => {

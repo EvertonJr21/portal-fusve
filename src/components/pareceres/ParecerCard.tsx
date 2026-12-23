@@ -11,10 +11,9 @@ import { MarcasBadge } from './MarcasBadge'
 interface ParecerCardProps {
   produto: Produto
   parecer: Parecer | null
-  marcasSugeridas: string[]
 }
 
-export function ParecerCard({ produto, parecer, marcasSugeridas }: ParecerCardProps) {
+export function ParecerCard({ produto, parecer }: ParecerCardProps) {
   const semParecer = !parecer || !temConteudoParecer(parecer)
   const abrirPdf = useAbrirPdfParecer()
   const { data: anexos = [] } = useAnexosParecer(produto.cod)
@@ -52,26 +51,9 @@ export function ParecerCard({ produto, parecer, marcasSugeridas }: ParecerCardPr
 
       <div className="p-4">
         {semParecer ? (
-          <div className="flex flex-col gap-3">
-            <p className="flex items-center gap-1.5 text-sm text-slate-500"><AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> Produto sem parecer técnico cadastrado.</p>
-            {marcasSugeridas.length > 0 && (
-              <div className="rounded-md border border-status-purple-bg bg-status-purple-bg/40 p-3">
-                <p className="mb-2 text-xs font-semibold text-status-purple">
-                  Marcas reconhecidas para {produto.cat} — sem parecer cadastrado
-                </p>
-                <div className="flex flex-wrap gap-1">
-                  {marcasSugeridas.map((m) => (
-                    <span key={m} className="rounded bg-white px-1.5 py-0.5 text-[11px] text-status-purple">
-                      {m}
-                    </span>
-                  ))}
-                </div>
-                <p className="mt-2 flex items-center gap-1 text-[11px] text-status-purple">
-                  <AlertTriangle className="h-3 w-3" aria-hidden="true" /> Sugestão de mercado — não substitui avaliação técnica formal.
-                </p>
-              </div>
-            )}
-          </div>
+          <p className="flex items-center gap-1.5 text-sm text-slate-500">
+            <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> Produto sem parecer técnico cadastrado.
+          </p>
         ) : (
           <div className="flex flex-col gap-3">
             {parecer!.requisitoTecnico && (

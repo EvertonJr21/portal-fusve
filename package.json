@@ -10,7 +10,6 @@
     "test": "vitest run",
     "preview": "vite preview",
     "migrate:pareceres": "tsx scripts/migrate-pareceres.ts",
-    "migrate:marcas-sugeridas": "tsx scripts/migrate-marcas-sugeridas.ts",
     "repair:pareceres-data": "tsx scripts/repair-pareceres-data-parecer-date.ts",
     "backfill:pareceres-pdf-storage": "tsx scripts/backfill-pareceres-pdf-storage.ts"
   },

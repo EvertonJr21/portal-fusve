@@ -10,7 +10,6 @@ import { HOSPITAIS } from '@/constants'
 import type { Produto } from '@/data/produtos'
 import { useContratos, useProdutosContratadosPorCodigo } from '@/hooks/useContratos'
 import { useHospital } from '@/hooks/useHospital'
-import { useMarcasSugeridas } from '@/hooks/useMarcasSugeridas'
 import { useOCs } from '@/hooks/useOCs'
 import { usePareceres } from '@/hooks/usePareceres'
 import { useProdutos } from '@/hooks/useProdutos'
@@ -38,7 +37,6 @@ export default function ProdutoDetalhe() {
   const { hospitalId } = useHospital()
   const { data: produtos, isLoading: carregandoProdutos } = useProdutos()
   const { data: pareceres = [], isLoading: carregandoPareceres } = usePareceres()
-  const { data: sugeridas = {} } = useMarcasSugeridas()
   const { data: itensContrato = [], error: erroContratos } = useProdutosContratadosPorCodigo(cod)
   const { data: contratos = [] } = useContratos(hospitalId)
   const { data: sols = [] } = useSols(hospitalId)
@@ -157,7 +155,7 @@ export default function ProdutoDetalhe() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-4 lg:col-span-2">
-          <ParecerCard produto={produto} parecer={parecer} marcasSugeridas={sugeridas[produto.cat] ?? []} />
+          <ParecerCard produto={produto} parecer={parecer} />
 
           <Secao titulo={`Contratos com este produto (${emContratos.length})`}>
             {erroContratos ? (
@@ -232,19 +230,6 @@ export default function ProdutoDetalhe() {
               <Campo rotulo="Categoria">{produto.cat}</Campo>
               <Campo rotulo="Requisito técnico">{parecer?.requisitoTecnico ?? ''}</Campo>
             </dl>
-          </Secao>
-          <Secao titulo={`Marcas sugeridas para ${produto.cat || 'a categoria'}`}>
-            {(sugeridas[produto.cat] ?? []).length ? (
-              <div className="flex flex-wrap gap-1">
-                {(sugeridas[produto.cat] ?? []).map((m) => (
-                  <span key={m} className="rounded bg-status-purple-bg px-1.5 py-0.5 text-[11px] text-status-purple">
-                    {m}
-                  </span>
-                ))}
-              </div>
-            ) : (
-              <p className="text-xs text-slate-500">Nenhuma sugestão cadastrada para esta categoria.</p>
-            )}
           </Secao>
         </aside>
       </div>
