@@ -7,6 +7,10 @@ export function useTabelaSus() {
   return useQuery({ queryKey: ['tabela-sus'], queryFn: tabelaSusRepository.lerTabelaSus, staleTime: UM_DIA })
 }
 
+export function useLigacoesSus() {
+  return useQuery({ queryKey: ['tabela-sus-cirurgias'], queryFn: tabelaSusRepository.lerLigacoesSus, staleTime: UM_DIA })
+}
+
 /** Só admin atualiza, então só admin pergunta. */
 export function useCompetenciaDisponivel(ativo: boolean) {
   return useQuery({

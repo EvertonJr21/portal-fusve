@@ -2,14 +2,17 @@ import { FileDown, SearchX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AtualizarTabelaSus } from '@/components/opmes/AtualizarTabelaSus'
+import { BuscaCirurgia } from '@/components/opmes/BuscaCirurgia'
+import { CirurgiasDoItem, Quantidade } from '@/components/opmes/CirurgiasDoItem'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { Pagination } from '@/components/ui/Pagination'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { SortableTh, Table, TableHead, type SortDir } from '@/components/ui/Table'
 import { useMeuPerfil } from '@/hooks/usePermissoes'
-import { useTabelaSus } from '@/hooks/useTabelaSus'
+import { useLigacoesSus, useTabelaSus } from '@/hooks/useTabelaSus'
 import { useToast } from '@/hooks/useToast'
+import { usosNoFiltro } from '@/utils/cirurgiasSus'
 import { parsePrecoBR } from '@/utils/contrato'
 import { textoErro } from '@/utils/erro'
 import { abrirPdfGerado } from '@/utils/pdfDataUrl'
@@ -21,19 +24,21 @@ import { contar } from '@/utils/texto'
 
 const PG = 20
 const CAMPO = 'rounded-md border border-slate-300 px-2 py-1.5 text-sm'
-const VAZIO = { busca: '', subgrupo: '', forma: '', minimo: '', maximo: '' }
+const VAZIO = { busca: '', subgrupo: '', forma: '', minimo: '', maximo: '', tipoCirurgia: '', cirurgia: '' }
 
 const limite = (texto: string) => (/\d/.test(texto) ? parsePrecoBR(texto) : null)
 
 /** Valores do SUS para os itens de OPME (item 152). A pesquisa é toda na nossa base: não gasta a API. */
 export default function TabelaSus() {
   const { data, isLoading, error } = useTabelaSus()
+  const { data: ligacoes, error: erroLigacoes } = useLigacoesSus()
   const { data: perfil } = useMeuPerfil()
   const [params] = useSearchParams()
   const [filtros, setFiltros] = useState({ ...VAZIO, busca: params.get('q') ?? '' })
   const [ordem, setOrdem] = useState<OrdemSus>('codigo')
   const [direcao, setDirecao] = useState<SortDir>(1)
   const [pagina, setPagina] = useState(0)
+  const [verCirurgias, setVerCirurgias] = useState<ItemSus | null>(null)
   const [gerandoPdf, setGerandoPdf] = useState(false)
   const toast = useToast()
 
@@ -49,7 +54,16 @@ export default function TabelaSus() {
 
   const itens = data?.itens
   const criterios = useMemo(() => ({ ...filtros, minimo: limite(filtros.minimo), maximo: limite(filtros.maximo) }), [filtros])
-  const filtrados = useMemo(() => ordenarTabelaSus(filtrarTabelaSus(itens ?? [], criterios), ordem, direcao), [itens, criterios, ordem, direcao])
+  const filtroCirurgia = filtros.cirurgia || filtros.tipoCirurgia
+  const cirurgia = ligacoes?.cirurgias.find((c) => c.codigo === filtros.cirurgia)
+  const tipoCirurgia = ligacoes?.tipos.find((t) => t.codigo === filtros.tipoCirurgia)
+  const filtrados = useMemo(() => {
+    const lista = filtrarTabelaSus(itens ?? [], criterios)
+    const aceitos = ligacoes && filtroCirurgia ? lista.filter((i) => usosNoFiltro(ligacoes, i.codigo, filtroCirurgia).length > 0) : lista
+    return ordenarTabelaSus(aceitos, ordem, direcao)
+  }, [itens, criterios, ligacoes, filtroCirurgia, ordem, direcao])
+  /** Com uma cirurgia escolhida, quanto do item ela aceita. */
+  const usoNaCirurgia = (codigo: string) => (ligacoes && cirurgia ? usosNoFiltro(ligacoes, codigo, cirurgia.codigo)[0] : undefined)
   const formas = Object.entries(FORMAS_SUS).filter(([c]) => !filtros.subgrupo || c.startsWith(filtros.subgrupo))
   const paginados = filtrados.slice(pagina * PG, (pagina + 1) * PG)
   const competencia = data?.carga?.competencia
@@ -61,7 +75,14 @@ export default function TabelaSus() {
     try {
       await abrirPdfGerado(async () => {
         const { gerarTabelaSusPDF } = await import('@/relatorios/tabelaSus')
-        return gerarTabelaSusPDF({ itens: filtrados, competencia, total: itens.length, filtro: descreverFiltrosSus(criterios) })
+        const nomeCirurgia = cirurgia ? `cirurgia: ${cirurgia.nome}` : tipoCirurgia && `cirurgias do tipo: ${tipoCirurgia.nome}`
+        return gerarTabelaSusPDF({
+          itens: filtrados,
+          competencia,
+          total: itens.length,
+          filtro: [nomeCirurgia, descreverFiltrosSus(criterios)].filter(Boolean).join(' · '),
+          usos: cirurgia && new Map(filtrados.map((i) => [i.codigo, usoNaCirurgia(i.codigo)])),
+        })
       }, `Tabela SUS de OPME ${rotuloCompetencia(competencia).replace('/', '-')}`)
     } catch (err) {
       toast.show(textoErro(err, 'Erro ao gerar PDF'), 'error')
@@ -99,6 +120,32 @@ export default function TabelaSus() {
             </>
           ) : (
             <p className="text-sm text-slate-500">Carregando a tabela…</p>
+          )}
+        </div>
+      )}
+
+      {erroLigacoes && <p className="text-sm text-status-red">Erro ao carregar as cirurgias: {erroLigacoes.message}</p>}
+      {ligacoes && ligacoes.cirurgias.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            aria-label="Tipo de cirurgia"
+            className={`w-full sm:w-72 ${CAMPO}`}
+            value={filtros.tipoCirurgia}
+            onChange={(e) => mudar({ tipoCirurgia: e.target.value, cirurgia: '' })}
+          >
+            <option value="">Todos os tipos de cirurgia</option>
+            {ligacoes.tipos.map((t) => <option key={t.codigo} value={t.codigo}>{t.nome} ({t.cirurgias})</option>)}
+          </select>
+          <BuscaCirurgia
+            cirurgias={ligacoes.cirurgias}
+            tipo={filtros.tipoCirurgia}
+            escolhida={cirurgia}
+            onEscolher={(c) => mudar({ cirurgia: c?.codigo ?? '' })}
+          />
+          {(cirurgia || tipoCirurgia) && (
+            <p className="max-w-3xl text-sm text-slate-600">
+              {cirurgia ? `O SUS aceita estes materiais em: ${cirurgia.nome}` : 'Materiais aceitos em alguma cirurgia deste tipo.'}
+            </p>
           )}
         </div>
       )}
@@ -160,9 +207,10 @@ export default function TabelaSus() {
                     <td className="px-3 py-2.5">
                       <p className="break-words text-sm font-medium text-slate-800">{i.nome}</p>
                       <p className="text-xs text-slate-500">{nomeForma(i.codigo)}</p>
+                      <UsadoEm n={ligacoes?.porOpme.get(i.codigo)?.length} onClick={() => setVerCirurgias(i)} />
                     </td>
                     <td className="px-3 py-2.5 text-xs tabular-nums text-slate-600">{rotuloCompetencia(competencia)}</td>
-                    <td className="px-3 py-2.5"><Valor item={i} /></td>
+                    <td className="px-3 py-2.5"><Valor item={i} />{cirurgia && <Quantidade uso={usoNaCirurgia(i.codigo) ?? SEM_USO} />}</td>
                   </tr>
                 ))}
               </tbody>
@@ -173,9 +221,10 @@ export default function TabelaSus() {
               <li key={i.codigo} className="rounded-xl border border-slate-200/80 bg-white p-3">
                 <p className="break-words text-sm font-medium text-slate-800">{i.nome}</p>
                 <p className="text-xs text-slate-500">{nomeForma(i.codigo)}</p>
+                <UsadoEm n={ligacoes?.porOpme.get(i.codigo)?.length} onClick={() => setVerCirurgias(i)} />
                 <div className="mt-2 flex items-end justify-between gap-3">
                   <p className="text-xs tabular-nums text-slate-500">{formatarCodigoSus(i.codigo)}<br />Competência {rotuloCompetencia(competencia)}</p>
-                  <div className="text-right"><Valor item={i} /></div>
+                  <div className="text-right"><Valor item={i} />{cirurgia && <Quantidade uso={usoNaCirurgia(i.codigo) ?? SEM_USO} />}</div>
                 </div>
               </li>
             ))}
@@ -183,8 +232,30 @@ export default function TabelaSus() {
           <Pagination page={pagina} pageSize={PG} totalItems={filtrados.length} onPageChange={setPagina} />
         </>
       )}
-      <p className="text-xs text-slate-500">Fonte: SIGTAP/DATASUS, pela API UniSUS Dados.</p>
+      <p className="text-xs text-slate-500">Fonte: SIGTAP/DATASUS, pela API UniSUS Dados.{ligacoes && ' Cirurgias e quantidades: SIGTAP, competência 11/2026. Em material medido (enxerto, tela, patch), a quantidade pode ser em cm ou cm².'}</p>
+      {verCirurgias && (
+        <CirurgiasDoItem
+          item={verCirurgias}
+          usos={ligacoes?.porOpme.get(verCirurgias.codigo) ?? []}
+          onEscolher={(c) => {
+            mudar({ ...VAZIO, tipoCirurgia: c.codigo.slice(0, 6), cirurgia: c.codigo })
+            setVerCirurgias(null)
+          }}
+          onClose={() => setVerCirurgias(null)}
+        />
+      )}
     </div>
+  )
+}
+
+const SEM_USO = { quantidade: null, obrigatorio: false }
+
+function UsadoEm({ n, onClick }: { n: number | undefined; onClick: () => void }) {
+  if (!n) return null
+  return (
+    <button type="button" onClick={onClick} className="text-xs font-medium text-blue-700 hover:underline">
+      Usado em {contar(n, 'cirurgia')}
+    </button>
   )
 }
 

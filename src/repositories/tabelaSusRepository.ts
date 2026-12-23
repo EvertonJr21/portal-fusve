@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
+import { montarLigacoes, type LigacoesSus } from '@/utils/cirurgiasSus'
 import { aindaNaoExiste } from '@/utils/erro'
 import type { AlteracoesSus, CargaSus, ItemSus } from '@/utils/tabelaSus'
 import { buscarTudo } from './paginacao'
@@ -23,6 +24,22 @@ export async function lerTabelaSus(): Promise<{ itens: ItemSus[]; carga: CargaSu
     ])
     if (cargas.error) throw cargas.error
     return { itens: linhas.map(toItemSus), carga: cargas.data[0] ?? null }
+  } catch (err) {
+    if (aindaNaoExiste(err)) return null
+    throw err
+  }
+}
+
+/** Cirurgias e os OPMEs que o SUS aceita em cada uma. `null` = a migration ainda não rodou. */
+export async function lerLigacoesSus(): Promise<LigacoesSus | null> {
+  try {
+    const [cirurgias, compat] = await Promise.all([
+      buscarTudo((de, ate) => supabase.from('tabela_sus_cirurgias').select('codigo, nome, tipo').order('codigo').range(de, ate)),
+      buscarTudo((de, ate) =>
+        supabase.from('tabela_sus_compatibilidades').select('cirurgia, opme, quantidade, obrigatorio').order('cirurgia').order('opme').range(de, ate),
+      ),
+    ])
+    return montarLigacoes(cirurgias, compat)
   } catch (err) {
     if (aindaNaoExiste(err)) return null
     throw err

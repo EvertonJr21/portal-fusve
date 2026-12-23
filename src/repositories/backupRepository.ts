@@ -30,6 +30,8 @@ export const TABELAS_BACKUP = {
   opmes: 'id',
   tabela_sus_opme: 'codigo',
   tabela_sus_cargas: 'competencia',
+  tabela_sus_cirurgias: 'codigo',
+  tabela_sus_compatibilidades: 'cirurgia,opme',
   profiles: 'id',
   permissoes_modulo: 'id',
   historico_alteracoes: 'id',

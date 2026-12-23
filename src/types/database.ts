@@ -943,6 +943,45 @@ export type Database = {
         }
         Relationships: []
       }
+      tabela_sus_cirurgias: {
+        Row: {
+          codigo: string
+          nome: string
+          tipo: string
+        }
+        Insert: {
+          codigo: string
+          nome: string
+          tipo: string
+        }
+        Update: {
+          codigo?: string
+          nome?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
+      tabela_sus_compatibilidades: {
+        Row: {
+          cirurgia: string
+          obrigatorio: boolean
+          opme: string
+          quantidade: number | null
+        }
+        Insert: {
+          cirurgia: string
+          obrigatorio?: boolean
+          opme: string
+          quantidade?: number | null
+        }
+        Update: {
+          cirurgia?: string
+          obrigatorio?: boolean
+          opme?: string
+          quantidade?: number | null
+        }
+        Relationships: []
+      }
       tabela_sus_opme: {
         Row: {
           alterado_em: string | null

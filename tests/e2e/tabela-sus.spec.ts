@@ -91,3 +91,28 @@ test('o PDF sai com os itens filtrados', async ({ page, banco }) => {
   await page.getByRole('button', { name: 'Exportar PDF (2 itens)' }).click()
   await expect.poll(() => page.evaluate(() => Number(document.documentElement.dataset.pdf ?? 0)), { timeout: 20_000 }).toBeGreaterThan(5_000)
 })
+
+test('liga cirurgia e OPME nos dois sentidos', async ({ page, banco }) => {
+  preparar(banco)
+  banco.tabelas.tabela_sus_cirurgias = [
+    { codigo: '0406020094', nome: 'PONTE FEMORAL', tipo: 'Cirurgia vascular' },
+    { codigo: '0406010951', nome: 'REVASCULARIZAÇÃO MIOCÁRDICA', tipo: 'Cirurgia cardiovascular' },
+  ]
+  banco.tabelas.tabela_sus_compatibilidades = [
+    { cirurgia: '0406020094', opme: '0702050270', quantidade: 2, obrigatorio: true },
+    { cirurgia: '0406010951', opme: '0702050270', quantidade: 1, obrigatorio: false },
+    { cirurgia: '0406010951', opme: '0702050032', quantidade: 4, obrigatorio: false },
+  ]
+  await page.goto('/opmes/tabela-sus')
+  const linhas = page.locator('tbody tr')
+  await page.getByLabel('Tipo de cirurgia').selectOption({ label: 'Cirurgia cardiovascular (1)' })
+  await expect(linhas).toHaveCount(2)
+  await page.getByRole('combobox', { name: 'Cirurgia', exact: true }).fill('miocardica')
+  await page.keyboard.press('Enter')
+  await expect(linhas.first()).toContainText('até 4')
+  await page.getByRole('button', { name: 'Tirar a cirurgia do filtro' }).click()
+  await linhas.last().getByRole('button', { name: 'Usado em 2 cirurgias' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /PONTE FEMORAL/ }).click()
+  await expect(linhas).toHaveCount(1)
+  await expect(linhas.first()).toContainText(/GRAMPEADOR LINEAR.*até 2 · obrigatório/)
+})
