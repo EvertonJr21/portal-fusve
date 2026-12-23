@@ -1,3 +1,4 @@
+import { conferirTamanho, LIMITE_RELATORIO } from '@/utils/arquivo'
 import * as pdfjsLib from 'pdfjs-dist'
 import pdfjsWorker from 'pdfjs-dist/build/pdf.worker.min.mjs?url'
 
@@ -50,6 +51,7 @@ async function extractPageLines(page: pdfjsLib.PDFPageProxy): Promise<string[]> 
 }
 
 export async function extractPdfLines(file: File): Promise<string[]> {
+  conferirTamanho(file, LIMITE_RELATORIO)
   const buf = await file.arrayBuffer()
   const pdf = await pdfjsLib.getDocument({ data: buf }).promise
   const linhas: string[] = []

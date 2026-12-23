@@ -5,9 +5,11 @@ import { BrowserRouter } from 'react-router-dom'
 import App from './App.tsx'
 import { AuthProvider } from './components/AuthProvider.tsx'
 import { HospitalProvider } from './components/HospitalProvider.tsx'
+import { AvisoDeAcesso } from './components/ui/AvisoDeAcesso.tsx'
 import { ConfirmProvider } from './components/ui/ConfirmDialog.tsx'
 import { ToastProvider } from './components/ui/Toast.tsx'
 import { useAuth } from './hooks/useAuth.ts'
+import { useMeuPerfil } from './hooks/usePermissoes.ts'
 import { aplicarTema } from './hooks/useTema.ts'
 import '@fontsource-variable/plus-jakarta-sans/wght.css'
 import '@fontsource-variable/jetbrains-mono/wght.css'
@@ -26,7 +28,8 @@ function isLinkDeConviteOuRecuperacao(): boolean {
 }
 
 function AuthGate({ children }: { children: React.ReactNode }) {
-  const { session, loading } = useAuth()
+  const { session, loading, erroSessao, tentarDeNovo, signOut } = useAuth()
+  const { data: perfil } = useMeuPerfil()
 
   if (loading) {
     return (
@@ -36,9 +39,31 @@ function AuthGate({ children }: { children: React.ReactNode }) {
     )
   }
 
+  if (erroSessao) {
+    return (
+      <AvisoDeAcesso
+        titulo="Não foi possível abrir sua sessão"
+        texto="O portal não conseguiu falar com o servidor. Verifique a internet e tente de novo."
+        botao="Tentar de novo"
+        onClick={tentarDeNovo}
+      />
+    )
+  }
+
   if (isLinkDeConviteOuRecuperacao()) return <DefinirSenha />
 
   if (!session) return <Login />
+
+  if (perfil?.suspensa) {
+    return (
+      <AvisoDeAcesso
+        titulo="Conta suspensa"
+        texto="Seu acesso ao portal foi suspenso pelo administrador. Fale com ele para reativar."
+        botao="Sair"
+        onClick={() => void signOut()}
+      />
+    )
+  }
 
   return <>{children}</>
 }

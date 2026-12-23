@@ -11,6 +11,9 @@ export function useMeuPerfil() {
     queryKey: ['profiles', 'me', userId],
     queryFn: () => permissaoRepository.buscarMeuPerfil(userId!),
     enabled: !!userId,
+    // Quem é suspenso com o portal aberto precisa ver o aviso (o banco já bloqueia na hora).
+    refetchInterval: 120_000,
+    refetchOnWindowFocus: true,
   })
 }
 

@@ -1,3 +1,4 @@
+import { conferirTamanho, LIMITE_PDF } from '@/utils/arquivo'
 import { fromInput, toInput } from '@/utils/date'
 import { supabase } from '@/lib/supabase'
 import { buscarTudo } from './paginacao'
@@ -7,10 +8,8 @@ import type { Database } from '@/types/database'
 /**
  * Acesso ao Supabase pra `pareceres` — mesmo padrão de `ocRepository.ts` (Hardening P2).
  *
- * Nota: `excluirParecer` usa `DELETE` físico, não soft delete — comportamento
- * já existente antes desta migração, preservado tal como estava (mudar pra
- * soft delete é uma decisão de produto separada, não parte de um refactor
- * de camadas; ver regra 6 do CLAUDE.md, que hoje é violada só aqui).
+ * Exclusão por `deleted_at` desde a migration 202612230001 (item 149). Sem ela,
+ * `excluirParecer` recusa em vez de apagar de verdade.
  *
  * Fase 2 (completa) + Passo 6 da migração de datas texto→date (CLAUDE.md,
  * "Migração de Datas Texto → Date"): depois da Fase 2 rodar em produção sem
@@ -93,6 +92,7 @@ function toRow(p: Parecer) {
 
 /** Envia o PDF pro Storage e devolve o `path` pra gravar em `pareceres.pdf_path`. */
 export async function uploadPdf(cod: string, file: File): Promise<string> {
+  conferirTamanho(file, LIMITE_PDF)
   const path = `${sanitizarParaStorage(cod)}/${Date.now()}-${sanitizarParaStorage(file.name)}`
   const { error } = await supabase.storage.from(BUCKET_PDFS).upload(path, file, {
     contentType: 'application/pdf',
@@ -112,21 +112,40 @@ export async function obterUrlAssinadaPdf(path: string): Promise<string> {
 /** Pareceres são compartilhados entre hospitais — sem filtro de hospital_id. */
 export async function listarPareceres(): Promise<Parecer[]> {
   const rows = await buscarTudo<ParecerRow>((de, ate) => supabase.from('pareceres').select('*').order('cod').range(de, ate))
-  return rows.map(toParecer)
+  // Filtro aqui, e não na consulta, porque a coluna pode ainda não existir (migration 202612230001).
+  return rows.filter((r) => !r.deleted_at).map(toParecer)
 }
 
 export async function buscarParecer(cod: string): Promise<Parecer | null> {
   const { data, error } = await supabase.from('pareceres').select('*').eq('cod', cod).maybeSingle()
   if (error) throw error
-  return data ? toParecer(data as ParecerRow) : null
+  return data && !data.deleted_at ? toParecer(data as ParecerRow) : null
 }
 
+/**
+ * O código do produto é a chave: cadastrar de novo um parecer excluído reativa a
+ * linha (`deleted_at: null`). Se ela é de outra conta, o banco recusa (42501);
+ * `assumir_parecer_excluido` a entrega em branco e o salvamento é refeito.
+ */
 export async function salvarParecer(p: Parecer): Promise<void> {
-  const { error } = await supabase.from('pareceres').upsert(toRow(p))
+  const row = toRow(p)
+  const gravar = () => supabase.from('pareceres').upsert({ ...row, deleted_at: null })
+  let { error } = await gravar()
+  if (error?.code === 'PGRST204' && error.message.includes('deleted_at')) {
+    ;({ error } = await supabase.from('pareceres').upsert(row))
+  } else if (error?.code === '42501') {
+    const { data: assumiu } = await supabase.rpc('assumir_parecer_excluido', { p_cod: p.cod })
+    if (assumiu) ({ error } = await gravar())
+  }
   if (error) throw error
 }
 
 export async function excluirParecer(cod: string): Promise<void> {
-  const { error } = await supabase.from('pareceres').delete().eq('cod', cod)
+  const { data, error } = await supabase
+    .from('pareceres')
+    .update({ deleted_at: new Date().toISOString() })
+    .eq('cod', cod)
+    .select('cod')
   if (error) throw error
+  if (!data.length) throw new Error('Sem permissão para excluir este parecer.')
 }

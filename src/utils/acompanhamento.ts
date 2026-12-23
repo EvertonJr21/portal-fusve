@@ -22,6 +22,8 @@
  * antes de gravar.
  */
 
+import { conferirTamanho, LIMITE_RELATORIO } from '@/utils/arquivo'
+
 const RE_DATA = /^\d{2}\/\d{2}\/\d{4}$/
 const RE_INTEIRO = /^\d+$/
 const RE_OC_ID = /^\d{5}$/
@@ -300,6 +302,7 @@ export function gradeDeXlsx(zip: ZipLeitor): string[][] {
 
 /** Lê o arquivo enviado (.xlsx, .xls ou .xml) e devolve as OCs do Acompanhamento. */
 export async function lerAcompanhamento(file: File): Promise<Acompanhamento> {
+  conferirTamanho(file, LIMITE_RELATORIO)
   const buf = new Uint8Array(await file.arrayBuffer())
   const nome = file.name.toLowerCase()
 

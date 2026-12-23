@@ -10,7 +10,7 @@ import { IconButton } from '@/components/ui/IconButton'
 import { Pagination } from '@/components/ui/Pagination'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { Table, TableHead } from '@/components/ui/Table'
-import { useConfirm } from '@/hooks/useConfirm'
+import { useDesfazer } from '@/hooks/useDesfazer'
 import { useAbrirAnexo, useTodosAnexos } from '@/hooks/useParecerAnexos'
 import { useAbrirPdfParecer, useExcluirParecer, usePareceres } from '@/hooks/usePareceres'
 import { useProdutos } from '@/hooks/useProdutos'
@@ -34,7 +34,7 @@ export default function Base() {
   const abrirPdf = useAbrirPdfParecer()
   const abrirAnexo = useAbrirAnexo()
   const toast = useToast()
-  const confirmar = useConfirm()
+  const desfazer = useDesfazer()
   const navigate = useNavigate()
 
   const anexosPorCod = todosAnexos.reduce<Record<string, ParecerAnexo[]>>((acc, a) => {
@@ -86,13 +86,11 @@ export default function Base() {
   const paginados = filtrados.slice(inicio, inicio + PG)
 
   const handleExcluir = async (p: Parecer) => {
-    if (!(await confirmar({ message: `Apagar o parecer de ${p.cod} — ${p.nome}? Essa ação não pode ser desfeita.`, tone: 'danger', confirmLabel: 'Apagar' })))
-      return
     try {
       await excluir.mutateAsync(p.cod)
-      toast.show('Parecer removido')
+      desfazer(`Parecer de ${p.cod} excluído`, 'pareceres', p.cod, ['pareceres'])
     } catch (err) {
-      toast.show(textoErro(err, 'Erro ao apagar parecer'), 'error')
+      toast.show(textoErro(err, 'Erro ao excluir parecer'), 'error')
     }
   }
 

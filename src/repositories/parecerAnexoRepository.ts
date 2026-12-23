@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { conferirTamanho, LIMITE_PDF } from '@/utils/arquivo'
 import { buscarTudo } from './paginacao'
 import { BUCKET_PDFS, sanitizarParaStorage } from './parecerRepository'
 import type { ParecerAnexo, MarcaCategoria } from '@/types'
@@ -10,9 +11,7 @@ import type { Database } from '@/types/database'
  * legado). Um parecer pode ter vários — um por marca proibida/restrita, por
  * exemplo. Mesmo padrão de repository do resto do projeto (Hardening P2).
  *
- * Soft delete (regra 6 do CLAUDE.md) — diferente de `excluirParecer`, que é
- * uma violação pré-existente documentada, este repository é novo e segue a
- * regra desde o início.
+ * Soft delete (regra 6 do CLAUDE.md).
  */
 
 type AnexoRow = Database['public']['Tables']['parecer_anexos']['Row']
@@ -31,6 +30,7 @@ function toParecerAnexo(row: AnexoRow): ParecerAnexo {
 
 /** Envia o PDF pro Storage (mesmo bucket de `pareceres.pdf_path`) e devolve o `path`. */
 export async function uploadPdf(cod: string, categoria: MarcaCategoria, marca: string, file: File): Promise<string> {
+  conferirTamanho(file, LIMITE_PDF)
   const path = `${sanitizarParaStorage(cod)}/${categoria}/${sanitizarParaStorage(marca)}/${Date.now()}-${sanitizarParaStorage(file.name)}`
   const { error } = await supabase.storage.from(BUCKET_PDFS).upload(path, file, {
     contentType: 'application/pdf',

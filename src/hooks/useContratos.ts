@@ -1,8 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { HospitalId } from '@/constants'
 import * as contratoRepository from '@/repositories/contratoRepository'
-import type { ContratoProduto } from '@/types'
-import type { SalvarComodatosInput } from '@/repositories/contratoRepository'
 
 /** Adaptador React pro `contratoRepository` — sem SQL/mapeamento aqui (ver ocRepository.ts/useOCs.ts como referência). */
 export function useContratos(hospitalId: HospitalId) {
@@ -29,23 +27,16 @@ export function useProdutosContratadosPorCodigo(codSoulmv: string | null) {
   })
 }
 
-export function useSalvarContrato(hospitalId: HospitalId) {
+/** Contrato, produtos e comodatos de uma vez (item 149). */
+export function useSalvarContrato() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: contratoRepository.salvarContrato,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['contratos', hospitalId] })
-    },
-  })
-}
-
-export function useSalvarProdutosContrato() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: { contratoId: string; produtosAtuais: ContratoProduto[]; produtosOriginais: ContratoProduto[] }) =>
-      contratoRepository.salvarProdutosContrato(input),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['contrato-produtos', variables.contratoId] })
+    mutationFn: contratoRepository.salvarContratoCompleto,
+    onSuccess: (_data, { contrato }) => {
+      queryClient.invalidateQueries({ queryKey: ['contratos'] })
+      queryClient.invalidateQueries({ queryKey: ['contrato-produtos'] })
+      queryClient.invalidateQueries({ queryKey: ['contrato-comodatos', contrato.id] })
+      queryClient.invalidateQueries({ queryKey: ['contrato-comodatos-contagem'] })
     },
   })
 }
@@ -86,17 +77,6 @@ export function useComodatosPorContrato(contratoIds: string[]) {
     queryKey: ['contrato-comodatos-contagem', ids],
     enabled: ids.length > 0,
     queryFn: () => contratoRepository.contarComodatosPorContrato(ids),
-  })
-}
-
-export function useSalvarComodatosContrato() {
-  const queryClient = useQueryClient()
-  return useMutation({
-    mutationFn: (input: SalvarComodatosInput) => contratoRepository.salvarComodatosContrato(input),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['contrato-comodatos', variables.contratoId] })
-      queryClient.invalidateQueries({ queryKey: ['contrato-comodatos-contagem'] })
-    },
   })
 }
 

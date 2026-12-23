@@ -47,13 +47,14 @@ Deno.serve(async (req: Request) => {
   if (typeof body.anexoId === 'string') {
     const { data } = await admin
       .from('parecer_anexos')
-      .select('pdf_path')
+      .select('pdf_path, parecer:pareceres!inner(cod)')
       .eq('id', body.anexoId)
       .is('deleted_at', null)
+      .is('parecer.deleted_at', null)
       .maybeSingle()
     path = data?.pdf_path ?? null
   } else if (typeof body.cod === 'string') {
-    const { data } = await admin.from('pareceres').select('pdf_path').eq('cod', body.cod).maybeSingle()
+    const { data } = await admin.from('pareceres').select('pdf_path').eq('cod', body.cod).is('deleted_at', null).maybeSingle()
     path = data?.pdf_path ?? null
   }
   if (!path) return json({ error: 'PDF não encontrado.' }, 404)

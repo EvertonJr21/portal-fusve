@@ -6,6 +6,7 @@ import { useSalvarParecer } from '@/hooks/usePareceres'
 import { useToast } from '@/hooks/useToast'
 import type { Produto } from '@/data/produtos'
 import type { MarcaCategoria, Parecer } from '@/types'
+import { LIMITE_PDF, problemaTamanho } from '@/utils/arquivo'
 import { toInput, fromInput } from '@/utils/date'
 import { temConteudoParecer } from '@/utils/marcas'
 import { FornecedorPadraoCampo } from './FornecedorPadrao'
@@ -81,6 +82,11 @@ export function ParecerForm({ produto, parecerExistente, onSalvo }: ParecerFormP
   // preserva o campo intacto (nunca apagado por aqui), só não tem mais como editar.
 
   const handleAnexarPendente = (categoria: MarcaCategoria, marca: string, file: File) => {
+    const problema = problemaTamanho(file, LIMITE_PDF)
+    if (problema) {
+      toast.show(problema, 'warn')
+      return
+    }
     setAnexosPendentes((prev) => ({
       ...prev,
       [categoria]: { ...prev[categoria], [marca]: [...(prev[categoria][marca] ?? []), file] },
@@ -118,8 +124,8 @@ export function ParecerForm({ produto, parecerExistente, onSalvo }: ParecerFormP
         cat: produto.cat,
         ...marcas,
         requisitoTecnico,
-        // Só envia quando mudou — assim salvar funciona mesmo antes da migration 202612180001.
-        fornecedorPadraoId: fornecedorPadraoId !== fornecedorOriginal ? fornecedorPadraoId : undefined,
+        // Parecer novo sempre envia: recadastrar um código excluído não pode herdar o fornecedor antigo.
+        fornecedorPadraoId: !parecerExistente || fornecedorPadraoId !== fornecedorOriginal ? fornecedorPadraoId : undefined,
         observacao,
         responsavel,
         dataParecer: data ? fromInput(data) : '',

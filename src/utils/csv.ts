@@ -1,7 +1,9 @@
+import { conferirTamanho, LIMITE_RELATORIO } from '@/utils/arquivo'
 import { SITUACOES_OC, type HospitalId } from '@/constants'
 
 /** Lê um arquivo tentando UTF-8; se inválido, cai para latin-1 (padrão dos exports do SoulMV). */
 export async function decodeFile(file: File): Promise<string> {
+  conferirTamanho(file, LIMITE_RELATORIO)
   const buf = await file.arrayBuffer()
   try {
     return new TextDecoder('utf-8', { fatal: true }).decode(buf)

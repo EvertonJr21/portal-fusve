@@ -665,6 +665,7 @@ export type Database = {
           cod: string
           created_at: string | null
           data_parecer_date: string | null
+          deleted_at: string | null
           fornecedor_padrao_id: number | null
           nome: string
           observacao: string
@@ -685,6 +686,7 @@ export type Database = {
           cod: string
           created_at?: string | null
           data_parecer_date?: string | null
+          deleted_at?: string | null
           fornecedor_padrao_id?: number | null
           nome?: string
           observacao?: string
@@ -705,6 +707,7 @@ export type Database = {
           cod?: string
           created_at?: string | null
           data_parecer_date?: string | null
+          deleted_at?: string | null
           fornecedor_padrao_id?: number | null
           nome?: string
           observacao?: string
@@ -841,12 +844,26 @@ export type Database = {
           ultimo_acesso: string | null
         }[]
       }
+      assumir_parecer_excluido: {
+        Args: { p_cod: string }
+        Returns: boolean
+      }
       consulta_pareceres: {
         Args: { p_token: string }
         Returns: Json
       }
       registrar_acao_admin: {
         Args: { p_acao: string; p_alvo_email: string; p_alvo_id: string; p_detalhe: string }
+        Returns: undefined
+      }
+      salvar_contrato_completo: {
+        Args: {
+          p_comodatos?: Json
+          p_comodatos_removidos?: string[]
+          p_contrato: Json
+          p_produtos?: Json
+          p_produtos_removidos?: string[]
+        }
         Returns: undefined
       }
     }

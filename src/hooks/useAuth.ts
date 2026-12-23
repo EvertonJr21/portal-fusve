@@ -4,6 +4,9 @@ import type { Session } from '@supabase/supabase-js'
 export interface AuthContextValue {
   session: Session | null
   loading: boolean
+  /** Não deu para conferir a sessão (rede fora, serviço sem resposta). Diferente de estar sem login. */
+  erroSessao: boolean
+  tentarDeNovo: () => void
   signIn: (email: string, password: string) => Promise<{ error: string | null }>
   /**
    * Cadastro público (22/09/2026) — exige "Allow new users to sign up" ligado

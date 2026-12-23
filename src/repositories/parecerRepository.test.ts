@@ -17,6 +17,7 @@ function rowBase(overrides: Partial<ParecerRow> = {}): ParecerRow {
     observacao: 'Observação técnica',
     responsavel: 'FULANO',
     data_parecer_date: '2026-09-10',
+    deleted_at: null,
     parecer: 'Texto do parecer',
     pdf_data_url: null,
     pdf_path: null,

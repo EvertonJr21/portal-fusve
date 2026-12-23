@@ -1,5 +1,6 @@
 import type { HospitalId } from '@/constants'
 import { supabase } from '@/lib/supabase'
+import { conferirTamanho, LIMITE_PDF } from '@/utils/arquivo'
 import { buscarTudo } from './paginacao'
 import type { ContratoComodato, ContratoHeader, ContratoProduto } from '@/types'
 import { sanitizarParaStorage } from './parecerRepository'
@@ -144,19 +145,19 @@ export async function listarProdutosContratadosPorCodigo(codSoulmv: string): Pro
   return (data as ContratoProdutoRow[]).map(toContratoProduto)
 }
 
-export async function salvarContrato(c: ContratoHeader): Promise<void> {
+async function salvarContrato(c: ContratoHeader): Promise<void> {
   const { error } = await supabase.from('contratos').upsert(toContratoRow(c))
   if (error) throw error
 }
 
-export interface SalvarProdutosContratoInput {
+interface SalvarProdutosContratoInput {
   contratoId: string
   produtosAtuais: ContratoProduto[]
   produtosOriginais: ContratoProduto[]
 }
 
 /** Sincroniza os produtos de um contrato: upsert dos atuais, soft-delete dos removidos (diff contra os originais). */
-export async function salvarProdutosContrato(input: SalvarProdutosContratoInput): Promise<void> {
+async function salvarProdutosContrato(input: SalvarProdutosContratoInput): Promise<void> {
   const idsAtuais = new Set(input.produtosAtuais.map((p) => p.id))
   const removidos = input.produtosOriginais.filter((p) => !idsAtuais.has(p.id))
 
@@ -230,14 +231,14 @@ export async function listarContratoComodatos(contratoId: string): Promise<Contr
   return (data as ContratoComodatoRow[]).map(toContratoComodato)
 }
 
-export interface SalvarComodatosInput {
+interface SalvarComodatosInput {
   contratoId: string
   atuais: ContratoComodato[]
   originais: ContratoComodato[]
 }
 
 /** Mesmo diff de `salvarProdutosContrato`: upsert dos atuais, soft-delete dos removidos. Sem mudança → nenhuma chamada. */
-export async function salvarComodatosContrato(input: SalvarComodatosInput): Promise<void> {
+async function salvarComodatosContrato(input: SalvarComodatosInput): Promise<void> {
   const idsAtuais = new Set(input.atuais.map((c) => c.id))
   const removidos = input.originais.filter((c) => !idsAtuais.has(c.id))
   if (input.atuais.length) {
@@ -254,6 +255,40 @@ export async function salvarComodatosContrato(input: SalvarComodatosInput): Prom
       )
     if (error) throw error
   }
+}
+
+export interface SalvarContratoCompletoInput {
+  contrato: ContratoHeader
+  produtos: ContratoProduto[]
+  produtosOriginais?: ContratoProduto[]
+  comodatos?: ContratoComodato[]
+  comodatosOriginais?: ContratoComodato[]
+}
+
+const idsRemovidos = (originais: { id: string }[], atuais: { id: string }[]) => {
+  const ficam = new Set(atuais.map((x) => x.id))
+  return originais.filter((x) => !ficam.has(x.id)).map((x) => x.id)
+}
+
+/**
+ * Grava contrato, produtos e comodatos numa transação só (item 149): se uma parte
+ * falha, nada muda. Sem a migration 202612230001 (função ausente, PGRST202), grava
+ * em etapas, como era antes.
+ */
+export async function salvarContratoCompleto(input: SalvarContratoCompletoInput): Promise<void> {
+  const { contrato, produtos, produtosOriginais = [], comodatos = [], comodatosOriginais = [] } = input
+  const { error } = await supabase.rpc('salvar_contrato_completo', {
+    p_contrato: toContratoRow(contrato),
+    p_produtos: produtos.map(toContratoProdutoRow),
+    p_produtos_removidos: idsRemovidos(produtosOriginais, produtos),
+    p_comodatos: comodatos.map(toContratoComodatoRow),
+    p_comodatos_removidos: idsRemovidos(comodatosOriginais, comodatos),
+  })
+  if (!error) return
+  if (error.code !== 'PGRST202') throw error
+  await salvarContrato(contrato)
+  await salvarProdutosContrato({ contratoId: contrato.id, produtosAtuais: produtos, produtosOriginais })
+  await salvarComodatosContrato({ contratoId: contrato.id, atuais: comodatos, originais: comodatosOriginais })
 }
 
 /** Quantidade de equipamentos (soma das quantidades) por contrato. */
@@ -299,6 +334,7 @@ export async function contarProdutosPorContrato(contratoIds: string[]): Promise<
 const BUCKET_CONTRATOS = 'contratos-pdfs'
 
 export async function uploadPdfContrato(contratoId: string, file: File): Promise<string> {
+  conferirTamanho(file, LIMITE_PDF)
   const path = `${contratoId}/${Date.now()}-${sanitizarParaStorage(file.name)}`
   const { error } = await supabase.storage.from(BUCKET_CONTRATOS).upload(path, file, { contentType: 'application/pdf', upsert: false })
   if (error) throw error
@@ -352,14 +388,10 @@ export function cabecalhoRenovacao(c: ContratoHeader, novoId: string): ContratoH
  */
 export async function renovarContrato(c: ContratoHeader): Promise<ContratoHeader> {
   const novo = cabecalhoRenovacao(c, crypto.randomUUID())
-  await salvarContrato(novo)
   const produtos = await listarContratoProdutos(c.id)
-  if (produtos.length) {
-    await salvarProdutosContrato({
-      contratoId: novo.id,
-      produtosAtuais: produtos.map((p) => ({ ...p, id: crypto.randomUUID(), contratoId: novo.id })),
-      produtosOriginais: [],
-    })
-  }
+  await salvarContratoCompleto({
+    contrato: novo,
+    produtos: produtos.map((p) => ({ ...p, id: crypto.randomUUID(), contratoId: novo.id })),
+  })
   return novo
 }

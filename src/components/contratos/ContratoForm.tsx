@@ -22,14 +22,13 @@ import {
   useDefinirPdfContrato,
   useContratoProdutos,
   useContratos,
-  useSalvarComodatosContrato,
   useSalvarContrato,
-  useSalvarProdutosContrato,
 } from '@/hooks/useContratos'
 import { useConfirm } from '@/hooks/useConfirm'
 import { useFornecedores } from '@/hooks/useFornecedores'
 import { useToast } from '@/hooks/useToast'
 import type { ContratoComodato, ContratoHeader, ContratoProduto, Fornecedor } from '@/types'
+import { LIMITE_PDF, problemaTamanho } from '@/utils/arquivo'
 import { acharFornecedorDeContrato, copiarDadosFornecedor, fornecedoresDeContratos, type FornecedorDeContrato } from '@/utils/contrato'
 import { consultarCNPJ, formatarCNPJ } from '@/utils/cnpj'
 import { normalizarTexto } from '@/utils/produtos'
@@ -102,9 +101,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
     setComodatosInicializados(true)
   }
 
-  const salvarContrato = useSalvarContrato(header.hospitalId === 'ambos' ? hospitalIdPadrao : header.hospitalId)
-  const salvarProdutos = useSalvarProdutosContrato()
-  const salvarComodatos = useSalvarComodatosContrato()
+  const salvarContrato = useSalvarContrato()
   const definirPdf = useDefinirPdfContrato(header.hospitalId === 'ambos' ? hospitalIdPadrao : header.hospitalId)
   const abrirPdf = useAbrirPdfContrato()
   const [pdfNovo, setPdfNovo] = useState<File | null>(null)
@@ -192,16 +189,13 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
       return
     }
     try {
-      await salvarContrato.mutateAsync(header)
-      await salvarProdutos.mutateAsync({
-        contratoId: header.id,
-        produtosAtuais: produtos.filter((p) => p.descricao.trim()),
+      await salvarContrato.mutateAsync({
+        contrato: header,
+        produtos: produtos.filter((p) => p.descricao.trim()),
         produtosOriginais,
+        comodatos: comodatos.filter((c) => c.equipamento.trim()),
+        comodatosOriginais,
       })
-      const comodatosValidos = comodatos.filter((c) => c.equipamento.trim())
-      if (comodatosValidos.length || comodatosOriginais.length) {
-        await salvarComodatos.mutateAsync({ contratoId: header.id, atuais: comodatosValidos, originais: comodatosOriginais })
-      }
       // PDF por último e à parte: se a migration do PDF ainda não rodou, o contrato já está salvo.
       if (pdfNovo || pdfRemover) {
         try {
@@ -219,7 +213,7 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
     }
   }
 
-  const salvando = salvarContrato.isPending || salvarProdutos.isPending || salvarComodatos.isPending || definirPdf.isPending
+  const salvando = salvarContrato.isPending || definirPdf.isPending
   const alterado =
     JSON.stringify(header) !== headerInicial ||
     !!pdfNovo ||
@@ -461,9 +455,15 @@ export function ContratoForm({ contrato, hospitalIdPadrao, onClose }: ContratoFo
                 accept="application/pdf,.pdf"
                 className="sr-only"
                 onChange={(e) => {
-                  setPdfNovo(e.target.files?.[0] ?? null)
-                  setPdfRemover(false)
+                  const arquivo = e.target.files?.[0] ?? null
                   e.target.value = ''
+                  const problema = arquivo && problemaTamanho(arquivo, LIMITE_PDF)
+                  if (problema) {
+                    toast.show(problema, 'warn')
+                    return
+                  }
+                  setPdfNovo(arquivo)
+                  setPdfRemover(false)
                 }}
               />
             </label>

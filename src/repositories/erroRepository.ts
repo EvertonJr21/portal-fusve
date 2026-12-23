@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { semSegredos } from '@/utils/semSegredos'
 
 /**
  * Registro automático de erros da tela (tabela `erros_app`, migration
@@ -28,9 +29,9 @@ export async function registrarErro(mensagem: string, detalhe = ''): Promise<voi
     const { data } = await supabase.auth.getSession()
     if (!data.session) return
     await supabase.from('erros_app').insert({
-      mensagem: mensagem.slice(0, 500),
-      detalhe: detalhe.slice(0, 4000),
-      url: window.location.pathname + window.location.search,
+      mensagem: semSegredos(mensagem).slice(0, 500),
+      detalhe: semSegredos(detalhe).slice(0, 4000),
+      url: semSegredos(window.location.pathname + window.location.search),
       user_email: data.session.user.email ?? '',
       navegador: navigator.userAgent.slice(0, 300),
     })

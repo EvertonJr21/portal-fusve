@@ -7,7 +7,7 @@ import { ModalEditarParecer } from '@/components/pareceres/ModalEditarParecer'
 import { Button } from '@/components/ui/Button'
 import { Campo, Destaque, NaoEncontrado, Secao } from '@/components/ui/Detalhe'
 import { SkeletonRows } from '@/components/ui/Skeleton'
-import { useConfirm } from '@/hooks/useConfirm'
+import { useDesfazer } from '@/hooks/useDesfazer'
 import { useHospital } from '@/hooks/useHospital'
 import { useAbrirAnexo, useAnexosParecer } from '@/hooks/useParecerAnexos'
 import { useAbrirPdfParecer, useExcluirParecer, usePareceres } from '@/hooks/usePareceres'
@@ -44,7 +44,7 @@ export default function ParecerDetalhe() {
   const abrirAnexo = useAbrirAnexo()
   const abrirPdf = useAbrirPdfParecer()
   const excluir = useExcluirParecer()
-  const confirmar = useConfirm()
+  const desfazer = useDesfazer()
   const toast = useToast()
   const [editando, setEditando] = useState(false)
   const [gerando, setGerando] = useState(false)
@@ -109,15 +109,12 @@ export default function ParecerDetalhe() {
   }
 
   const handleExcluir = async () => {
-    // Exclusão de parecer é definitiva (não tem "Desfazer") — por isso pede confirmação.
-    if (!(await confirmar({ message: `Apagar o parecer de ${p.cod} — ${p.nome}? Essa ação não pode ser desfeita.`, tone: 'danger', confirmLabel: 'Apagar' })))
-      return
     try {
       await excluir.mutateAsync(p.cod)
-      toast.show('Parecer removido')
+      desfazer(`Parecer de ${p.cod} excluído`, 'pareceres', p.cod, ['pareceres'])
       navigate('/pareceres/base')
     } catch (err) {
-      toast.show(textoErro(err, 'Erro ao apagar parecer'), 'error')
+      toast.show(textoErro(err, 'Erro ao excluir parecer'), 'error')
     }
   }
 

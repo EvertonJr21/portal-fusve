@@ -34,8 +34,9 @@ export function useExcluirParecer() {
   const queryClient = useQueryClient()
   return useMutation({
     mutationFn: parecerRepository.excluirParecer,
-    onSuccess: () => {
+    onSuccess: (_data, cod) => {
       queryClient.invalidateQueries({ queryKey: ['pareceres'] })
+      queryClient.invalidateQueries({ queryKey: ['parecer', cod] })
     },
   })
 }
