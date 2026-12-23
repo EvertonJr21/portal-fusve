@@ -51,5 +51,5 @@ where f.deleted_at is null and f.cnpj <> '' and exists (select 1 from ocs o wher
 group by 1 having count(distinct f.id) > 1;
 ```
 
-## Decisão pendente
-Solicitação que já existe não muda de situação na importação (só campos vazios são preenchidos). Avançar a situação, como nas OCs, é regra de negócio: depende do Everton.
+## Decisão do Everton (23/12/2026)
+Solicitação que já existe continua sem mudar de situação na importação: só campos vazios são preenchidos. A situação é trocada à mão.
