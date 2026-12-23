@@ -916,6 +916,60 @@ export type Database = {
         }
         Relationships: []
       }
+      tabela_sus_cargas: {
+        Row: {
+          alterados: number
+          competencia: string
+          created_at: string
+          novos: number
+          removidos: number
+          user_id: string | null
+        }
+        Insert: {
+          alterados?: number
+          competencia: string
+          created_at?: string
+          novos?: number
+          removidos?: number
+          user_id?: string | null
+        }
+        Update: {
+          alterados?: number
+          competencia?: string
+          created_at?: string
+          novos?: number
+          removidos?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      tabela_sus_opme: {
+        Row: {
+          alterado_em: string | null
+          codigo: string
+          nome: string
+          removido_em: string | null
+          valor: number
+          valor_anterior: number | null
+        }
+        Insert: {
+          alterado_em?: string | null
+          codigo: string
+          nome: string
+          removido_em?: string | null
+          valor: number
+          valor_anterior?: number | null
+        }
+        Update: {
+          alterado_em?: string | null
+          codigo?: string
+          nome?: string
+          removido_em?: string | null
+          valor?: number
+          valor_anterior?: number | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -929,6 +983,10 @@ export type Database = {
           id: string
           ultimo_acesso: string | null
         }[]
+      }
+      aplicar_tabela_sus: {
+        Args: { p_alterados: Json; p_competencia: string; p_novos: Json; p_removidos: Json }
+        Returns: undefined
       }
       assumir_parecer_excluido: {
         Args: { p_cod: string }

@@ -38,7 +38,7 @@ test('parecer excluído volta com Desfazer', async ({ page, banco }) => {
 test.describe('no celular', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  for (const rota of ['/', '/ocs/ordens', '/ocs/ordens/80002', '/ocs/importar', '/ocs/metricas', '/contratos', '/contratos/c1', '/pareceres/base', '/opmes', '/cotacoes']) {
+  for (const rota of ['/', '/ocs/ordens', '/ocs/ordens/80002', '/ocs/importar', '/ocs/metricas', '/contratos', '/contratos/c1', '/pareceres/base', '/opmes', '/opmes/tabela-sus', '/cotacoes']) {
     test(`${rota} não rola para o lado`, async ({ page }) => {
       await page.goto(rota)
       await expect(page.locator('h1').first()).toBeVisible()

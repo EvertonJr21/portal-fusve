@@ -138,6 +138,7 @@ export const NAV_MODULOS: ModuloNav[] = [
           { to: '/opmes/gestao', rotulo: 'Gestão', contador: true, tambem: '/opmes/' },
         ],
       },
+      { titulo: 'Referência', paginas: [{ to: '/opmes/tabela-sus', rotulo: 'Tabela SUS', semHospital: true }] },
     ],
   },
   {

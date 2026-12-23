@@ -62,6 +62,7 @@ const Solicitacoes = lazy(() => import('@/pages/ocs/Solicitacoes'))
 const Modulos = lazy(() => import('@/pages/Modulos'))
 const Calendario = lazy(() => import('@/pages/opmes/Calendario'))
 const Gestao = lazy(() => import('@/pages/opmes/Gestao'))
+const TabelaSus = lazy(() => import('@/pages/opmes/TabelaSus'))
 const OpmeDetalhe = lazy(() => import('@/pages/opmes/OpmeDetalhe'))
 const Cadastrar = lazy(() => import('@/pages/pareceres/Cadastrar'))
 const Base = lazy(() => import('@/pages/pareceres/Base'))
@@ -191,6 +192,7 @@ export default function App() {
           <Route path="/opmes" element={<ModuloLayout modulo={NAV_OPMES} />}>
             <Route index element={<Calendario />} />
             <Route path="gestao" element={<Gestao />} />
+            <Route path="tabela-sus" element={<TabelaSus />} />
             <Route path=":opmeId" element={<OpmeDetalhe />} />
           </Route>
 

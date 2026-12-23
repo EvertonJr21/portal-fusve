@@ -28,6 +28,8 @@ export const TABELAS_BACKUP = {
   contrato_produtos: 'id',
   contrato_comodatos: 'id',
   opmes: 'id',
+  tabela_sus_opme: 'codigo',
+  tabela_sus_cargas: 'competencia',
   profiles: 'id',
   permissoes_modulo: 'id',
   historico_alteracoes: 'id',

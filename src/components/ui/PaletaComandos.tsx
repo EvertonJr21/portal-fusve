@@ -116,7 +116,7 @@ function Paleta({ onFechar }: { onFechar: () => void }) {
         ? [ir('Consultar parecer técnico', '/pareceres'), ir('Cadastrar parecer', '/pareceres/cadastrar'), ir('Base de Pareceres', '/pareceres/base')]
         : []),
       ...(pContratos.podeVer ? [ir('Contratos — Tabela Mestre', '/contratos'), ir('Contratos vencendo', '/contratos?vigencia=vencendo')] : []),
-      ...(pOpmes.podeVer ? [ir('OPME — Calendário', '/opmes'), ir('OPME — Gestão', '/opmes/gestao')] : []),
+      ...(pOpmes.podeVer ? [ir('OPME — Calendário', '/opmes'), ir('OPME — Gestão', '/opmes/gestao'), ir('Tabela SUS (valores de OPME)', '/opmes/tabela-sus')] : []),
       ...(perfil?.role === 'admin' ? [ir('Admin — usuários e permissões', '/admin')] : []),
       ...(outro
         ? [

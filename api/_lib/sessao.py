@@ -19,7 +19,7 @@ def problema_de_sessao(autorizacao: "str | None") -> "tuple[int, str] | None":
     if not url.startswith(("https://", "http://127.0.0.1:")) or not chave:
         return None
     if not autorizacao or not autorizacao.startswith("Bearer ") or not autorizacao.isascii() or not autorizacao.isprintable():
-        return 401, "Entre no portal para usar as cotações."
+        return 401, "Entre no portal para continuar."
     pedido = urllib.request.Request(  # noqa: S310 (endereço vem da configuração do site)
         f"{url}/auth/v1/user", headers={"Authorization": autorizacao, "apikey": chave}
     )
@@ -32,3 +32,29 @@ def problema_de_sessao(autorizacao: "str | None") -> "tuple[int, str] | None":
         return 503, "Não foi possível conferir seu acesso agora. Tente de novo."
     except OSError:
         return 503, "Não foi possível conferir seu acesso agora. Tente de novo."
+
+
+def problema_de_admin(autorizacao: "str | None") -> "tuple[int, str] | None":
+    """Como `problema_de_sessao`, mas só passa administrador com a conta ativa.
+
+    Aqui a falta de configuração recusa o pedido: quem chama gasta uma cota paga
+    ou limitada. Quem decide é a função `is_admin()` do banco.
+    """
+    url = os.environ.get("VITE_SUPABASE_URL", "").rstrip("/")
+    chave = os.environ.get("VITE_SUPABASE_ANON_KEY", "")
+    if not url.startswith(("https://", "http://127.0.0.1:")) or not chave:
+        return 503, "O servidor está sem a configuração do Supabase."
+    problema = problema_de_sessao(autorizacao)
+    if problema:
+        return problema
+    pedido = urllib.request.Request(  # noqa: S310 (endereço vem da configuração do site)
+        f"{url}/rest/v1/rpc/is_admin", data=b"{}",
+        headers={"Authorization": autorizacao, "apikey": chave, "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(pedido, timeout=ESPERA_S) as r:  # noqa: S310
+            if r.read(16).strip() == b"true":
+                return None
+    except OSError:
+        return 503, "Não foi possível conferir seu acesso agora. Tente de novo."
+    return 403, "Só administradores podem atualizar a tabela SUS."
