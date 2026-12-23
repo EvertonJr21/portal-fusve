@@ -105,12 +105,19 @@ test('o histórico do parecer mostra o que entrou e o que saiu', async ({ page, 
   await expect(page.getByText('Marcas proibidas: entrou MARCA Y; saiu MARCA X')).toBeVisible()
 })
 
-test('os relatórios em PDF abrem com a política de segurança do site', async ({ page, context }) => {
+test('o relatório em PDF é gerado com a política de segurança do site', async ({ page }) => {
   const barrados: string[] = []
   page.on('console', (m) => /Content Security Policy/i.test(m.text()) && barrados.push(m.text()))
+  // Confere o arquivo gerado, e não a aba: o Chromium do GitHub não tem leitor de PDF e baixa em vez de mostrar.
+  await page.addInitScript(() => {
+    const criar = URL.createObjectURL.bind(URL)
+    URL.createObjectURL = (b: Blob) => {
+      if (b.type === 'application/pdf') document.documentElement.dataset.pdf = String(b.size)
+      return criar(b)
+    }
+  })
   await page.goto('/contratos/c1')
-  const aba = context.waitForEvent('page')
   await page.getByRole('button', { name: /Imprimir resumo/ }).click()
-  await expect.poll(async () => (await aba).url(), { timeout: 30_000 }).toMatch(/^blob:/)
+  await expect.poll(() => page.evaluate(() => Number(document.documentElement.dataset.pdf ?? 0)), { timeout: 20_000 }).toBeGreaterThan(5_000)
   expect(barrados).toEqual([])
 })
