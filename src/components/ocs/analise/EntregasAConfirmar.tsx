@@ -22,8 +22,8 @@ export function EntregasAConfirmar({ grupos }: { grupos: GrupoAConfirmar[] }) {
           <Link to="/ocs/importar" className="font-medium text-blue-700 hover:underline" onClick={(e) => e.stopPropagation()}>
             Importar
           </Link>{' '}
-          — dá pra subir vários arquivos de uma vez. As que cobrem mais OCs estão no topo. OC sem data fica fora do OTIF;
-          com data estimada entra, mas pode estar alguns dias errada.
+          — dá pra subir vários arquivos de uma vez. As que cobrem mais OCs estão no topo. OC sem data fica fora dos
+          números acima; com data estimada, só entra se "Só datas reais do MV" estiver desmarcado.
         </p>
       </button>
       {aberto && (

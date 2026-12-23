@@ -31,7 +31,8 @@ for (const [suf, vp] of [['d', { width: 1440, height: 900 }], ['m', { width: 390
     const req = route.request(); const url = new URL(req.url())
     if (url.pathname.startsWith('/auth/')) return route.fulfill({ json: url.pathname.endsWith('/user') ? user : sess })
     const m = url.pathname.match(/\/rest\/v1\/(?:rpc\/)?([^/?]+)/)
-    const rows = (m && tabelas[m[1]]) || []
+    const id = url.searchParams.get('id')?.match(/^eq\.(.+)$/)?.[1]
+    const rows = ((m && tabelas[m[1]]) || []).filter((l) => !id || String(l.id) === id)
     const um = (req.headers()['accept'] || '').includes('vnd.pgrst.object')
     await new Promise((r) => setTimeout(r, 400))
     return route.fulfill({ status: 200, headers: { 'content-type': 'application/json', 'content-range': `0-${rows.length}/${rows.length}` }, body: JSON.stringify(um ? rows[0] ?? null : rows) })

@@ -69,7 +69,7 @@ const METRICAS: { valor: MetricaEntrega; rotulo: string }[] = [
 ]
 
 const CARTAO = 'rounded-xl border border-slate-200 bg-white p-4 shadow-soft-sm md:p-5'
-const SELECT = 'max-w-full rounded-md border border-slate-300 px-2 py-1.5 text-sm'
+const SELECT = 'w-52 rounded-md border border-slate-300 px-2 py-1.5 text-sm'
 
 function escolher<T extends string>(v: string | null, opcoes: readonly { valor: T }[], padrao: T): T {
   return opcoes.find((o) => o.valor === v)?.valor ?? padrao
@@ -273,17 +273,6 @@ export default function Metricas() {
             Só datas reais do MV
           </label>
         )}
-        <label className="flex items-center gap-1.5 text-xs text-slate-600" title="Usado quando o fornecedor não tem contrato ativo com prazo médio">
-          Prazo sem contrato
-          <input
-            type="number"
-            min={1}
-            className="w-16 rounded-md border border-slate-300 px-2 py-1.5 text-sm"
-            value={prazoPadrao}
-            onChange={(e) => setPrazoPadrao(Number(e.target.value))}
-          />
-          dias
-        </label>
       </div>
 
       {chips.length > 0 && (
@@ -312,7 +301,16 @@ export default function Metricas() {
           <ul className="max-w-3xl list-disc space-y-1 pl-4">
             <li>
               <b>Data prometida</b>: data da OC mais o prazo médio do contrato ativo do fornecedor ({contar(prazos.size, 'fornecedor')} com
-              contrato). Sem contrato, mais {contar(prazoPadrao, 'dia')}. Renegociar a previsão não muda a meta.
+              contrato). Sem contrato, mais{' '}
+              <input
+                type="number"
+                min={1}
+                aria-label="Prazo usado sem contrato, em dias"
+                className="w-16 rounded-md border border-slate-300 px-2 py-1 text-sm"
+                value={prazoPadrao}
+                onChange={(e) => setPrazoPadrao(Number(e.target.value))}
+              />{' '}
+              dias (dá para mudar aqui). Renegociar a previsão não muda a meta.
             </li>
             <li>
               <b>No prazo</b>: chegou até a data prometida. <b>Completa</b>: chegou em uma entrega só. Os relatórios do MV não trazem a
@@ -374,7 +372,7 @@ export default function Metricas() {
                   otif: `${resumo.perfeitas} de ${contar(resumo.avaliadas, 'OC')}`,
                   prazo: `${resumo.noPrazo} de ${contar(resumo.avaliadas, 'OC')}`,
                   completas: `${resumo.completas} de ${contar(resumo.entregues, 'entregue')}`,
-                  tempo: resumo.leadTimeP90 === null ? 'sem entregas' : `9 em 10 chegam em até ${formatarDias(resumo.leadTimeP90)}`,
+                  tempo: resumo.leadTimeP90 === null ? 'sem entregas' : `9 em 10 chegam em até ${formatarDias(Math.round(resumo.leadTimeP90))}`,
                 }[m.valor]
                 const v = valorMetrica(resumo, m.valor)
                 return (

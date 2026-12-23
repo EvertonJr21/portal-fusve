@@ -141,15 +141,15 @@ export function TabelaFornecedores({ atual, anterior, onAnalisar }: TabelaFornec
               <TableHead>
                 <tr>
                   <SortableTh sortKey="nome" {...th}>Fornecedor</SortableTh>
-                  <th className="w-20 px-3 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">Nota</th>
-                  <SortableTh sortKey="otif" {...th} className="w-28">OTIF</SortableTh>
-                  <SortableTh sortKey="prazo" {...th} className="w-24">No prazo</SortableTh>
+                  <th className="w-16 px-3 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">Nota</th>
+                  <SortableTh sortKey="otif" {...th} className="w-24">OTIF</SortableTh>
+                  <SortableTh sortKey="prazo" {...th} className="w-28 whitespace-nowrap">No prazo</SortableTh>
                   <SortableTh sortKey="completas" {...th} className="w-28">Completas</SortableTh>
-                  <SortableTh sortKey="ocs" {...th} className="w-20">OCs</SortableTh>
+                  <SortableTh sortKey="ocs" {...th} className="w-16">OCs</SortableTh>
                   <SortableTh sortKey="atrasos" {...th} className="w-24">Atrasos</SortableTh>
-                  <SortableTh sortKey="tempo" {...th} className="w-24">Tempo</SortableTh>
-                  <th className="w-32 px-3 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">Últimas</th>
-                  <th className="w-24"><span className="sr-only">Analisar</span></th>
+                  <SortableTh sortKey="tempo" {...th} className="w-20">Tempo</SortableTh>
+                  <th className="w-28 px-3 text-left text-[11px] font-bold uppercase tracking-wide text-slate-500">Últimas</th>
+                  <th className="w-20"><span className="sr-only">Analisar</span></th>
                 </tr>
               </TableHead>
               <tbody>
