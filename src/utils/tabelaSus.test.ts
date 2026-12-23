@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { filtrarTabelaSus, formatarCodigoSus, montarPreviaSus, ordenarTabelaSus, proximaCompetencia, rotuloCompetencia, type AlteracoesSus, type FiltrosSus, type ItemSus } from './tabelaSus'
+import { descreverFiltrosSus, filtrarTabelaSus, formatarCodigoSus, montarPreviaSus, ordenarTabelaSus, proximaCompetencia, rotuloCompetencia, type AlteracoesSus, type FiltrosSus, type ItemSus } from './tabelaSus'
 
 const item = (codigo: string, nome: string, valor: number): ItemSus => ({ codigo, nome, valor, valorAnterior: null, alteradoEm: null })
 const itens = [
@@ -31,6 +31,15 @@ describe('filtrarTabelaSus', () => {
 it('ordena por valor nos dois sentidos sem mexer na lista original', () => {
   expect(ordenarTabelaSus(itens, 'valor', -1).map((i) => i.valor)).toEqual([1033, 254, 159.6, 0])
   expect(itens[0].valor).toBe(1033)
+})
+
+it('descreve os filtros do relatório', () => {
+  const nada: FiltrosSus = { busca: ' ', subgrupo: '', forma: '', minimo: null, maximo: null }
+  const limpo = (p: Partial<FiltrosSus>) => descreverFiltrosSus({ ...nada, ...p }).replace(/\s/g, ' ')
+  expect(limpo({})).toBe('')
+  expect(limpo({ subgrupo: '0702', forma: '070204', busca: 'stent' })).toBe('OPM em assistência cardiovascular (cirúrgico) · busca “stent”')
+  expect(limpo({ subgrupo: '0701', minimo: 10, maximo: 20 })).toBe('Não relacionados ao ato cirúrgico · de R$ 10,00 a R$ 20,00')
+  expect(limpo({ maximo: 0 })).toBe('até R$ 0,00')
 })
 
 it('formata código e competência, e vira o ano', () => {

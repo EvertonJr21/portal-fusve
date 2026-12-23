@@ -1,4 +1,4 @@
-import { SearchX } from 'lucide-react'
+import { FileDown, SearchX } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { AtualizarTabelaSus } from '@/components/opmes/AtualizarTabelaSus'
@@ -9,9 +9,12 @@ import { SkeletonRows } from '@/components/ui/Skeleton'
 import { SortableTh, Table, TableHead, type SortDir } from '@/components/ui/Table'
 import { useMeuPerfil } from '@/hooks/usePermissoes'
 import { useTabelaSus } from '@/hooks/useTabelaSus'
+import { useToast } from '@/hooks/useToast'
 import { parsePrecoBR } from '@/utils/contrato'
+import { textoErro } from '@/utils/erro'
+import { abrirPdfGerado } from '@/utils/pdfDataUrl'
 import {
-  FORMAS_SUS, SUBGRUPOS_SUS, filtrarTabelaSus, formatarCodigoSus, formatarReais, nomeForma, ordenarTabelaSus, rotuloCompetencia,
+  FORMAS_SUS, SUBGRUPOS_SUS, descreverFiltrosSus, filtrarTabelaSus, formatarCodigoSus, formatarReais, nomeForma, nomeFormaCompleto, ordenarTabelaSus, rotuloCompetencia,
   type ItemSus, type OrdemSus,
 } from '@/utils/tabelaSus'
 import { contar } from '@/utils/texto'
@@ -31,6 +34,8 @@ export default function TabelaSus() {
   const [ordem, setOrdem] = useState<OrdemSus>('codigo')
   const [direcao, setDirecao] = useState<SortDir>(1)
   const [pagina, setPagina] = useState(0)
+  const [gerandoPdf, setGerandoPdf] = useState(false)
+  const toast = useToast()
 
   const mudar = (parte: Partial<typeof VAZIO>) => {
     setFiltros((f) => ({ ...f, ...parte }))
@@ -43,22 +48,41 @@ export default function TabelaSus() {
   }
 
   const itens = data?.itens
-  const filtrados = useMemo(
-    () => ordenarTabelaSus(filtrarTabelaSus(itens ?? [], { ...filtros, minimo: limite(filtros.minimo), maximo: limite(filtros.maximo) }), ordem, direcao),
-    [itens, filtros, ordem, direcao],
-  )
+  const criterios = useMemo(() => ({ ...filtros, minimo: limite(filtros.minimo), maximo: limite(filtros.maximo) }), [filtros])
+  const filtrados = useMemo(() => ordenarTabelaSus(filtrarTabelaSus(itens ?? [], criterios), ordem, direcao), [itens, criterios, ordem, direcao])
   const formas = Object.entries(FORMAS_SUS).filter(([c]) => !filtros.subgrupo || c.startsWith(filtros.subgrupo))
   const paginados = filtrados.slice(pagina * PG, (pagina + 1) * PG)
   const competencia = data?.carga?.competencia
   const temFiltro = Object.values(filtros).some(Boolean)
 
+  const exportarPdf = async () => {
+    if (!competencia || !itens) return
+    setGerandoPdf(true)
+    try {
+      await abrirPdfGerado(async () => {
+        const { gerarTabelaSusPDF } = await import('@/relatorios/tabelaSus')
+        return gerarTabelaSusPDF({ itens: filtrados, competencia, total: itens.length, filtro: descreverFiltrosSus(criterios) })
+      }, `Tabela SUS de OPME ${rotuloCompetencia(competencia).replace('/', '-')}`)
+    } catch (err) {
+      toast.show(textoErro(err, 'Erro ao gerar PDF'), 'error')
+    } finally {
+      setGerandoPdf(false)
+    }
+  }
+
   return (
     <div className="flex flex-col gap-4">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">Tabela SUS</h1>
-        <p className="max-w-3xl text-sm text-slate-500">
-          Quanto o SUS paga ao hospital por cada órtese, prótese ou material especial. Não é o preço de compra.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">Tabela SUS</h1>
+          <p className="max-w-3xl text-sm text-slate-500">
+            Quanto o SUS paga ao hospital por cada órtese, prótese ou material especial. Não é o preço de compra.
+          </p>
+        </div>
+        <Button variant="outline" onClick={exportarPdf} loading={gerandoPdf} disabled={!filtrados.length}>
+          {!gerandoPdf && <FileDown className="h-4 w-4" aria-hidden="true" />}
+          {gerandoPdf ? 'Gerando…' : temFiltro ? `Exportar PDF (${contar(filtrados.length, 'item', 'itens')})` : 'Exportar PDF'}
+        </Button>
       </div>
 
       {error && <p className="text-sm text-status-red">Erro ao carregar a tabela SUS: {error.message}</p>}
@@ -96,7 +120,7 @@ export default function TabelaSus() {
           <select aria-label="Forma de organização" className={`w-full sm:w-64 ${CAMPO}`} value={filtros.forma} onChange={(e) => mudar({ forma: e.target.value })}>
             <option value="">Todas as especialidades</option>
             {formas.map(([c, n]) => (
-              <option key={c} value={c}>{n}{filtros.subgrupo ? '' : c.startsWith('0702') ? ' (cirúrgico)' : ' (não cirúrgico)'}</option>
+              <option key={c} value={c}>{filtros.subgrupo ? n : nomeFormaCompleto(c)}</option>
             ))}
           </select>
           <div className="flex items-center gap-2">

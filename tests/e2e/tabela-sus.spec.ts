@@ -76,3 +76,18 @@ test('se a nossa tabela não bate com a da API, não deixa gravar', async ({ pag
   await expect(page.getByRole('alert')).toContainText('não bate')
   await expect(page.getByRole('button', { name: 'Confirmar atualização' })).toBeDisabled()
 })
+
+test('o PDF sai com os itens filtrados', async ({ page, banco }) => {
+  preparar(banco)
+  await page.addInitScript(() => {
+    const criar = URL.createObjectURL.bind(URL)
+    URL.createObjectURL = (b: Blob) => {
+      if (b.type === 'application/pdf') document.documentElement.dataset.pdf = String(b.size)
+      return criar(b)
+    }
+  })
+  await page.goto('/opmes/tabela-sus')
+  await page.getByLabel('Buscar por código SUS ou nome').fill('grampeador')
+  await page.getByRole('button', { name: 'Exportar PDF (2 itens)' }).click()
+  await expect.poll(() => page.evaluate(() => Number(document.documentElement.dataset.pdf ?? 0)), { timeout: 20_000 }).toBeGreaterThan(5_000)
+})

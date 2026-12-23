@@ -61,6 +61,9 @@ export const FORMAS_SUS: Record<string, string> = {
 
 export const nomeForma = (codigo: string) => FORMAS_SUS[codigo.slice(0, 6)] ?? `Forma ${codigo.slice(4, 6)}`
 
+/** Há especialidades com o mesmo nome nos dois subgrupos (ex.: urologia). */
+export const nomeFormaCompleto = (codigo: string) => `${nomeForma(codigo)} (${codigo.startsWith('0702') ? 'cirúrgico' : 'não cirúrgico'})`
+
 /** 0702050245 → 07.02.05.024-5, como o SIGTAP mostra. */
 export const formatarCodigoSus = (c: string) => `${c.slice(0, 2)}.${c.slice(2, 4)}.${c.slice(4, 6)}.${c.slice(6, 9)}-${c.slice(9)}`
 
@@ -82,6 +85,21 @@ export interface FiltrosSus {
   /** Em reais; `null` = sem limite. */
   minimo: number | null
   maximo: number | null
+}
+
+/** Filtros por extenso, para o relatório; vazio = nenhum. */
+export function descreverFiltrosSus(f: FiltrosSus): string {
+  const { minimo, maximo } = f
+  const faixa =
+    minimo !== null && maximo !== null ? `de ${formatarReais(minimo)} a ${formatarReais(maximo)}`
+    : minimo !== null ? `a partir de ${formatarReais(minimo)}`
+    : maximo !== null ? `até ${formatarReais(maximo)}`
+    : ''
+  return [
+    f.forma ? nomeFormaCompleto(f.forma) : f.subgrupo && SUBGRUPOS_SUS[f.subgrupo],
+    f.busca.trim() && `busca “${f.busca.trim()}”`,
+    faixa,
+  ].filter(Boolean).join(' · ')
 }
 
 export type OrdemSus = 'codigo' | 'nome' | 'valor'
