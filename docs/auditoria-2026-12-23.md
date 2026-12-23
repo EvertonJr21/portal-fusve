@@ -1,7 +1,7 @@
 # Auditoria técnica do Portal FUSVE — 23/12/2026
 
 Cada ponto foi confirmado no código e no banco (só leitura) nesta data. Prioridades: P0 parar tudo, P1 perda ou erro de dado / acesso, P2 proteção e rastreio, P3 acabamento.
-Situação: **feito** (testado), **migration** (feito, vale depois que o SQL rodar), **republicar** (feito, vale depois de republicar a função no Supabase), **aberto**.
+Situação: **feito** ou **aberto**. A migration `202612230003` e as quatro Edge Functions foram aplicadas pelo Everton em 23/12/2026 e conferidas no Supabase.
 
 ## Arquitetura
 React + TypeScript → hooks (TanStack Query) → repositories → Supabase com RLS; duas funções Python na Vercel (Cotações); seis Edge Functions; programa local que opera o MV. A separação está sendo seguida e não há motivo para reorganizar pastas ou trocar de estrutura.
@@ -11,18 +11,18 @@ React + TypeScript → hooks (TanStack Query) → repositories → Supabase com 
 | P | Onde | Problema e impacto | Solução | Risco da mudança | Como saber que está certo | Situação |
 |---|---|---|---|---|---|---|
 | P0 | — | Nenhum encontrado | — | — | — | — |
-| P1 | RLS de inclusão das 9 tabelas de dados | O banco conferia a permissão no módulo, mas não de quem era o registro: uma conta podia criar OC em nome de outra, ou pôr produto/PDF em contrato/parecer alheio | Inclusão exige ser o dono (ou admin) | Baixo | Conta comum é recusada ao gravar em nome de outra | migration |
+| P1 | RLS de inclusão das 9 tabelas de dados | O banco conferia a permissão no módulo, mas não de quem era o registro: uma conta podia criar OC em nome de outra, ou pôr produto/PDF em contrato/parecer alheio | Inclusão exige ser o dono (ou admin) | Baixo | Conta comum é recusada ao gravar em nome de outra | feito |
 | P1 | todos os repositories | Alteração recusada pelo banco volta "0 linhas" sem erro, e o portal dizia "atualizada" | `exigirGravacao()` confere as linhas gravadas | Baixo | Aparece "Nada foi gravado" | feito |
 | P1 | Nova OC / Nova solicitação / Novo fornecedor | Número que já existia era sobrescrito em silêncio; no fornecedor, apagava e-mail e WhatsApp | Cadastro novo só inclui; OC excluída oferece "Restaurar" | Baixo | Mensagem "Já existe…" e o registro antigo intacto | feito |
 | P1 | Editar OC | Gravava a linha inteira e desfazia o que uma importação tivesse gravado com o formulário aberto | Grava só o que mudou | Baixo | Entrega importada continua lá depois de salvar | feito |
 | P1 | Importar: Acompanhamento | Gravava sem prévia, parava no primeiro erro e o PDF trocava vínculo existente | Prévia do conjunto; uma OC com erro não para as outras; vínculo e data manual são mantidos e a diferença é mostrada | Médio | Nada gravado antes de confirmar | feito |
 | P1 | Importar: OCs e Solicitações | Comparava com a lista da tela, que podia estar velha | Lê o banco na hora | Baixo | — | feito |
-| P2 | `historico_alteracoes` | Pareceres, OPME, solicitações e fornecedores não tinham registro de quem mudou | Gatilhos e "Histórico de alterações" nas páginas (o nome do paciente nunca é copiado) | Baixo | Alteração aparece na página do registro | migration |
-| P2 | Transferir registros entre contas | Cinco gravações soltas; falha no meio deixava metade transferida | `transferir_registros()` numa transação | Baixo | Tudo ou nada | migration |
-| P2 | Edge Functions de admin | Admin suspenso ainda podia criar, excluir ou trocar senha | Conferem também a suspensão | Baixo | Resposta de acesso negado | republicar |
+| P2 | `historico_alteracoes` | Pareceres, OPME, solicitações e fornecedores não tinham registro de quem mudou | Gatilhos e "Histórico de alterações" nas páginas (o nome do paciente nunca é copiado) | Baixo | Alteração aparece na página do registro | feito |
+| P2 | Transferir registros entre contas | Cinco gravações soltas; falha no meio deixava metade transferida | `transferir_registros()` numa transação | Baixo | Tudo ou nada | feito |
+| P2 | Edge Functions de admin | Admin suspenso ainda podia criar, excluir ou trocar senha | Conferem também a suspensão | Baixo | Resposta de acesso negado | feito |
 | P2 | `/api/extrair-solicitacoes`, `/api/gerar-cotacao` | Qualquer um na internet podia usar | Exigem sessão do portal | Médio | Sem login responde 401 | feito |
 | P2 | `vercel.json` | Política de segurança não limitava scripts nem destinos | `script-src`, `connect-src`, `form-action` | Médio | Testes de tela rodam com ela | feito |
-| P2 | Validação da importação | 31/02 era aceito; "Atendida Parcialmente" virava "Aberta" | Data precisa existir; situação traduzida | Baixo | — | feito (dado antigo: migration) |
+| P2 | Validação da importação | 31/02 era aceito; "Atendida Parcialmente" virava "Aberta" | Data precisa existir; situação traduzida | Baixo | — | feito |
 | P2 | Prévia de OCs/Solicitações | Não dizia por que a linha ficou de fora, nem das repetidas ou excluídas antes | Motivos e números na prévia | Baixo | — | feito |
 | P3 | Registro da entrega na OC | Aceitava data futura ou anterior à OC | Barrada ao digitar | Baixo | — | feito |
 | P3 | Fornecedores | Mesmo CNPJ em códigos diferentes sem aviso | Aviso com link na página do fornecedor | Nenhum | — | feito |
