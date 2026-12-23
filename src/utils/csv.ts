@@ -113,7 +113,14 @@ export interface SolImportada {
   hospitalId: HospitalId
 }
 
-const SITUACOES_VALIDAS = ['Aberta', 'Fechada', 'Cancelada', 'Parcialmente Atendida']
+/** O MV escreve "Atendida Parcialmente" nas solicitações; o resto do portal usa "Parcialmente Atendida". */
+const SITUACOES_SOL: Record<string, string> = {
+  Aberta: 'Aberta',
+  Fechada: 'Fechada',
+  Cancelada: 'Cancelada',
+  'Parcialmente Atendida': 'Parcialmente Atendida',
+  'Atendida Parcialmente': 'Parcialmente Atendida',
+}
 
 /** Parser de `R_SOL_PEND_DATA.csv` — replica `parseSolsCSV` do legado (bloco por solicitação). */
 export function parseSolsCSV(text: string, hospitalId: HospitalId): SolImportada[] {
@@ -175,8 +182,8 @@ export function parseSolsCSV(text: string, hospitalId: HospitalId): SolImportada
       }
     }
     if ((parts[0] === 'Situação:' || parts[0] === 'Situacao:') && !cur.sit) {
-      const s = parts.find((p) => SITUACOES_VALIDAS.includes(p))
-      cur.sit = s ?? 'Aberta'
+      const s = parts.find((p) => p in SITUACOES_SOL)
+      cur.sit = s ? SITUACOES_SOL[s] : 'Aberta'
     }
     if (!cur.produto && parts[0] === '' && /^\d{4,6}$/.test(parts[1] ?? '') && (parts[4]?.length ?? 0) > 3) {
       cur.produto = parts[4]

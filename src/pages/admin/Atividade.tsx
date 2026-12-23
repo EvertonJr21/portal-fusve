@@ -25,8 +25,11 @@ function porDia<T extends { em: string }>(itens: T[]): [string, T[]][] {
   return [...m.entries()]
 }
 
-const ROTULO_TABELA: Record<string, string> = { ocs: 'OC', contratos: 'Contrato', contrato_produtos: 'Contrato' }
-const linkRegistro = (tabela: string, id: string) => (tabela === 'ocs' ? `/ocs/ordens/${id}` : `/contratos/${id}`)
+const ROTULO_TABELA: Record<string, string> = { ocs: 'OC', contratos: 'Contrato', contrato_produtos: 'Contrato', pareceres: 'Parecer', opmes: 'OPME', sols: 'Solicitação', forns: 'Fornecedor' }
+const CAMINHO: Record<string, string> = { ocs: '/ocs/ordens', pareceres: '/pareceres/base', opmes: '/opmes', sols: '/ocs/solicitacoes', forns: '/ocs/fornecedores' }
+const linkRegistro = (tabela: string, id: string) => `${CAMINHO[tabela] ?? '/contratos'}/${encodeURIComponent(id)}`
+/** Contrato e OPME têm código interno longo, que não diz nada a quem lê. */
+const numeroRegistro = (a: { tabela: string; registroId: string }) => (['contratos', 'contrato_produtos', 'opmes'].includes(a.tabela) ? '' : a.registroId)
 
 /** Atividade (item 113): ações de administração (registro de auditoria) e alterações feitas nos módulos. */
 export default function Atividade() {
@@ -53,7 +56,7 @@ export default function Atividade() {
 
   return (
     <>
-      <CabecalhoAdmin titulo="Atividade" descricao="Quem fez o quê: mudanças de acesso feitas por administradores e alterações registradas em OCs e contratos." />
+      <CabecalhoAdmin titulo="Atividade" descricao="Quem fez o quê: mudanças de acesso feitas por administradores e alterações registradas nos módulos." />
 
       <div className="flex flex-col gap-3">
         <div role="tablist" aria-label="Tipo de atividade" className="flex gap-1 border-b border-slate-200">
@@ -138,7 +141,7 @@ export default function Atividade() {
                 <p className="text-sm text-slate-700">
                   <span className="font-medium text-slate-900">{a.userEmail || 'Sistema'}</span> ·{' '}
                   <Link to={linkRegistro(a.tabela, a.registroId)} className="font-medium text-blue-700 hover:underline">
-                    {ROTULO_TABELA[a.tabela] ?? a.tabela} {a.tabela === 'ocs' ? a.registroId : ''}
+                    {ROTULO_TABELA[a.tabela] ?? a.tabela} {numeroRegistro(a)}
                   </Link>
                 </p>
                 <p className="break-words text-xs text-slate-500">{descreverAlteracao({ id: a.id, campo: a.campo, de: a.de, para: a.para, userEmail: a.userEmail, em: a.em })}</p>

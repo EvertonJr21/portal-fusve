@@ -132,7 +132,7 @@ function TimelineVencimentos({ linhas }: { linhas: LinhaCarteira[] }) {
             </div>
           ))}
         </div>
-        <div className="relative min-w-0 flex-1" role="img" aria-label={resumoAria}>
+        <div className="relative min-w-0 flex-1" role="group" aria-label={resumoAria}>
           {/* Faixas de até 30 e de 31 a 90 dias */}
           <div className="absolute inset-y-0 bg-status-red-bg" style={{ left: `${pct(Math.max(min, 0))}%`, width: `${pct(30) - pct(Math.max(min, 0))}%` }} />
           <div className="absolute inset-y-0 bg-status-amber-bg" style={{ left: `${pct(30)}%`, width: `${pct(90) - pct(30)}%` }} />

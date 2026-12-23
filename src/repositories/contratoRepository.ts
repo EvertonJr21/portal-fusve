@@ -1,3 +1,4 @@
+import { exigirGravacao } from './gravacao'
 import type { HospitalId } from '@/constants'
 import { supabase } from '@/lib/supabase'
 import { conferirTamanho, LIMITE_PDF } from '@/utils/arquivo'
@@ -178,11 +179,13 @@ async function salvarProdutosContrato(input: SalvarProdutosContratoInput): Promi
 }
 
 export async function excluirContrato(id: string): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('contratos')
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', id)
+    .select('id')
   if (error) throw error
+  exigirGravacao(data)
 }
 
 // ── Equipamentos em comodato (item 83) ──
@@ -343,8 +346,9 @@ export async function uploadPdfContrato(contratoId: string, file: File): Promise
 
 /** Vincula (ou remove, com `null`) o PDF do contrato. O arquivo antigo fica no bucket. */
 export async function definirPdfContrato(contratoId: string, path: string | null, nome: string | null): Promise<void> {
-  const { error } = await supabase.from('contratos').update({ pdf_path: path, pdf_nome: nome }).eq('id', contratoId)
+  const { data, error } = await supabase.from('contratos').update({ pdf_path: path, pdf_nome: nome }).eq('id', contratoId).select('id')
   if (error) throw error
+  exigirGravacao(data)
 }
 
 /** URL temporária (5 min) pra abrir o PDF do bucket privado. */

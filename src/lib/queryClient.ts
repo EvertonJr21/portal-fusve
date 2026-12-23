@@ -1,6 +1,10 @@
-import { QueryClient } from '@tanstack/react-query'
+import { MutationCache, QueryClient } from '@tanstack/react-query'
 
-export const queryClient = new QueryClient({
+export const queryClient: QueryClient = new QueryClient({
+  // Quem grava o histórico de alterações é o banco: depois de qualquer gravação, ele pode ter mudado.
+  mutationCache: new MutationCache({
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['historico'] }),
+  }),
   defaultOptions: {
     queries: {
       staleTime: 30_000,

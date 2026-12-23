@@ -69,7 +69,7 @@ describe('salvarContratoCompleto', () => {
 
 describe('parecer excluído', () => {
   it('exclui marcando a data, nunca apagando, e avisa se nada foi alterado', async () => {
-    await expect(excluirParecer('1')).rejects.toThrow('Sem permissão')
+    await expect(excluirParecer('1')).rejects.toThrow('Nada foi gravado')
     expect(chamadas).toEqual(['pareceres.update+deleted_at'])
   })
   it('sem a coluna, salva sem ela', async () => {

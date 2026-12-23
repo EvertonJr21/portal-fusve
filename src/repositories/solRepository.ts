@@ -1,6 +1,7 @@
 import type { HospitalId } from '@/constants'
 import { fromInput, toInput } from '@/utils/date'
 import { supabase } from '@/lib/supabase'
+import { exigirGravacao } from './gravacao'
 import { buscarTudo } from './paginacao'
 import type { Solicitacao } from '@/types'
 import type { Database } from '@/types/database'
@@ -69,21 +70,20 @@ function linhaSol(input: SalvarSolInput) {
   }
 }
 
-export async function salvarSol(input: SalvarSolInput): Promise<void> {
-  const { error } = await supabase.from('sols').upsert(linhaSol(input))
-  if (error) throw error
+/** Só insere: número que já existe dá erro, em vez de gravar por cima da solicitação cadastrada. */
+export async function criarSol(input: SalvarSolInput): Promise<void> {
+  await criarSols([input])
 }
 
-/** Várias solicitações numa chamada só (importação em lote). */
-export async function salvarSols(inputs: SalvarSolInput[]): Promise<void> {
+/** Várias solicitações numa chamada só (importação em lote): entram todas ou nenhuma. */
+export async function criarSols(inputs: SalvarSolInput[]): Promise<void> {
   if (!inputs.length) return
-  const { error } = await supabase.from('sols').upsert(inputs.map(linhaSol))
+  const { error } = await supabase.from('sols').insert(inputs.map(linhaSol))
   if (error) throw error
 }
 
 export async function atualizarSituacaoSol(id: number, sit: string): Promise<void> {
-  const { error } = await supabase.from('sols').update({ sit }).eq('id', id)
-  if (error) throw error
+  await atualizarCamposSol(id, { sit })
 }
 
 const PATCH_FIELD_MAP: Partial<Record<keyof Solicitacao, keyof SolRow>> = {
@@ -102,16 +102,20 @@ export async function atualizarCamposSol(id: number, patch: Partial<Solicitacao>
     if (column) (row as Record<string, unknown>)[column] = value
   }
   if ('data' in patch) row.data_date = patch.data ? toInput(patch.data) || null : null
-  const { error } = await supabase.from('sols').update(row).eq('id', id)
+  if (!Object.keys(row).length) return
+  const { data, error } = await supabase.from('sols').update(row).eq('id', id).select('id')
   if (error) throw error
+  exigirGravacao(data)
 }
 
 export async function excluirSol(id: number): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('sols')
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', id)
+    .select('id')
   if (error) throw error
+  exigirGravacao(data)
 }
 
 /** Hospital de cada solicitação (por id), sem filtrar pelo hospital ativo — ver `hospitaisDasOCs`. */

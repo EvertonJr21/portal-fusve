@@ -6,6 +6,7 @@ import { SolForm } from '@/components/ocs/SolForm'
 import { BadgePrazo } from '@/components/ocs/ocVisual'
 import { Button } from '@/components/ui/Button'
 import { Campo, Destaque, NaoEncontrado, Secao } from '@/components/ui/Detalhe'
+import { HistoricoAlteracoes } from '@/components/ui/HistoricoAlteracoes'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { HOSPITAIS, PRAZO } from '@/constants'
 import { useAvaliacoesEntrega } from '@/hooks/useDesempenhoEntrega'
@@ -264,6 +265,9 @@ export default function SolicitacaoDetalhe() {
               <Campo rotulo="Quantidade">{s.qtd || ''}</Campo>
               <Campo rotulo="Hospital">{HOSPITAIS[s.hospitalId].sigla}</Campo>
             </dl>
+          </Secao>
+          <Secao titulo="Histórico de alterações">
+            <HistoricoAlteracoes tabela="sols" registroId={s.id} limite={10} semTitulo />
           </Secao>
         </aside>
       </div>

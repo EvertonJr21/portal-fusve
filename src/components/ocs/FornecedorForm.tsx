@@ -44,7 +44,7 @@ export function FornecedorForm({ forn, onClose }: FornecedorFormProps) {
     try {
       // Só manda o nome do contato se ele mudou — assim salvar funciona mesmo antes da coluna existir no banco.
       const contatoMudou = contatoNome.trim() !== (forn?.contatoNome ?? '').trim()
-      await salvar.mutateAsync({ id: idNum, nome, email, wpp, ...(contatoMudou ? { contatoNome } : {}), ...(digitos ? { cnpj: formatarCNPJ(digitos) } : {}) })
+      await salvar.mutateAsync({ novo: !forn, id: idNum, nome, email, wpp, ...(contatoMudou ? { contatoNome } : {}), ...(digitos ? { cnpj: formatarCNPJ(digitos) } : {}) })
       toast.show(forn ? `Fornecedor ${idNum} atualizado` : `Fornecedor ${idNum} criado`)
       onClose()
     } catch (err) {

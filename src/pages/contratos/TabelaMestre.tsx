@@ -220,13 +220,13 @@ export default function TabelaMestre() {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        <select className="rounded-md border border-slate-300 px-2 py-1.5 text-sm" value={status} onChange={(e) => setStatus(e.target.value)}>
+        <select className="rounded-md border border-slate-300 px-2 py-1.5 text-sm" aria-label="Status" value={status} onChange={(e) => setStatus(e.target.value)}>
           <option value="">Todos os status</option>
           {STATUS_CONTRATO.map((s) => (
             <option key={s} value={s}>{s}</option>
           ))}
         </select>
-        <select className="rounded-md border border-slate-300 px-2 py-1.5 text-sm" value={tipo} onChange={(e) => setTipo(e.target.value)}>
+        <select className="rounded-md border border-slate-300 px-2 py-1.5 text-sm" aria-label="Tipo" value={tipo} onChange={(e) => setTipo(e.target.value)}>
           <option value="">Todos os tipos</option>
           {TIPOS_CONTRATO.map((t) => (
             <option key={t} value={t}>{t}</option>

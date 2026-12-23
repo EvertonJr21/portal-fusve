@@ -1,4 +1,6 @@
 import { supabase } from '@/lib/supabase'
+import { exigirGravacao } from './gravacao'
+import { aindaNaoExiste } from '@/utils/erro'
 import type { ModuloChave } from '@/constants'
 import type { Database } from '@/types/database'
 
@@ -84,8 +86,9 @@ export async function salvarPermissao(userId: string, modulo: ModuloChave, podeV
 
 /** Admin: promove/rebaixa o papel de um usuário. */
 export async function salvarRole(userId: string, role: 'admin' | 'user'): Promise<void> {
-  const { error } = await supabase.from('profiles').update({ role }).eq('id', userId)
+  const { data, error } = await supabase.from('profiles').update({ role }).eq('id', userId).select('id')
   if (error) throw error
+  exigirGravacao(data)
 }
 
 /**
@@ -102,13 +105,16 @@ export async function excluirUsuario(userId: string): Promise<void> {
 
 /**
  * Admin: move todo o dado (OCs/Sols/Pareceres/Contratos/OPMEs) que era de
- * `deUserId` pra `paraUserId` — direto no cliente, sem Edge Function,
- * porque `is_admin()` já dá bypass total nas policies de `UPDATE` das 5
- * tabelas (ver migration `202609220004`). Útil antes de excluir/suspender
+ * `deUserId` pra `paraUserId`, numa transação só (`transferir_registros`,
+ * migration 202612230003): ou passa tudo, ou nada. Útil antes de excluir/suspender
  * uma conta que ainda é dona de registro (`delete-user` recusa nesse caso
  * de propósito) ou pra trocar alguém de setor sem perder o histórico.
  */
 export async function reatribuirDados(deUserId: string, paraUserId: string): Promise<void> {
+  const { error: erroRpc } = await supabase.rpc('transferir_registros', { p_de: deUserId, p_para: paraUserId })
+  if (!erroRpc) return
+  if (!aindaNaoExiste(erroRpc)) throw erroRpc
+  // Sem a migration: uma tabela por vez, como antes.
   for (const tabela of TABELAS_COM_DONO) {
     const { error } = await supabase.from(tabela).update({ owner_id: paraUserId }).eq('owner_id', deUserId)
     if (error) throw error

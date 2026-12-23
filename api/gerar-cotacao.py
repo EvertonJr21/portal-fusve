@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "_lib"))
 
 from cotacao_xlsx import CotacaoInvalida, gerar_cotacao  # noqa: E402
+from sessao import problema_de_sessao  # noqa: E402
 
 LIMITE_BYTES = 1024 * 1024
 XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
@@ -28,6 +29,9 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(dados)
 
     def do_POST(self):  # noqa: N802
+        problema = problema_de_sessao(self.headers.get("Authorization"))
+        if problema:
+            return self._erro(problema[0], problema[1])
         try:
             tamanho = int(self.headers.get("Content-Length") or 0)
         except ValueError:

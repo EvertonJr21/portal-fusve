@@ -1,4 +1,5 @@
 import { supabase } from '@/lib/supabase'
+import { exigirGravacao } from './gravacao'
 import { buscarTudo, emLotes } from './paginacao'
 import type { HistOC } from '@/types'
 import type { Database } from '@/types/database'
@@ -93,7 +94,8 @@ export async function marcarRespondida(hid: number): Promise<void> {
 export async function marcarRespondidas(hids: number[]): Promise<void> {
   const respondido_em = new Date().toISOString()
   for (const lote of emLotes(hids)) {
-    const { error } = await supabase.from('hist_oc').update({ respondido_em }).in('hid', lote)
+    const { data, error } = await supabase.from('hist_oc').update({ respondido_em }).in('hid', lote).select('hid')
     if (error) throw error
+    exigirGravacao(data, lote.length)
   }
 }

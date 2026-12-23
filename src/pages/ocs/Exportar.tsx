@@ -232,12 +232,12 @@ export default function Exportar() {
           principais ocorrências.
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <select className="rounded-md border border-slate-300 px-2 py-1.5 text-sm" value={mes} onChange={(e) => setMes(Number(e.target.value))}>
+          <select className="rounded-md border border-slate-300 px-2 py-1.5 text-sm" aria-label="Mês" value={mes} onChange={(e) => setMes(Number(e.target.value))}>
             {MESES.map((m, i) => (
               <option key={m} value={i}>{m}</option>
             ))}
           </select>
-          <select className="rounded-md border border-slate-300 px-2 py-1.5 text-sm" value={ano} onChange={(e) => setAno(Number(e.target.value))}>
+          <select className="rounded-md border border-slate-300 px-2 py-1.5 text-sm" aria-label="Ano" value={ano} onChange={(e) => setAno(Number(e.target.value))}>
             {[ano - 1, ano, ano + 1].map((a) => (
               <option key={a} value={a}>{a}</option>
             ))}

@@ -130,6 +130,7 @@ export function ProdutoAutocompleteInput({
         value={value}
         placeholder={placeholder}
         aria-label={ariaLabel}
+        role="combobox"
         aria-autocomplete="list"
         aria-expanded={mostrar}
         autoComplete="off"

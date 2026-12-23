@@ -297,7 +297,7 @@ function PainelEmMassa({
     <div className="mt-2 flex flex-wrap items-end gap-2 rounded-lg border border-slate-200 bg-slate-50 p-3">
       <div>
         <label className={rotuloClass}>Campo</label>
-        <select className={campoClass} value={campo} onChange={(e) => setCampo(e.target.value as CampoEmMassa)}>
+        <select className={campoClass} aria-label="Campo a preencher" value={campo} onChange={(e) => setCampo(e.target.value as CampoEmMassa)}>
           {CAMPOS_EM_MASSA.map((c) => (
             <option key={c.id} value={c.id}>
               {c.label}
@@ -308,7 +308,7 @@ function PainelEmMassa({
       <div className="min-w-[10rem] flex-1">
         <label className={rotuloClass}>Valor</label>
         {campo === 'unidade' ? (
-          <select className={campoClass} value={unidade} onChange={(e) => setUnidade(e.target.value)}>
+          <select className={campoClass} aria-label="Unidade" value={unidade} onChange={(e) => setUnidade(e.target.value)}>
             {UNIDADES_PRODUTO.map((u) => (
               <option key={u} value={u}>
                 {u.charAt(0) + u.slice(1).toLowerCase()}
@@ -445,7 +445,7 @@ function ItemProduto({ indice, produto: p, doCatalogo, focar, onFocado, onCampo,
         </div>
         <div>
           <label className={rotuloClass}>Unidade</label>
-          <select className={campoClass} value={p.unidade} onChange={(e) => onCampo('unidade', e.target.value)}>
+          <select className={campoClass} aria-label="Unidade" value={p.unidade} onChange={(e) => onCampo('unidade', e.target.value)}>
             {unidadeCustom && <option value={p.unidade}>{p.unidade}</option>}
             {UNIDADES_PRODUTO.map((u) => (
               <option key={u} value={u}>

@@ -1,9 +1,10 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { HospitalId } from '@/constants'
 import * as ocRepository from '@/repositories/ocRepository'
+import { restaurar } from '@/repositories/restauracaoRepository'
 import type { OC, SituacaoOC } from '@/types'
 
-export type { SalvarOCInput } from '@/repositories/ocRepository'
+export type { NovaOCInput } from '@/repositories/ocRepository'
 
 /**
  * Adaptador React pro `ocRepository` — sem SQL, sem mapeamento de linha, sem
@@ -47,10 +48,10 @@ export function useHospitalDaOC(id: number | null) {
   })
 }
 
-export function useSalvarOC(hospitalId: HospitalId) {
+export function useCriarOC(hospitalId: HospitalId) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ocRepository.salvarOC,
+    mutationFn: ocRepository.criarOC,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['ocs', hospitalId] })
     },
@@ -96,6 +97,17 @@ export function useAtualizarOCsEmLote(hospitalId: HospitalId) {
     onError: (_erro, _vars, contexto) => contexto?.desfazer(),
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['ocs', hospitalId] })
+    },
+  })
+}
+
+export function useRestaurarOC(hospitalId: HospitalId) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: number) => restaurar('ocs', id),
+    onSuccess: (_d, id) => {
+      queryClient.invalidateQueries({ queryKey: ['ocs', hospitalId] })
+      queryClient.invalidateQueries({ queryKey: ['oc-hospital', id] })
     },
   })
 }

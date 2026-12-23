@@ -59,6 +59,8 @@ export class Banco {
   /** Todo pedido de dados, inclusive leitura. */
   pedidos: string[] = []
   argumentos: Record<string, Linha> = {}
+  /** Chaves que o banco não deixa alterar: como o de verdade, responde sem erro e sem nenhuma linha. */
+  bloqueadas = new Set<string>()
   funcoes: Record<string, (args: Linha) => unknown> = {
     salvar_contrato_completo: () => null,
     gravar_entradas_oc: (a) => (a.p_entradas as Linha[]).length,
@@ -107,7 +109,7 @@ export class Banco {
     }
     this.gravacoes.push(`${metodo} ${nome}`)
     if (metodo === 'PATCH') {
-      const alvo = this.filtrar(nome, url.searchParams)
+      const alvo = this.filtrar(nome, url.searchParams).filter((l) => !this.bloqueadas.has(String(l[CHAVES[nome] ?? 'id'])))
       for (const l of alvo) Object.assign(l, req.postDataJSON())
       return { status: 200, corpo: alvo }
     }

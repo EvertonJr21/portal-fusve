@@ -14,6 +14,7 @@ from http.server import BaseHTTPRequestHandler
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "_lib"))
 
 from bionexo_pdf import e_relatorio_bionexo, ler_bionexo  # noqa: E402
+from sessao import problema_de_sessao  # noqa: E402
 from solicitacao_pdf import LayoutNaoSuportado, ler_solicitacoes  # noqa: E402
 
 LIMITE_BYTES = int(4.4 * 1024 * 1024)  # a Vercel recusa corpos acima de 4,5 MB
@@ -30,6 +31,9 @@ class handler(BaseHTTPRequestHandler):
         self.wfile.write(dados)
 
     def do_POST(self):  # noqa: N802
+        problema = problema_de_sessao(self.headers.get("Authorization"))
+        if problema:
+            return self._responder(problema[0], {"erro": problema[1]})
         try:
             tamanho = int(self.headers.get("Content-Length") or 0)
         except ValueError:

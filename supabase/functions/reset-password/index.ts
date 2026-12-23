@@ -39,11 +39,11 @@ Deno.serve(async (req: Request) => {
 
   const { data: profile, error: profileError } = await supabaseAuth
     .from('profiles')
-    .select('role')
+    .select('role, suspensa')
     .eq('id', userData.user.id)
     .maybeSingle()
 
-  if (profileError || profile?.role !== 'admin') {
+  if (profileError || profile?.role !== 'admin' || profile.suspensa) {
     return json({ error: 'Só administradores podem redefinir senha de outra conta.' }, 403)
   }
 

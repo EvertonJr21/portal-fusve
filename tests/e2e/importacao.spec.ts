@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { br, dia, expect, relatorioOCs, test } from './apoio'
+import { br, dia, expect, oc, relatorioOCs, test } from './apoio'
 
 /**
  * Usa os mesmos textos e seletores de `ferramentas/atualizar-ocs/portal.py` (o
@@ -78,6 +78,10 @@ test('Acompanhamento grava a data real e cada entrada da OC', async ({ page, ban
   const xml = `<?xml version="1.0" encoding="UTF-8"?><Acompanhamento_de_Compras>${linha('70001', d1)}${linha('70002', d2)}</Acompanhamento_de_Compras>`
   await page.goto('/ocs/importar')
   await page.locator('input[type=file][multiple]:not([disabled])').setInputFiles({ name: 'acomp.xml', mimeType: 'text/xml', buffer: Buffer.from(xml) })
+  await expect(page.getByRole('heading', { name: 'Prévia da importação — nada foi gravado ainda' })).toBeVisible()
+  await expect(page.locator('div.text-xl')).toHaveText(['1', '0', '0', '0', '0'])
+  expect(banco.gravacoes).toEqual([])
+  await page.getByRole('button', { name: 'Confirmar importação' }).click()
   await expect(fim(page)).toContainText('Acompanhamento: 1 entrada gravada')
   expect(banco.tabelas.ocs.find((o) => o.id === 80001)).toMatchObject({ data_entrega_real_date: d2, data_parcial_date: d1, data_entrega_origem: 'mv', qtd_entradas: 2 })
   expect(banco.argumentos.gravar_entradas_oc.p_entradas).toEqual([
@@ -85,4 +89,21 @@ test('Acompanhamento grava a data real e cada entrada da OC', async ({ page, ban
     { oc_id: 80001, numero: '70002', data: d2 },
   ])
   expect(banco.tabelas.importacoes[0]).toMatchObject({ tipo: 'acompanhamento', situacao: 'concluida', atualizadas: 1 })
+})
+
+test('Acompanhamento mostra a divergência e uma OC recusada não derruba as outras', async ({ page, banco }) => {
+  banco.tabelas.ocs.push(oc(80010, { data_entrega_real_date: dia(-3), data_entrega_origem: 'manual' }), oc(80011))
+  banco.bloqueadas.add('80011')
+  const linha = (id: number) =>
+    `<Table1><TEXT2>${id}</TEXT2><TEXT22>${br(dia(-10))}</TEXT22><TEXT8>2</TEXT8><TEXT1>ALFA TESTE</TEXT1><TEXT23>7${id}</TEXT23><TEXT16>${br(dia(-1))}</TEXT16><TEXT11>2</TEXT11></Table1>`
+  const xml = `<?xml version="1.0" encoding="UTF-8"?><Acompanhamento_de_Compras>${[80001, 80010, 80011].map(linha).join('')}</Acompanhamento_de_Compras>`
+  await page.goto('/ocs/importar')
+  await page.locator('input[type=file][multiple]:not([disabled])').setInputFiles({ name: 'acomp.xml', mimeType: 'text/xml', buffer: Buffer.from(xml) })
+  await expect(page.getByRole('listitem').filter({ hasText: 'OC 80010: entrega manual' })).toBeVisible()
+  await page.getByRole('button', { name: 'Confirmar importação' }).click()
+  await expect(fim(page)).toContainText('1 entrada gravada | 1 divergência no log | 1 com erro')
+  expect(banco.tabelas.ocs.find((o) => o.id === 80001)).toMatchObject({ data_entrega_origem: 'mv' })
+  expect(banco.tabelas.ocs.find((o) => o.id === 80010)).toMatchObject({ data_entrega_real_date: dia(-3) })
+  expect(banco.argumentos.gravar_entradas_oc.p_entradas).not.toContainEqual(expect.objectContaining({ oc_id: 80011 }))
+  expect(banco.tabelas.importacoes[0]).toMatchObject({ situacao: 'com_erros', atualizadas: 1, falhas: 1 })
 })

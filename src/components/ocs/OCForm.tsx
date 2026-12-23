@@ -8,7 +8,7 @@ import { HOSPITAIS, SITUACOES_OC, type HospitalId } from '@/constants'
 import { useContratos } from '@/hooks/useContratos'
 import { useFornecedores } from '@/hooks/useFornecedores'
 import { useGuardaSaida } from '@/hooks/useGuardaSaida'
-import { useHospitalDaOC, useOCs, useSalvarOC } from '@/hooks/useOCs'
+import { useAtualizarOC, useCriarOC, useHospitalDaOC, useOCs, useRestaurarOC } from '@/hooks/useOCs'
 import { useSols } from '@/hooks/useSols'
 import { useToast } from '@/hooks/useToast'
 import type { Fornecedor, OC, Solicitacao, SituacaoOC } from '@/types'
@@ -17,6 +17,7 @@ import { fmt, fromInput, getHoje, toInput } from '@/utils/date'
 import { ligarContratosFornecedores } from '@/utils/kpis'
 import {
   acharFornecedorPorNome,
+  alteracoesOC,
   buscarSolicitacoes,
   estoquesMaisUsados,
   ultimaOCDoFornecedor,
@@ -131,11 +132,13 @@ function BuscaSolicitacao({ sols, value, onChange }: { sols: Solicitacao[]; valu
  * Nova/Editar OC. Desde o item 110: fornecedor com busca no cadastro (nome,
  * código ou CNPJ, os já usados primeiro), solicitação de origem buscável,
  * sugestões de estoque, estoque copiado da última OC do fornecedor e aviso
- * de número de OC já cadastrado. Editar preserva os campos operacionais.
+ * de número de OC já cadastrado. Editar grava só o que mudou.
  */
 export function OCForm({ oc, hospitalId, onClose }: OCFormProps) {
   const guarda = useGuardaSaida(onClose)
-  const salvar = useSalvarOC(hospitalId)
+  const criar = useCriarOC(hospitalId)
+  const atualizar = useAtualizarOC(hospitalId)
+  const restaurar = useRestaurarOC(hospitalId)
   const toast = useToast()
   const { data: ocs = [] } = useOCs(hospitalId)
   const { data: sols = [] } = useSols(hospitalId)
@@ -163,6 +166,7 @@ export function OCForm({ oc, hospitalId, onClose }: OCFormProps) {
   const idNum = Number(id) || null
   const existenteAqui = !oc && idNum ? (ocs.find((o) => o.id === idNum) ?? null) : null
   const { data: hospitalExistente } = useHospitalDaOC(!oc && idNum && !existenteAqui ? idNum : null)
+  const existenteExcluida = !oc && !existenteAqui && hospitalExistente === hospitalId
   const existenteOutro = !oc && !existenteAqui && hospitalExistente && hospitalExistente !== hospitalId ? hospitalExistente : null
 
   const escolherFornecedor = (f: Fornecedor) => {
@@ -173,6 +177,17 @@ export function OCForm({ oc, hospitalId, onClose }: OCFormProps) {
     if (ultima?.estoque && !estoque.trim()) {
       setEstoque(ultima.estoque)
       toast.show(`Estoque da última OC do fornecedor: ${ultima.estoque}`)
+    }
+  }
+
+  const handleRestaurar = async () => {
+    if (!idNum) return
+    try {
+      await restaurar.mutateAsync(idNum)
+      toast.show(`OC ${idNum} restaurada`)
+      onClose()
+    } catch (err) {
+      toast.show(textoErro(err, 'Não foi possível restaurar'), 'error')
     }
   }
 
@@ -190,22 +205,25 @@ export function OCForm({ oc, hospitalId, onClose }: OCFormProps) {
       toast.show(`A OC ${idNum} já está cadastrada no ${HOSPITAIS[existenteOutro].sigla}`, 'warn')
       return
     }
+    if (existenteExcluida) {
+      toast.show(`A OC ${idNum} já existiu e foi excluída`, 'warn')
+      return
+    }
     // Texto digitado sem escolher da lista: usa o código se o nome bater com o cadastro.
     const fornId = fornecedorId ?? acharFornecedorPorNome(cadastro, fornecedorNome)?.id ?? null
     try {
-      await salvar.mutateAsync({
-        ...(oc ?? {}),
-        id: idNum,
+      const campos = {
         dataSolic: fromInput(dataSolic),
-        fornecedorNome,
+        fornecedorNome: fornecedorNome.trim().toUpperCase(),
         fornecedorId: fornId,
         solicitacaoId,
         sit,
         estoque: estoque.trim().toUpperCase() || 'SUP CAF',
         previsaoForn: previsaoForn ? fromInput(previsaoForn) : null,
         previsaoForn2: previsaoForn2 ? fromInput(previsaoForn2) : null,
-        hospitalId,
-      })
+      }
+      if (oc) await atualizar.mutateAsync({ id: oc.id, patch: alteracoesOC(oc, campos) })
+      else await criar.mutateAsync({ id: idNum, ...campos, hospitalId })
       toast.show(oc ? `OC ${idNum} atualizada` : `OC ${idNum} criada`)
       onClose()
     } catch (err) {
@@ -224,7 +242,7 @@ export function OCForm({ oc, hospitalId, onClose }: OCFormProps) {
           <Button variant="outline" onClick={guarda.fechar}>
             Cancelar
           </Button>
-          <Button form="oc-form" type="submit" loading={salvar.isPending} disabled={!!existenteAqui || !!existenteOutro}>
+          <Button form="oc-form" type="submit" loading={criar.isPending || atualizar.isPending} disabled={!!existenteAqui || !!existenteOutro || existenteExcluida}>
             Salvar
           </Button>
         </>
@@ -250,6 +268,16 @@ export function OCForm({ oc, hospitalId, onClose }: OCFormProps) {
           </label>
         </div>
 
+        {existenteExcluida && (
+          <div className="flex flex-col gap-1 rounded-lg border border-status-amber/40 bg-status-amber-bg px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <span className="text-slate-700">
+              A OC <strong>{idNum}</strong> já existiu aqui e foi excluída.
+            </span>
+            <button type="button" onClick={() => void handleRestaurar()} className="shrink-0 text-left text-sm font-medium text-blue-700 hover:underline">
+              Restaurar a OC
+            </button>
+          </div>
+        )}
         {existenteAqui && (
           <div className="flex flex-col gap-1 rounded-lg border border-status-amber/40 bg-status-amber-bg px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between">
             <span className="text-slate-700">

@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Campo, Destaque, NaoEncontrado, Secao } from '@/components/ui/Detalhe'
 import { KpiCard } from '@/components/ui/KpiCard'
+import { HistoricoAlteracoes } from '@/components/ui/HistoricoAlteracoes'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { StatusDot } from '@/components/ui/StatusDot'
 import { HOSPITAIS } from '@/constants'
@@ -22,6 +23,7 @@ import { statusVigencia } from '@/utils/contrato'
 import { fmt, getHoje } from '@/utils/date'
 import { soDatasReais } from '@/utils/desempenhoAnalise'
 import { tomPct } from '@/utils/desempenhoUi'
+import { fornecedoresComMesmoCnpj } from '@/utils/fornecedores'
 import {
   confiabilidadePrevisao,
   desempenhoPorFornecedor,
@@ -62,6 +64,7 @@ export default function FornecedorDetalhe() {
     () => (forn ? (ligarContratosFornecedores(contratos, [forn]).porFornecedor.get(forn.id) ?? []) : []),
     [contratos, forn],
   )
+  const mesmoCnpj = useMemo(() => (forn ? fornecedoresComMesmoCnpj(forns, forn) : []), [forns, forn])
   const { data: comodatos } = useComodatosPorContrato(contratosForn.map((c) => c.id))
 
   const dados = useMemo(() => {
@@ -312,6 +315,19 @@ export default function FornecedorDetalhe() {
               <Campo rotulo="CNPJ">{forn.cnpj ?? ''}</Campo>
               <Campo rotulo="Código no SoulMV">{forn.id}</Campo>
             </dl>
+            {mesmoCnpj.length > 0 && (
+              <p className="mt-3 text-xs text-slate-600">
+                O mesmo CNPJ tem outro código no MV, com OCs e notas separadas:{' '}
+                {mesmoCnpj.map((f, i) => (
+                  <span key={f.id}>
+                    {i > 0 && ', '}
+                    <Link to={`/ocs/fornecedores/${f.id}`} className="font-medium text-blue-700 hover:underline">
+                      {f.id} {f.nome}
+                    </Link>
+                  </span>
+                ))}
+              </p>
+            )}
           </Secao>
 
           <Secao titulo={`Contratos e acordos (${contratosForn.length})`}>
@@ -362,6 +378,9 @@ export default function FornecedorDetalhe() {
                 ))}
               </ul>
             )}
+          </Secao>
+          <Secao titulo="Histórico de alterações">
+            <HistoricoAlteracoes tabela="forns" registroId={forn.id} limite={10} semTitulo />
           </Secao>
         </aside>
       </div>

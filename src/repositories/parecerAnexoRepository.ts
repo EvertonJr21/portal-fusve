@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import { conferirTamanho, LIMITE_PDF } from '@/utils/arquivo'
+import { exigirGravacao } from './gravacao'
 import { buscarTudo } from './paginacao'
 import { BUCKET_PDFS, sanitizarParaStorage } from './parecerRepository'
 import type { ParecerAnexo, MarcaCategoria } from '@/types'
@@ -75,12 +76,17 @@ export async function salvarAnexo({ parecerCod, categoria, marca, file }: Salvar
     pdf_path: path,
     nome_arquivo: file.name,
   })
-  if (error) throw error
+  if (error) {
+    // Sem o registro, o arquivo ficaria no Storage sem ninguém enxergar.
+    await supabase.storage.from(BUCKET_PDFS).remove([path])
+    throw error
+  }
 }
 
 export async function excluirAnexo(id: string): Promise<void> {
-  const { error } = await supabase.from('parecer_anexos').update({ deleted_at: new Date().toISOString() }).eq('id', id)
+  const { data, error } = await supabase.from('parecer_anexos').update({ deleted_at: new Date().toISOString() }).eq('id', id).select('id')
   if (error) throw error
+  exigirGravacao(data)
 }
 
 /**

@@ -105,6 +105,7 @@ export default function Solicitacoes() {
       <div className="flex flex-wrap gap-2">
         <select
           className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+          aria-label="Situação"
           value={situacao}
           onChange={(e) => setSituacao(e.target.value)}
         >
@@ -116,6 +117,7 @@ export default function Solicitacoes() {
         </select>
         <select
           className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+          aria-label="Vínculo com OC"
           value={vinculo}
           onChange={(e) => setVinculo(e.target.value as typeof vinculo)}
         >
@@ -188,6 +190,7 @@ export default function Solicitacoes() {
                   <td className="px-3 py-2 text-xs">
                     <select
                       className="rounded border border-slate-200 bg-white px-1.5 py-1 text-xs"
+                      aria-label={`Situação da solicitação ${s.id}`}
                       value={s.sit}
                       onChange={(e) => handleSituacao(s.id, e.target.value)}
                     >

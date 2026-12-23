@@ -1,6 +1,7 @@
 import { fmt, fromInput, getHoje, toInput } from '@/utils/date'
 import type { HospitalId } from '@/constants'
 import { supabase } from '@/lib/supabase'
+import { exigirGravacao } from './gravacao'
 import { buscarTudo, emLotes } from './paginacao'
 import type { EntradaOC, OC, OrigemDataEntrega, SituacaoOC } from '@/types'
 import type { Database } from '@/types/database'
@@ -107,13 +108,8 @@ export async function listarOCs(hospitalId: HospitalId): Promise<OC[]> {
   return rows.map(toOC)
 }
 
-/**
- * Entrada do "Nova/Editar OC". Aceita a OC inteira de propósito: ao editar, o
- * formulário manda `{ ...oc, ...alterações }`, e assim o upsert não zera os
- * campos operacionais que não aparecem no formulário (entrega, parcial,
- * motivo, cobrança, vínculo...) — risco registrado no item 60, corrigido no 110.
- */
-export interface SalvarOCInput extends Partial<OC> {
+/** Entrada do "Nova OC". Editar usa `atualizarCamposOC` só com o que mudou (item 151). */
+export interface NovaOCInput extends Partial<OC> {
   id: number
   dataSolic: string
   fornecedorNome: string
@@ -121,10 +117,11 @@ export interface SalvarOCInput extends Partial<OC> {
   hospitalId: HospitalId
 }
 
-export async function salvarOC(input: SalvarOCInput): Promise<void> {
+/** Só insere: número que já existe dá erro, em vez de gravar por cima da OC cadastrada. */
+export async function criarOC(input: NovaOCInput): Promise<void> {
   const { error } = await supabase
     .from('ocs')
-    .upsert(toRow({ ...input, fornecedorNome: input.fornecedorNome.trim().toUpperCase() }))
+    .insert(toRow({ ...input, fornecedorNome: input.fornecedorNome.trim().toUpperCase() }))
   if (error) throw error
 }
 
@@ -146,8 +143,9 @@ export async function atualizarSituacaoOC(id: number, sit: SituacaoOC): Promise<
     if (erroLeitura) throw erroLeitura
     if (!atual?.data_parcial_date) row.data_parcial_date = paraColunaDate(fmt(getHoje()))
   }
-  const { error } = await supabase.from('ocs').update(row).eq('id', id)
+  const { data, error } = await supabase.from('ocs').update(row).eq('id', id).select('id')
   if (error) throw error
+  exigirGravacao(data)
 }
 
 export interface OCImportadaInput {
@@ -171,15 +169,16 @@ export interface OCImportadaInput {
  * Cria uma OC a partir de importação (CSV novo ou vínculo do PDF de
  * Acompanhamento) — defaults (`cobrado: false`, `proxima_acao`/`motivo_atraso`
  * vazios, `previsao_descumprida: false`) são intencionalmente diferentes dos
- * de `salvarOC` (formulário manual usa `null`), então não reaproveita
- * `toRow`/`salvarOC` pra não mudar esse comportamento silenciosamente.
+ * de `criarOC` (formulário manual usa `null`), então não reaproveita
+ * `toRow`/`criarOC` pra não mudar esse comportamento silenciosamente.
  */
 function linhaImportada(input: OCImportadaInput): OCInsert {
   return {
     id: input.id,
     data_solic_date: paraColunaDate(input.dataSolic),
     fornecedor_nome: input.fornecedorNome,
-    fornecedor_id: input.fornecedorId,
+    // 0 = o relatório não trouxe o código (PDF). Guardar 0 apontaria para um fornecedor que não existe.
+    fornecedor_id: input.fornecedorId || null,
     sit: input.sit,
     estoque: input.estoque,
     solicitacao_id: input.solicitacaoId,
@@ -221,6 +220,7 @@ const PATCH_FIELD_MAP: Partial<Record<keyof OC, keyof OCRow>> = {
   motivoAtraso: 'motivo_atraso',
   previsaoDescumprida: 'previsao_descumprida',
   sit: 'sit',
+  estoque: 'estoque',
   fornecedorNome: 'fornecedor_nome',
   fornecedorId: 'fornecedor_id',
   dataEntregaOrigem: 'data_entrega_origem',
@@ -230,6 +230,7 @@ const PATCH_FIELD_MAP: Partial<Record<keyof OC, keyof OCRow>> = {
 
 /** Campos de data com coluna `_date` irmã — mantidos em sincronia em todo patch parcial. */
 const DATE_PATCH_FIELD_MAP: Partial<Record<keyof OC, keyof OCRow>> = {
+  dataSolic: 'data_solic_date',
   previsaoForn: 'previsao_forn_date',
   previsaoForn2: 'previsao_forn2_date',
   dataEntregaReal: 'data_entrega_real_date',
@@ -251,18 +252,24 @@ export async function atualizarCamposOCs(ids: number[], patch: Partial<OC>): Pro
     const dateColumn = DATE_PATCH_FIELD_MAP[key as keyof OC]
     if (dateColumn) (row as Record<string, unknown>)[dateColumn] = paraColunaDate(value as string | null)
   }
+  if (!Object.keys(row).length) return
+  const gravadas: { id: number }[] = []
   for (const lote of emLotes(ids)) {
-    const { error } = await supabase.from('ocs').update(row).in('id', lote)
+    const { data, error } = await supabase.from('ocs').update(row).in('id', lote).select('id')
     if (error) throw error
+    gravadas.push(...data)
   }
+  exigirGravacao(gravadas, ids.length)
 }
 
 export async function excluirOC(id: number): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('ocs')
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', id)
+    .select('id')
   if (error) throw error
+  exigirGravacao(data)
 }
 
 /**

@@ -946,6 +946,7 @@ export type Database = {
         Args: { p_acao: string; p_alvo_email: string; p_alvo_id: string; p_detalhe: string }
         Returns: undefined
       }
+      transferir_registros: { Args: { p_de: string; p_para: string }; Returns: number }
       salvar_contrato_completo: {
         Args: {
           p_comodatos?: Json

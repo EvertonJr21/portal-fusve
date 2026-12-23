@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { HOSPITAIS, type HospitalId } from '@/constants'
+import { fmt, parseDMY } from '@/utils/date'
 
 /**
  * Validação na fronteira da importação (CSV/PDF do SoulMV) — os parsers em
@@ -12,6 +13,8 @@ import { HOSPITAIS, type HospitalId } from '@/constants'
 const dataDMY = z
   .string()
   .regex(/^\d{2}\/\d{2}\/\d{4}$/, 'data fora do formato DD/MM/AAAA')
+  // 31/02 viraria 03/03 na conversão, sem ninguém perceber.
+  .refine((s) => fmt(parseDMY(s)) === s && Number(s.slice(6)) >= 2000, 'data que não existe')
 
 const hospitalIdSchema = z.enum(Object.keys(HOSPITAIS) as [HospitalId, ...HospitalId[]])
 

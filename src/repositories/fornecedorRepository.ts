@@ -1,6 +1,7 @@
 import { supabase } from '@/lib/supabase'
 import type { Fornecedor } from '@/types'
 import type { Database } from '@/types/database'
+import { exigirGravacao } from './gravacao'
 import { buscarTudo, emLotes } from './paginacao'
 
 /** Acesso ao Supabase pra `forns` — mesmo padrão de `ocRepository.ts` (Hardening P2). */
@@ -32,7 +33,8 @@ export async function listarFornecedores(): Promise<Fornecedor[]> {
   return rows.map(toFornecedor)
 }
 
-export async function salvarFornecedor(forn: Fornecedor): Promise<void> {
+/** `novo` só insere: código que já existe dá erro, em vez de apagar o contato de quem está cadastrado. */
+export async function salvarFornecedor({ novo, ...forn }: Fornecedor & { novo: boolean }): Promise<void> {
   // `cnpj` só entra no payload se vier explicitamente definido — o formulário
   // manual (FornecedorForm) não tem esse campo, e um upsert incondicional com
   // `cnpj: undefined || null` apagaria o CNPJ trazido pela importação do
@@ -47,16 +49,24 @@ export async function salvarFornecedor(forn: Fornecedor): Promise<void> {
   // Mesmo cuidado pro nome do contato: só vai quando o formulário mexeu nele,
   // então salvar continua funcionando antes da migration 202612100002 rodar.
   if (forn.contatoNome !== undefined) payload.contato_nome = forn.contatoNome?.trim() || null
-  const { error } = await supabase.from('forns').upsert(payload)
+  if (novo) {
+    const { error } = await supabase.from('forns').insert(payload)
+    if (error) throw error
+    return
+  }
+  const { data, error } = await supabase.from('forns').update(payload).eq('id', forn.id).select('id')
   if (error) throw error
+  exigirGravacao(data)
 }
 
 export async function excluirFornecedor(id: number): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('forns')
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', id)
+    .select('id')
   if (error) throw error
+  exigirGravacao(data)
 }
 
 export interface FornecedorDoRelatorio {

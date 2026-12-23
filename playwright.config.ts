@@ -22,7 +22,8 @@ export default defineConfig({
   },
   webServer: {
     // `--mode test` carrega o .env.test e vale mais que um .env.local que exista na máquina.
-    command: 'npx vite --mode test --port 5198 --strictPort',
+    // É a versão de produção, com os cabeçalhos do vercel.json: o que a política de segurança barrar, o teste vê.
+    command: 'npx vite build --mode test --outDir node_modules/.e2e --logLevel error && npx vite preview --mode test --outDir node_modules/.e2e --port 5198 --strictPort',
     url: 'http://localhost:5198',
     reuseExistingServer: false,
   },

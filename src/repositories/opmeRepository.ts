@@ -1,5 +1,6 @@
 import type { HospitalId, StatusOpme } from '@/constants'
 import { supabase } from '@/lib/supabase'
+import { exigirGravacao } from './gravacao'
 import { buscarTudo } from './paginacao'
 import type { Opme } from '@/types'
 import type { Database } from '@/types/database'
@@ -54,14 +55,17 @@ export async function salvarOpme(o: Omit<Opme, 'id'> & { id?: string }): Promise
 }
 
 export async function alternarStatusOpme(id: string, status: StatusOpme): Promise<void> {
-  const { error } = await supabase.from('opmes').update({ status }).eq('id', id)
+  const { data, error } = await supabase.from('opmes').update({ status }).eq('id', id).select('id')
   if (error) throw error
+  exigirGravacao(data)
 }
 
 export async function excluirOpme(id: string): Promise<void> {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('opmes')
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', id)
+    .select('id')
   if (error) throw error
+  exigirGravacao(data)
 }

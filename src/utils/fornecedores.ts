@@ -17,3 +17,10 @@ export function fornecedoresSemContato(forns: Fornecedor[], ocs: OC[]): Forneced
     .map((forn) => ({ forn, abertas: abertas.get(forn.id)! }))
     .sort((a, b) => b.abertas - a.abertas || a.forn.nome.localeCompare(b.forn.nome))
 }
+
+/** Outros códigos do MV com o mesmo CNPJ. São cadastros separados lá, então aqui só avisamos. */
+export function fornecedoresComMesmoCnpj(forns: Fornecedor[], forn: Fornecedor): Fornecedor[] {
+  const digitos = (f: Fornecedor) => (f.cnpj ?? '').replace(/\D/g, '')
+  const alvo = digitos(forn)
+  return alvo.length === 14 ? forns.filter((f) => f.id !== forn.id && digitos(f) === alvo) : []
+}

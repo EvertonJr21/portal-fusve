@@ -105,6 +105,7 @@ export default function Gestao() {
         />
         <select
           className="rounded-md border border-slate-300 px-2 py-1.5 text-sm"
+          aria-label="Status"
           value={statusFiltro}
           onChange={(e) => {
             setStatusFiltro(e.target.value as '' | StatusOpme)

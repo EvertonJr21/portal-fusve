@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ModalEditarParecer } from '@/components/pareceres/ModalEditarParecer'
 import { Button } from '@/components/ui/Button'
 import { Campo, Destaque, NaoEncontrado, Secao } from '@/components/ui/Detalhe'
+import { HistoricoAlteracoes } from '@/components/ui/HistoricoAlteracoes'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { useDesfazer } from '@/hooks/useDesfazer'
 import { useHospital } from '@/hooks/useHospital'
@@ -269,6 +270,9 @@ export default function ParecerDetalhe() {
                 ))}
               </ul>
             )}
+          </Secao>
+          <Secao titulo="Histórico de alterações">
+            <HistoricoAlteracoes tabela="pareceres" registroId={p.cod} limite={10} semTitulo />
           </Secao>
         </aside>
       </div>

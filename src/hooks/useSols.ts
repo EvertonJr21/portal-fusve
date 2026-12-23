@@ -12,10 +12,14 @@ export function useSols(hospitalId: HospitalId) {
   })
 }
 
+/** Nova (`criar`) ou edição (só os campos que mudaram). */
 export function useSalvarSol(hospitalId: HospitalId) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: solRepository.salvarSol,
+    mutationFn: ({ nova, sol }: { nova: boolean; sol: solRepository.SalvarSolInput }) => {
+      const { id, hospitalId: _hospital, ...campos } = sol
+      return nova ? solRepository.criarSol(sol) : solRepository.atualizarCamposSol(id, campos)
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['sols', hospitalId] })
     },

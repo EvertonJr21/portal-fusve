@@ -13,6 +13,7 @@ import type { Fornecedor, HistOC, OC, SituacaoOC } from '@/types'
 import { statusVigencia } from '@/utils/contrato'
 import { fmt, fromInput, getHoje, parseDMY, toInput } from '@/utils/date'
 import { ligarContratosFornecedores } from '@/utils/kpis'
+import { problemaDatasEntrega } from '@/utils/ocFormulario'
 import { ORIGEM_ENTREGA, type LinhaOC } from '@/utils/ocLista'
 import { textoErro } from '@/utils/erro'
 
@@ -66,6 +67,12 @@ export function RegistroOC({ oc, hospitalId, alterado, marcar, limpar }: Registr
     const dEntregaReal = dataEntregaReal ? fromInput(dataEntregaReal) : null
     const dPrevisaoForn = previsaoForn ? fromInput(previsaoForn) : null
     const dParcial = dataParcial ? fromInput(dataParcial) : null
+
+    const problema = problemaDatasEntrega(oc, { total: dEntregaReal, parcial: dParcial })
+    if (problema) {
+      toast.show(problema, 'warn')
+      return
+    }
 
     let previsaoDescumprida = oc.previsaoDescumprida
     if (dEntregaReal) previsaoDescumprida = false

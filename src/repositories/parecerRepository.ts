@@ -1,6 +1,7 @@
 import { conferirTamanho, LIMITE_PDF } from '@/utils/arquivo'
 import { fromInput, toInput } from '@/utils/date'
 import { supabase } from '@/lib/supabase'
+import { exigirGravacao } from './gravacao'
 import { buscarTudo } from './paginacao'
 import type { Parecer } from '@/types'
 import type { Database } from '@/types/database'
@@ -147,5 +148,5 @@ export async function excluirParecer(cod: string): Promise<void> {
     .eq('cod', cod)
     .select('cod')
   if (error) throw error
-  if (!data.length) throw new Error('Sem permissão para excluir este parecer.')
+  exigirGravacao(data)
 }

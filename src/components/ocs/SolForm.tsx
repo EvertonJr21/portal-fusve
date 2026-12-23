@@ -39,14 +39,8 @@ export function SolForm({ sol, hospitalId, onClose }: SolFormProps) {
     }
     try {
       await salvar.mutateAsync({
-        id: idNum,
-        data: fromInput(data),
-        produto: produto.trim(),
-        motivo,
-        solicitante,
-        qtd: Number(qtd) || 1,
-        sit,
-        hospitalId,
+        nova: !sol,
+        sol: { id: idNum, data: fromInput(data), produto: produto.trim(), motivo, solicitante, qtd: Number(qtd) || 1, sit, hospitalId },
       })
       toast.show(sol ? `Solicitação ${idNum} atualizada` : `Solicitação ${idNum} criada`)
       onClose()

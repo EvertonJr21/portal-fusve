@@ -5,6 +5,7 @@ import { OpmeForm } from '@/components/opmes/OpmeForm'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Destaque, Secao } from '@/components/ui/Detalhe'
+import { HistoricoAlteracoes } from '@/components/ui/HistoricoAlteracoes'
 import { SkeletonRows } from '@/components/ui/Skeleton'
 import { HOSPITAIS } from '@/constants'
 import { useContratos } from '@/hooks/useContratos'
@@ -320,6 +321,9 @@ export default function OpmeDetalhe() {
                 <dd className="text-slate-800">{o.atualizadoEm ? DATA_HORA.format(new Date(o.atualizadoEm)) : '—'}</dd>
               </div>
             </dl>
+          </Secao>
+          <Secao titulo="Histórico de alterações">
+            <HistoricoAlteracoes tabela="opmes" registroId={o.id} limite={10} semTitulo />
           </Secao>
         </aside>
       </div>

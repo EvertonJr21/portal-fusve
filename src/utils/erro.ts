@@ -15,6 +15,7 @@ export function textoErro(err: unknown, padrao = 'Erro desconhecido'): string {
     if (e.code === '42501' || /row-level security/i.test(msg)) {
       return 'Sem permissão para gravar esses dados (verifique suas permissões no módulo).'
     }
+    if (e.code === '23505') return 'Já existe um registro com esse número (pode ter sido excluído ou ser de outra conta). Nada foi gravado.'
     if (msg) return typeof e.details === 'string' && e.details ? `${msg} (${e.details})` : msg
   }
   if (typeof err === 'string' && err) return err

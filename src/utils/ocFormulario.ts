@@ -1,5 +1,5 @@
 import type { Fornecedor, OC, Solicitacao } from '@/types'
-import { parseDMY } from './date'
+import { getHoje, parseDMY } from './date'
 import { normalizarTexto } from './produtos'
 
 /**
@@ -58,4 +58,31 @@ export function buscarSolicitacoes(sols: Solicitacao[], termo: string, limite = 
     })
     .sort((a, b) => b.id - a.id)
     .slice(0, limite)
+}
+
+/**
+ * Só o que o formulário mudou na OC. Gravar a linha inteira desfazia o que outra
+ * pessoa, ou uma importação, tivesse gravado enquanto o formulário estava aberto.
+ */
+export function alteracoesOC(antes: OC, depois: Partial<OC>): Partial<OC> {
+  const vazio = (v: unknown) => (v === '' || v === undefined ? null : v)
+  return Object.fromEntries(
+    Object.entries(depois).filter(([campo, valor]) => vazio(valor) !== vazio(antes[campo as keyof OC])),
+  ) as Partial<OC>
+}
+
+/**
+ * Data de entrega que não pode estar certa. Só confere a que foi digitada agora: o
+ * MV tem entradas anteriores à OC (compra regularizada depois), e elas ficam como estão.
+ */
+export function problemaDatasEntrega(oc: OC, nova: { total: string | null; parcial: string | null }): string | null {
+  const emissao = parseDMY(oc.dataSolic)
+  const conferir = (texto: string | null, atual: string | null, nome: string) => {
+    const d = texto !== atual ? parseDMY(texto) : null
+    if (!d) return null
+    if (d > getHoje()) return `A ${nome} não pode ser no futuro.`
+    if (emissao && d < emissao) return `A ${nome} é anterior à data da OC (${oc.dataSolic}). Confira o ano.`
+    return null
+  }
+  return conferir(nova.total, oc.dataEntregaReal, 'entrega total') ?? conferir(nova.parcial, oc.dataParcial, '1ª entrega parcial')
 }
