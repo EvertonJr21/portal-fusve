@@ -481,6 +481,92 @@ export type Database = {
         }
         Relationships: []
       }
+      importacoes: {
+        Row: {
+          arquivos: string[]
+          atualizadas: number
+          created_at: string
+          detalhes: string[]
+          falhas: number
+          hospital_id: string
+          id: number
+          ignoradas: number
+          novas: number
+          origem: string
+          resumo: string
+          sem_mudanca: number
+          situacao: string
+          tipo: string
+          user_email: string
+          user_id: string | null
+        }
+        Insert: {
+          arquivos?: string[]
+          atualizadas?: number
+          created_at?: string
+          detalhes?: string[]
+          falhas?: number
+          hospital_id: string
+          id?: number
+          ignoradas?: number
+          novas?: number
+          origem?: string
+          resumo?: string
+          sem_mudanca?: number
+          situacao: string
+          tipo: string
+          user_email?: string
+          user_id?: string | null
+        }
+        Update: {
+          arquivos?: string[]
+          atualizadas?: number
+          created_at?: string
+          detalhes?: string[]
+          falhas?: number
+          hospital_id?: string
+          id?: number
+          ignoradas?: number
+          novas?: number
+          origem?: string
+          resumo?: string
+          sem_mudanca?: number
+          situacao?: string
+          tipo?: string
+          user_email?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      oc_entradas: {
+        Row: {
+          created_at: string
+          data: string | null
+          numero: string
+          oc_id: number
+        }
+        Insert: {
+          created_at?: string
+          data?: string | null
+          numero: string
+          oc_id: number
+        }
+        Update: {
+          created_at?: string
+          data?: string | null
+          numero?: string
+          oc_id?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "oc_entradas_oc_id_fkey"
+            columns: ["oc_id"]
+            isOneToOne: false
+            referencedRelation: "ocs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ocs: {
         Row: {
           cobrado: boolean | null
@@ -851,6 +937,10 @@ export type Database = {
       consulta_pareceres: {
         Args: { p_token: string }
         Returns: Json
+      }
+      gravar_entradas_oc: {
+        Args: { p_entradas: Json }
+        Returns: number
       }
       registrar_acao_admin: {
         Args: { p_acao: string; p_alvo_email: string; p_alvo_id: string; p_detalhe: string }

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/Button'
 import { FINAL_SIT, MOTIVOS_OCORRENCIA, SITUACOES_OC, type HospitalId } from '@/constants'
 import { useConfirm } from '@/hooks/useConfirm'
 import { useContratos } from '@/hooks/useContratos'
+import { useEntradasOC } from '@/hooks/useEntradasOC'
 import { useHistOC, useMarcarRespondida } from '@/hooks/useHistOC'
 import { useAtualizarOC } from '@/hooks/useOCs'
 import { useToast } from '@/hooks/useToast'
@@ -168,6 +169,7 @@ interface EventoTimeline {
 export function LinhaDoTempoOC({ linha }: { linha: LinhaOC }) {
   const { oc, sol } = linha
   const { data: historico = [], isLoading } = useHistOC(oc.id)
+  const { data: entradas = [] } = useEntradasOC(oc.id)
   const marcarRespondida = useMarcarRespondida()
   const toast = useToast()
 
@@ -194,8 +196,19 @@ export function LinhaDoTempoOC({ linha }: { linha: LinhaOC }) {
     })
     if (respondida && h.respondidoEm) eventos.push({ data: new Date(h.respondidoEm), titulo: 'Fornecedor respondeu', icone: <CheckCircle2 className="h-3.5 w-3.5 text-status-green" /> })
   }
-  if (oc.dataParcial) eventos.push({ data: parseDMY(oc.dataParcial), titulo: 'Entrega parcial', icone: <Package className={IC} /> })
-  if (oc.dataEntregaReal) {
+  // Com mais de uma entrada no MV, cada uma é um evento; a parcial e a total já estão entre elas.
+  const datadas = entradas.length > 1 ? entradas.filter((e) => e.data) : []
+  datadas.forEach((e) =>
+    eventos.push({
+      data: parseDMY(e.data),
+      titulo: `Entrada ${e.numero}`,
+      detalhe: `${entradas.indexOf(e) + 1}ª de ${entradas.length} no MV`,
+      icone: <Package className={IC} />,
+    }),
+  )
+  const temEntrada = (data: string) => datadas.some((e) => e.data === data)
+  if (oc.dataParcial && !temEntrada(oc.dataParcial)) eventos.push({ data: parseDMY(oc.dataParcial), titulo: 'Entrega parcial', icone: <Package className={IC} /> })
+  if (oc.dataEntregaReal && !temEntrada(oc.dataEntregaReal)) {
     eventos.push({
       data: parseDMY(oc.dataEntregaReal),
       titulo: `Entrega${oc.entradaMv ? ` — entrada ${oc.entradaMv}` : ''}`,

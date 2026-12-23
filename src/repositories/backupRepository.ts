@@ -1,5 +1,6 @@
 import { supabase } from '@/lib/supabase'
 import type { Database } from '@/types/database'
+import { aindaNaoExiste } from '@/utils/erro'
 import { BUCKET_PDFS } from './parecerRepository'
 import { buscarTudo } from './paginacao'
 
@@ -12,12 +13,14 @@ import { buscarTudo } from './paginacao'
 type Tabela = keyof Database['public']['Tables']
 export type Linha = Record<string, unknown>
 
-/** Tabela → chave primária (a paginação precisa de ordem única). */
+/** Tabela → chave primária, separada por vírgula quando é composta (a paginação precisa de ordem única). */
 export const TABELAS_BACKUP = {
   ocs: 'id',
   sols: 'id',
   forns: 'id',
   hist_oc: 'hid',
+  oc_entradas: 'oc_id,numero',
+  importacoes: 'id',
   pareceres: 'cod',
   parecer_anexos: 'id',
   marcas_sugeridas: 'id',
@@ -34,14 +37,18 @@ export const TABELAS_BACKUP = {
 export type TabelaBackup = keyof typeof TABELAS_BACKUP
 
 export async function lerTabelaInteira(tabela: TabelaBackup): Promise<Linha[]> {
-  return buscarTudo<Linha>(
-    (de, ate) =>
+  try {
+    return await buscarTudo<Linha>((de, ate) => {
       // O tipo gerado não cobre "qualquer tabela"; aqui as linhas só são copiadas, não interpretadas.
-      supabase.from(tabela as 'ocs').select('*').order(TABELAS_BACKUP[tabela] as 'id').range(de, ate) as unknown as PromiseLike<{
-        data: Linha[] | null
-        error: unknown
-      }>,
-  )
+      let consulta = supabase.from(tabela as 'ocs').select('*')
+      for (const coluna of TABELAS_BACKUP[tabela].split(',')) consulta = consulta.order(coluna as 'id')
+      return consulta.range(de, ate) as unknown as PromiseLike<{ data: Linha[] | null; error: unknown }>
+    })
+  } catch (err) {
+    // Tabela que ainda não foi criada não tem o que copiar; qualquer outro erro interrompe a cópia.
+    if (aindaNaoExiste(err)) return []
+    throw err
+  }
 }
 
 export type BucketPdf = 'pareceres-pdfs' | 'contratos-pdfs'

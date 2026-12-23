@@ -102,6 +102,20 @@ export function planejarOCs(
   return plano
 }
 
+/**
+ * Fornecedores citados no relatório, um por código (vale o
+ * primeiro nome). OC cancelada e OC de outro hospital não contam.
+ */
+export function fornecedoresDoRelatorio(itens: OCImportada[], deOutro: Map<number, HospitalId>): { id: number; nome: string }[] {
+  const porId = new Map<number, string>()
+  for (const i of itens) {
+    if (i.fornecedorId > 0 && i.fornecedorNome.trim() && i.sit !== 'Cancelada' && !deOutro.has(i.id) && !porId.has(i.fornecedorId)) {
+      porId.set(i.fornecedorId, i.fornecedorNome.trim())
+    }
+  }
+  return [...porId].map(([id, nome]) => ({ id, nome }))
+}
+
 /** Texto do log de uma OC nova — mesmo formato de antes da importação em lote. */
 export function logOCNova(n: OCImportadaInput): string {
   const marcador = n.dataEntregaReal ? ' (entrega registrada hoje)' : n.dataParcial ? ' (parcial registrada hoje)' : ''

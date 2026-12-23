@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { ContratosDoFornecedor, LinhaDoTempoOC, RegistroOC } from '@/components/ocs/OCDetalhes'
 import { OCCobrar } from '@/components/ocs/OCCobrar'
+import { EntradasOC } from '@/components/ocs/EntradasOC'
 import { OCForm } from '@/components/ocs/OCForm'
 import { OCVincular } from '@/components/ocs/OCVincular'
 import { BadgePrazo, BadgePrioridade } from '@/components/ocs/ocVisual'
@@ -171,6 +172,7 @@ export default function OCDetalhe() {
           <Secao titulo="Registrar">
             <RegistroOC key={oc.id} oc={oc} hospitalId={hospitalId} alterado={guarda.alterado} marcar={guarda.marcar} limpar={guarda.limpar} />
           </Secao>
+          <EntradasOC avaliacao={avaliacao} />
           <Secao titulo="Linha do tempo">
             <LinhaDoTempoOC linha={linha} />
           </Secao>

@@ -199,3 +199,33 @@ export interface ContratoProduto {
   capacidadePeriodo: CapacidadePeriodo
   meioPagamento: string
 }
+
+/** Uma entrada (recebimento) da OC no MV. `data` é nula no que foi importado antes de a data ser guardada. */
+export interface EntradaOC {
+  numero: string
+  data: string | null
+}
+
+/** Um relatório do MV importado (item 150). */
+export interface Importacao {
+  id: number
+  tipo: 'ocs' | 'sols' | 'acompanhamento'
+  situacao: 'concluida' | 'com_erros' | 'erro' | 'outro_hospital'
+  /** `programa` = pelo programa instalado no computador (botão ou horário marcado). */
+  origem: 'tela' | 'programa'
+  hospitalId: HospitalId
+  arquivos: string[]
+  novas: number
+  atualizadas: number
+  semMudanca: number
+  ignoradas: number
+  falhas: number
+  resumo: string
+  userEmail: string
+  em: string
+}
+
+export interface NovaImportacao extends Omit<Importacao, 'id' | 'userEmail' | 'em'> {
+  /** O registro linha a linha mostrado na tela. */
+  detalhes: string[]
+}

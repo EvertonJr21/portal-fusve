@@ -2,8 +2,9 @@ import { fmt, fromInput, getHoje, toInput } from '@/utils/date'
 import type { HospitalId } from '@/constants'
 import { supabase } from '@/lib/supabase'
 import { buscarTudo, emLotes } from './paginacao'
-import type { OC, OrigemDataEntrega, SituacaoOC } from '@/types'
+import type { EntradaOC, OC, OrigemDataEntrega, SituacaoOC } from '@/types'
 import type { Database } from '@/types/database'
+import { aindaNaoExiste } from '@/utils/erro'
 
 /**
  * Acesso ao Supabase pra `ocs` — nenhum SQL/mapeamento snake↔camel deve viver
@@ -277,4 +278,40 @@ export async function hospitaisDasOCs(ids: number[]): Promise<Map<number, Hospit
     for (const r of data ?? []) mapa.set(r.id, r.hospital_id as HospitalId)
   }
   return mapa
+}
+
+/** Entradas da OC, da mais antiga para a mais nova (sem data primeiro: são anteriores à última). */
+export async function listarEntradasOC(ocId: number): Promise<EntradaOC[]> {
+  const { data, error } = await supabase
+    .from('oc_entradas')
+    .select('numero, data')
+    .eq('oc_id', ocId)
+    .order('data', { ascending: true, nullsFirst: true })
+    .order('numero', { ascending: true })
+  if (error) {
+    if (aindaNaoExiste(error)) return []
+    throw error
+  }
+  return data.map((e) => ({ numero: e.numero, data: deColunaDate(e.data) }))
+}
+
+export interface EntradasDaOC {
+  ocId: number
+  entradas: { numero: string; data: string }[]
+}
+
+/**
+ * Grava as entradas lidas do Acompanhamento. Cada OC fica com o que está no
+ * relatório. Devolve quantas são novas ou mudaram de data (0 se o banco ainda
+ * não tem a tabela).
+ */
+export async function gravarEntradasOC(ocs: EntradasDaOC[]): Promise<number> {
+  const linhas = ocs.flatMap((o) => o.entradas.map((e) => ({ oc_id: o.ocId, numero: e.numero, data: paraColunaDate(e.data) })))
+  if (!linhas.length) return 0
+  const { data, error } = await supabase.rpc('gravar_entradas_oc', { p_entradas: linhas })
+  if (error) {
+    if (aindaNaoExiste(error)) return 0
+    throw error
+  }
+  return data ?? 0
 }

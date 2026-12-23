@@ -35,6 +35,9 @@ export function Modal({ title, onClose, children, footer, size = 'md', closeOnBa
       }}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={title}
         onInput={onInput}
         className={`flex max-h-[90vh] w-full ${SIZE_CLASS[size]} flex-col rounded-xl bg-white shadow-soft-lg animate-scale-in`}
       >

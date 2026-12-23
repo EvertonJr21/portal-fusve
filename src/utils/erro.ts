@@ -20,3 +20,9 @@ export function textoErro(err: unknown, padrao = 'Erro desconhecido'): string {
   if (typeof err === 'string' && err) return err
   return padrao
 }
+
+/** Tabela ou função que ainda não existe no banco (migration não rodada). */
+export function aindaNaoExiste(err: unknown): boolean {
+  const code = err && typeof err === 'object' ? (err as { code?: unknown }).code : null
+  return code === 'PGRST205' || code === 'PGRST202' || code === '42P01' || code === '42883'
+}

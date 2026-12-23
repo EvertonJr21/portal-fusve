@@ -7,6 +7,7 @@ import { useToast } from '@/hooks/useToast'
 import type { Fornecedor } from '@/types'
 import { useGuardaSaida } from '@/hooks/useGuardaSaida'
 import { textoErro } from '@/utils/erro'
+import { formatarCNPJ } from '@/utils/cnpj'
 import { primeiroNome } from '@/utils/cobranca'
 
 interface FornecedorFormProps {
@@ -23,7 +24,10 @@ export function FornecedorForm({ forn, onClose }: FornecedorFormProps) {
   const [nome, setNome] = useState(forn?.nome ?? '')
   const [email, setEmail] = useState(forn?.email ?? '')
   const [wpp, setWpp] = useState(forn?.wpp ?? '')
+  const [cnpj, setCnpj] = useState('')
   const [contatoNome, setContatoNome] = useState(forn?.contatoNome ?? '')
+
+  const cnpjDaBusca = forn?.cnpj || (cnpj.replace(/\D/g, '').length === 14 ? formatarCNPJ(cnpj) : '')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -32,10 +36,15 @@ export function FornecedorForm({ forn, onClose }: FornecedorFormProps) {
       toast.show('ID e Nome são obrigatórios', 'warn')
       return
     }
+    const digitos = cnpj.replace(/\D/g, '')
+    if (digitos && digitos.length !== 14) {
+      toast.show('O CNPJ precisa ter 14 dígitos', 'warn')
+      return
+    }
     try {
       // Só manda o nome do contato se ele mudou — assim salvar funciona mesmo antes da coluna existir no banco.
       const contatoMudou = contatoNome.trim() !== (forn?.contatoNome ?? '').trim()
-      await salvar.mutateAsync({ id: idNum, nome, email, wpp, ...(contatoMudou ? { contatoNome } : {}) })
+      await salvar.mutateAsync({ id: idNum, nome, email, wpp, ...(contatoMudou ? { contatoNome } : {}), ...(digitos ? { cnpj: formatarCNPJ(digitos) } : {}) })
       toast.show(forn ? `Fornecedor ${idNum} atualizado` : `Fornecedor ${idNum} criado`)
       onClose()
     } catch (err) {
@@ -82,9 +91,24 @@ export function FornecedorForm({ forn, onClose }: FornecedorFormProps) {
             required
           />
         </label>
-        {forn?.cnpj && (
+        {!forn?.cnpj && (
+          <label className="flex flex-col gap-1 text-sm">
+            <span className="font-medium text-slate-700">CNPJ</span>
+            <input
+              type="text"
+              inputMode="numeric"
+              className="rounded-md border border-slate-300 px-2 py-1.5"
+              value={cnpj}
+              onChange={(e) => setCnpj(e.target.value)}
+              onBlur={() => setCnpj((v) => formatarCNPJ(v))}
+            />
+            <span className="text-xs text-slate-500">Com o CNPJ dá para buscar o contato na Receita.</span>
+          </label>
+        )}
+        {cnpjDaBusca && (
           <ContatoReceita
-            cnpj={forn.cnpj}
+            key={cnpjDaBusca}
+            cnpj={cnpjDaBusca}
             onEmail={(v) => {
               setEmail(v)
               guarda.marcar()

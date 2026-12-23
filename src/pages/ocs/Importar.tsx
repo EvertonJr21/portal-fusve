@@ -1,20 +1,25 @@
-import { AlertTriangle, CornerDownRight, Files, FileText, Info, Loader2, XCircle } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { textoErro } from '@/utils/erro'
 import { BotaoAtualizarMV } from '@/components/ocs/BotaoAtualizarMV'
+import { HistoricoImportacoes } from '@/components/ocs/HistoricoImportacoes'
+import { LinhaLog } from '@/components/ocs/LinhaLog'
 import { UploadCard, type UploadStatus } from '@/components/ocs/UploadCard'
 import { Button } from '@/components/ui/Button'
 import { useHospital } from '@/hooks/useHospital'
+import { useRegistrarImportacao } from '@/hooks/useImportacoes'
 import { useOCs } from '@/hooks/useOCs'
 import { useSols } from '@/hooks/useSols'
+import * as fornecedorRepository from '@/repositories/fornecedorRepository'
+import type { FornecedorDoRelatorio } from '@/repositories/fornecedorRepository'
 import * as ocRepository from '@/repositories/ocRepository'
 import * as solRepository from '@/repositories/solRepository'
-import type { OC, Solicitacao } from '@/types'
+import type { NovaImportacao, OC, Solicitacao } from '@/types'
 import { decodeFile, parseOCsCSV, parseSolsCSV } from '@/utils/csv'
 import { fmt, getHoje } from '@/utils/date'
-import { emLotes, emParalelo, logOCNova, planejarOCs, planejarSols, type PlanoOCs, type PlanoSols } from '@/utils/importacaoPlano'
+import { emLotes, emParalelo, fornecedoresDoRelatorio, logOCNova, planejarOCs, planejarSols, type PlanoOCs, type PlanoSols } from '@/utils/importacaoPlano'
 import { avaliarHospitalDoArquivo, avisoArquivoDeOutroHospital, mensagemErro, siglaHospital } from '@/utils/importacaoHospital'
 import { ocAcompanhamentoSchema, ocImportadaSchema, solImportadaSchema, validarLote, vinculoAcompSchema } from '@/utils/validators'
 import { contar, plural } from '@/utils/texto'
@@ -28,10 +33,12 @@ class ArquivoDeOutroHospital extends Error {}
 const TAMANHO_LOTE = 200
 /** Atualizações (e a repescagem linha a linha de um lote que falhou) simultâneas. */
 const PARALELAS = 6
+/** Quanto esperar o registro no histórico antes de encerrar assim mesmo (ms). */
+const ESPERA_HISTORICO = 10_000
 
 /** Plano montado e ainda não gravado — o que a prévia mostra antes de confirmar. */
 type Previa =
-  | { tipo: 'ocs'; arquivo: string; plano: PlanoOCs; invalidos: number }
+  | { tipo: 'ocs'; arquivo: string; plano: PlanoOCs; invalidos: number; fornecedores: FornecedorDoRelatorio[] }
   | { tipo: 'sols'; arquivo: string; plano: PlanoSols; invalidos: number }
 
 const ICON_OCS = (
@@ -57,6 +64,8 @@ interface ContagemAcomp {
   entradas: number
   vinculos: number
   criadas: number
+  /** OCs em que alguma coisa mudou. */
+  alteradas: number
   semMudanca: number
   ausentes: number
   divergencias: number
@@ -64,7 +73,7 @@ interface ContagemAcomp {
 }
 
 function novaContagem(): ContagemAcomp {
-  return { entradas: 0, vinculos: 0, criadas: 0, semMudanca: 0, ausentes: 0, divergencias: 0, ignoradas: 0 }
+  return { entradas: 0, vinculos: 0, criadas: 0, alteradas: 0, semMudanca: 0, ausentes: 0, divergencias: 0, ignoradas: 0 }
 }
 
 function somarContagem(total: ContagemAcomp, c: ContagemAcomp) {
@@ -106,9 +115,42 @@ export default function Importar() {
 
   const [previa, setPrevia] = useState<Previa | null>(null)
 
-  const addLog = (linha: string) => setLog((l) => [...l, linha])
-  const addLogs = (linhas: string[]) => {
-    if (linhas.length) setLog((l) => [...l, ...linhas])
+  // Cópia do log fora do estado: é o que vai para o histórico no fim, sem esperar a tela redesenhar.
+  const linhas = useRef<string[]>([])
+  const registro = useRegistrarImportacao()
+
+  const iniciarLog = (l: string[]) => {
+    linhas.current = l
+    setLog(l)
+  }
+  const addLog = (linha: string) => addLogs([linha])
+  const addLogs = (novas: string[]) => {
+    if (!novas.length) return
+    linhas.current = [...linhas.current, ...novas]
+    setLog(linhas.current)
+  }
+  /**
+   * Guarda a importação no histórico. Vem antes do aviso de fim na tela porque o
+   * programa do MV fecha a janela assim que vê esse aviso. Nunca impede de terminar.
+   */
+  const registrar = async (r: Pick<NovaImportacao, 'tipo' | 'situacao' | 'arquivos' | 'resumo'> & Partial<NovaImportacao>) => {
+    const envio = registro.mutateAsync({
+      novas: 0,
+      atualizadas: 0,
+      semMudanca: 0,
+      ignoradas: 0,
+      falhas: 0,
+      ...r,
+      // O programa controla o navegador, e o navegador informa isso à página.
+      origem: navigator.webdriver ? 'programa' : 'tela',
+      hospitalId,
+      detalhes: linhas.current,
+    })
+    try {
+      await Promise.race([envio, new Promise((_, recusar) => setTimeout(() => recusar(new Error('demorou demais')), ESPERA_HISTORICO))])
+    } catch (err) {
+      addLog(`⚠ Esta importação não ficou no histórico: ${mensagemErro(err)}`)
+    }
   }
   const setCardStatus = (key: Relatorio, s: UploadStatus) => setStatus((prev) => ({ ...prev, [key]: s }))
 
@@ -117,10 +159,11 @@ export default function Importar() {
   }, [log])
 
   /** Hospital errado → aviso âmbar no card, nada gravado. Devolve true se interrompeu. */
-  const barrarOutroHospital = (rel: 'ocs' | 'sols', aval: ReturnType<typeof avaliarHospitalDoArquivo>, tipo: string): boolean => {
+  const barrarOutroHospital = async (rel: 'ocs' | 'sols', arquivo: string, aval: ReturnType<typeof avaliarHospitalDoArquivo>, tipo: string): Promise<boolean> => {
     if (!aval.arquivoEhDeOutro || !aval.outroHospital) return false
     const aviso = avisoArquivoDeOutroHospital(aval.outroHospital, hospitalId, aval.deOutro.size, tipo)
     addLog(`⚠ ${aviso}`)
+    await registrar({ tipo: rel, situacao: 'outro_hospital', arquivos: [arquivo], resumo: aviso })
     setCardStatus(rel, { state: 'warn', message: aviso })
     setAtivo(null)
     return true
@@ -134,7 +177,7 @@ export default function Importar() {
   const prepararOCs = async (file: File) => {
     setAtivo('ocs')
     setCardStatus('ocs', { state: 'processing' })
-    setLog([`📄 ${file.name}`])
+    iniciarLog([`📄 ${file.name}`])
     try {
       const texto = await decodeFile(file)
       const { validos: itens, invalidos } = validarLote(parseOCsCSV(texto), ocImportadaSchema)
@@ -146,23 +189,24 @@ export default function Importar() {
         fora.length ? await ocRepository.hospitaisDasOCs(fora) : new Map(),
         hospitalId,
       )
-      if (barrarOutroHospital('ocs', aval, 'OC')) return
+      if (await barrarOutroHospital('ocs', file.name, aval, 'OC')) return
       const plano = planejarOCs(itens, existentes, aval.deOutro, hospitalId, fmt(getHoje()))
-      const previa: Previa = { tipo: 'ocs', arquivo: file.name, plano, invalidos: invalidos.length }
-      if (plano.novas.length + plano.atualizacoes.length === 0) await gravarOCs(previa)
+      const fornecedores = await fornecedorRepository.fornecedoresFaltando(fornecedoresDoRelatorio(itens, aval.deOutro))
+      const previa: Previa = { tipo: 'ocs', arquivo: file.name, plano, invalidos: invalidos.length, fornecedores }
+      if (plano.novas.length + plano.atualizacoes.length + fornecedores.length === 0) await gravarOCs(previa)
       else {
         setPrevia(previa)
         setCardStatus('ocs', { state: 'processing', message: 'Aguardando sua confirmação logo abaixo.' })
       }
     } catch (err) {
-      falhar('ocs', err)
+      await falhar('ocs', file.name, err)
     }
   }
 
   const prepararSols = async (file: File) => {
     setAtivo('sols')
     setCardStatus('sols', { state: 'processing' })
-    setLog([`📄 ${file.name}`])
+    iniciarLog([`📄 ${file.name}`])
     try {
       const texto = await decodeFile(file)
       const { validos: itens, invalidos } = validarLote(parseSolsCSV(texto, hospitalId), solImportadaSchema)
@@ -174,7 +218,7 @@ export default function Importar() {
         fora.length ? await solRepository.hospitaisDasSols(fora) : new Map(),
         hospitalId,
       )
-      if (barrarOutroHospital('sols', aval, 'solicitação')) return
+      if (await barrarOutroHospital('sols', file.name, aval, 'solicitação')) return
       const plano = planejarSols(itens, existentes, aval.deOutro, hospitalId)
       const previa: Previa = { tipo: 'sols', arquivo: file.name, plano, invalidos: invalidos.length }
       if (plano.novas.length + plano.atualizacoes.length === 0) await gravarSols(previa)
@@ -183,13 +227,14 @@ export default function Importar() {
         setCardStatus('sols', { state: 'processing', message: 'Aguardando sua confirmação logo abaixo.' })
       }
     } catch (err) {
-      falhar('sols', err)
+      await falhar('sols', file.name, err)
     }
   }
 
-  const falhar = (rel: Relatorio, err: unknown) => {
+  const falhar = async (rel: 'ocs' | 'sols', arquivo: string, err: unknown) => {
     const msg = mensagemErro(err)
     addLog(`❌ Erro: ${msg}`)
+    await registrar({ tipo: rel, situacao: 'erro', arquivos: [arquivo], resumo: msg })
     setCardStatus(rel, { state: 'error', message: msg })
     setPrevia(null)
     setAtivo(null)
@@ -248,10 +293,36 @@ export default function Importar() {
       .filter(Boolean)
       .join(' | ')
 
+  const registrarPlano = (p: Previa, novas: number, atualizadas: number, falhas: number, resumo: string) =>
+    registrar({
+      tipo: p.tipo,
+      situacao: falhas ? 'com_erros' : 'concluida',
+      arquivos: [p.arquivo],
+      novas,
+      atualizadas,
+      semMudanca: p.plano.semMudanca,
+      ignoradas: p.invalidos + p.plano.outroHospital.length,
+      falhas,
+      resumo,
+    })
+
+  /** Fornecedor que só existe no MV entra no cadastro com código e nome. Um erro aqui não impede as OCs. */
+  const gravarFornecedores = async (lista: FornecedorDoRelatorio[]) => {
+    if (!lista.length) return
+    try {
+      await fornecedorRepository.cadastrarFornecedores(lista)
+      addLogs(lista.map((f) => `Fornecedor ${f.id} — ${f.nome} (novo no cadastro)`))
+      await queryClient.invalidateQueries({ queryKey: ['forns'] })
+    } catch (err) {
+      addLog(`⚠ Não foi possível cadastrar ${contar(lista.length, 'fornecedor novo', 'fornecedores novos')}: ${mensagemErro(err)}`)
+    }
+  }
+
   const gravarOCs = async (p: Previa & { tipo: 'ocs' }) => {
     setPrevia(null)
     try {
       addLogs(p.plano.outroHospital.map((f) => `⚠ OC ${f.id} já está cadastrada no ${siglaHospital(f.hospital)} — ignorada.`))
+      await gravarFornecedores(p.fornecedores)
       const falhasNovas = await gravarNovas(p.plano.novas, ocRepository.criarOCsImportadas, ocRepository.criarOCImportada, logOCNova, 'OC')
       const falhasAtu = await gravarAtualizacoes<OC>(p.plano.atualizacoes, ocRepository.atualizarCamposOC, 'OC')
       const novas = p.plano.novas.length - falhasNovas
@@ -259,13 +330,15 @@ export default function Importar() {
       if (novas === 0 && atualizadas === 0 && p.plano.semMudanca > 0) {
         addLog('ℹ Nenhuma OC nova ou alterada — esse arquivo já parece ter sido importado antes.')
       }
-      const resumo = resumoFinal(novas, atualizadas, p, falhasNovas + falhasAtu)
+      const falhas = falhasNovas + falhasAtu
+      const resumo = resumoFinal(novas, atualizadas, p, falhas)
+      await registrarPlano(p, novas, atualizadas, falhas, resumo)
       addLog(`─ OCs CSV: ${resumo}`)
       setCardStatus('ocs', { state: 'done', message: resumo })
       await queryClient.invalidateQueries({ queryKey: ['ocs', hospitalId] })
       setAtivo(null)
     } catch (err) {
-      falhar('ocs', err)
+      await falhar('ocs', p.arquivo, err)
     }
   }
 
@@ -286,13 +359,15 @@ export default function Importar() {
       if (novas === 0 && atualizadas === 0 && p.plano.semMudanca > 0) {
         addLog('ℹ Nenhuma solicitação nova ou alterada — esse arquivo já parece ter sido importado antes.')
       }
-      const resumo = resumoFinal(novas, atualizadas, p, falhasNovas + falhasAtu)
+      const falhas = falhasNovas + falhasAtu
+      const resumo = resumoFinal(novas, atualizadas, p, falhas)
+      await registrarPlano(p, novas, atualizadas, falhas, resumo)
       addLog(`─ Solicitações CSV: ${resumo}`)
       setCardStatus('sols', { state: 'done', message: resumo })
       await queryClient.invalidateQueries({ queryKey: ['sols', hospitalId] })
       setAtivo(null)
     } catch (err) {
-      falhar('sols', err)
+      await falhar('sols', p.arquivo, err)
     }
   }
 
@@ -401,12 +476,24 @@ export default function Importar() {
       if (Object.keys(patch).length) {
         await ocRepository.atualizarCamposOC(item.ocId, patch)
         base.set(item.ocId, { ...existente, ...patch })
+        c.alteradas++
         if (patch.dataEntregaReal) c.entradas++
         if (patch.solicitacaoId) c.vinculos++
         addLog(`OC ${item.ocId} — ${notas.join('; ')}`)
       } else {
         c.semMudanca++
       }
+    }
+    const comEntrada = validos.filter((v) => v.entradas.length && base.has(v.ocId))
+    try {
+      const datas = await ocRepository.gravarEntradasOC(comEntrada)
+      if (datas) {
+        addLog(`ℹ ${contar(datas, 'data de entrada guardada', 'datas de entrada guardadas')} nas OCs deste relatório.`)
+        await queryClient.invalidateQueries({ queryKey: ['oc_entradas'] })
+      }
+    } catch (err) {
+      // As OCs já foram atualizadas: só o detalhe de cada entrada ficou de fora.
+      addLog(`⚠ Não foi possível guardar a data de cada entrada: ${mensagemErro(err)}`)
     }
     return c
   }
@@ -472,6 +559,7 @@ export default function Importar() {
         await ocRepository.atualizarCamposOC(v.ocId, { solicitacaoId: v.solicitacaoId })
         base.set(v.ocId, { ...existente, solicitacaoId: v.solicitacaoId })
         c.vinculos++
+        c.alteradas++
       } else {
         c.semMudanca++
         continue
@@ -485,7 +573,7 @@ export default function Importar() {
   const importarAcomp = async (files: File[]) => {
     setAtivo('acomp')
     setCardStatus('acomp', { state: 'processing' })
-    setLog(files.length > 1 ? [`📚 ${files.length} arquivos de Acompanhamento`] : [])
+    iniciarLog(files.length > 1 ? [`📚 ${files.length} arquivos de Acompanhamento`] : [])
     const base = new Map(ocs.map((o) => [o.id, o]))
     const total = novaContagem()
     let falhas = 0
@@ -521,8 +609,20 @@ export default function Importar() {
       ]
         .filter(Boolean)
         .join(' | ')
+      const todosDeOutro = deOutroHospital === files.length
+      await registrar({
+        tipo: 'acompanhamento',
+        situacao: todosDeOutro ? 'outro_hospital' : falhas === files.length ? 'erro' : falhas ? 'com_erros' : 'concluida',
+        arquivos: files.map((f) => f.name),
+        novas: total.criadas,
+        atualizadas: total.alteradas,
+        semMudanca: total.semMudanca,
+        ignoradas: total.ignoradas + total.ausentes,
+        falhas,
+        resumo: resumo || 'nada a mudar',
+      })
       addLog(`─ Acompanhamento: ${resumo || 'nada a mudar'}`)
-      const estado = falhas < files.length ? 'done' : deOutroHospital === files.length ? 'warn' : 'error'
+      const estado = falhas < files.length ? 'done' : todosDeOutro ? 'warn' : 'error'
       setCardStatus('acomp', { state: estado, message: resumo })
       await queryClient.invalidateQueries({ queryKey: ['ocs', hospitalId] })
     } finally {
@@ -612,6 +712,8 @@ export default function Importar() {
           </div>
         </div>
       )}
+
+      <HistoricoImportacoes hospitalId={hospitalId} />
     </div>
   )
 }
@@ -629,7 +731,7 @@ function PainelPrevia({ previa, onConfirmar, onCancelar }: PainelPreviaProps) {
   const nome = ehOC ? 'OC' : 'solicitação'
   const hospitais = [...new Set(plano.outroHospital.map((f) => siglaHospital(f.hospital)))].join('/')
   const detalheAtu = ehOC
-    ? `${previa.plano.mudamSituacao} mudam de situação`
+    ? `${previa.plano.mudamSituacao} ${plural(previa.plano.mudamSituacao, 'muda', 'mudam')} de situação`
     : 'preenchem campo que estava vazio'
   const ids = (lista: { id: number }[]) => {
     const amostra = lista.slice(0, 12).map((x) => x.id).join(', ')
@@ -673,6 +775,16 @@ function PainelPrevia({ previa, onConfirmar, onCancelar }: PainelPreviaProps) {
             <span className="font-medium text-slate-700">Puladas (outro hospital):</span> {ids(plano.outroHospital)}
           </li>
         )}
+        {previa.tipo === 'ocs' && previa.fornecedores.length > 0 && (
+          <li>
+            <span className="font-medium text-slate-700">Fornecedores que entram no cadastro ({previa.fornecedores.length}):</span>{' '}
+            {previa.fornecedores
+              .slice(0, 6)
+              .map((f) => `${f.id} ${f.nome}`)
+              .join(', ')}
+            {previa.fornecedores.length > 6 && ` e mais ${previa.fornecedores.length - 6}`}
+          </li>
+        )}
       </ul>
     </div>
   )
@@ -683,29 +795,6 @@ function CaixaPrevia({ valor, rotulo, destaque, alerta }: { valor: number; rotul
     <div className="rounded-lg border border-slate-200 bg-white px-3 py-2">
       <div className={`text-xl font-bold tabular-nums ${alerta ? 'text-status-amber' : destaque && valor > 0 ? 'text-status-blue' : 'text-slate-700'}`}>{valor}</div>
       <div className="text-[11px] leading-tight text-slate-500">{rotulo}</div>
-    </div>
-  )
-}
-
-/** Linha do log: o símbolo no início do texto vira ícone (o texto em si continua igual, inclusive no estado). */
-const PREFIXOS_LOG: { prefixo: string; icone: typeof Info; classe: string }[] = [
-  { prefixo: '⚠ ', icone: AlertTriangle, classe: 'text-amber-300' },
-  { prefixo: '❌ ', icone: XCircle, classe: 'text-red-300' },
-  { prefixo: '📄 ', icone: FileText, classe: 'text-sky-300' },
-  { prefixo: '📚 ', icone: Files, classe: 'text-sky-300' },
-  { prefixo: '  ↳ ', icone: CornerDownRight, classe: 'text-slate-500' },
-  { prefixo: 'ℹ ', icone: Info, classe: 'text-sky-300' },
-]
-
-function LinhaLog({ linha }: { linha: string }) {
-  if (linha.startsWith('─')) return <div className="mt-1 font-semibold text-status-green">{linha}</div>
-  const tipo = PREFIXOS_LOG.find((t) => linha.startsWith(t.prefixo))
-  if (!tipo) return <div>{linha}</div>
-  const Icone = tipo.icone
-  return (
-    <div className={`flex gap-1.5 ${tipo.prefixo.startsWith(' ') ? 'pl-3' : ''}`}>
-      <Icone className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${tipo.classe}`} aria-hidden="true" />
-      <span>{linha.slice(tipo.prefixo.length)}</span>
     </div>
   )
 }

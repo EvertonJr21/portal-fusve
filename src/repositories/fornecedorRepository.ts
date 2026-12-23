@@ -1,7 +1,7 @@
 import { supabase } from '@/lib/supabase'
 import type { Fornecedor } from '@/types'
 import type { Database } from '@/types/database'
-import { buscarTudo } from './paginacao'
+import { buscarTudo, emLotes } from './paginacao'
 
 /** Acesso ao Supabase pra `forns` — mesmo padrão de `ocRepository.ts` (Hardening P2). */
 
@@ -56,5 +56,33 @@ export async function excluirFornecedor(id: number): Promise<void> {
     .from('forns')
     .update({ deleted_at: new Date().toISOString() })
     .eq('id', id)
+  if (error) throw error
+}
+
+export interface FornecedorDoRelatorio {
+  id: number
+  nome: string
+}
+
+/** Dos fornecedores citados num relatório, os que ainda não existem (excluído conta como existente). */
+export async function fornecedoresFaltando(lista: FornecedorDoRelatorio[]): Promise<FornecedorDoRelatorio[]> {
+  const conhecidos = new Set<number>()
+  for (const ids of emLotes(lista.map((f) => f.id))) {
+    const { data, error } = await supabase.from('forns').select('id').in('id', ids)
+    if (error) throw error
+    for (const r of data) conhecidos.add(r.id)
+  }
+  return lista.filter((f) => !conhecidos.has(f.id))
+}
+
+/** Cadastra só com código e nome. Quem já existe fica como está. */
+export async function cadastrarFornecedores(lista: FornecedorDoRelatorio[]): Promise<void> {
+  if (!lista.length) return
+  const { error } = await supabase
+    .from('forns')
+    .upsert(
+      lista.map((f) => ({ id: f.id, nome: f.nome.trim().toUpperCase(), email: '', wpp: '' })),
+      { onConflict: 'id', ignoreDuplicates: true },
+    )
   if (error) throw error
 }
