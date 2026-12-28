@@ -945,6 +945,93 @@ export type Database = {
       }
       tabela_sus_cirurgias: {
         Row: {
+          area: string
+          codigo: string
+          habilitacoes: string[]
+          nome: string
+          tipo: string
+        }
+        Insert: {
+          area?: string
+          codigo: string
+          habilitacoes?: string[]
+          nome: string
+          tipo: string
+        }
+        Update: {
+          area?: string
+          codigo?: string
+          habilitacoes?: string[]
+          nome?: string
+          tipo?: string
+        }
+        Relationships: []
+      }
+      tabela_sus_compatibilidades: {
+        Row: {
+          atendimento: string
+          cirurgia: string
+          obrigatorio: boolean
+          opme: string
+          quantidade: number | null
+        }
+        Insert: {
+          atendimento?: string
+          cirurgia: string
+          obrigatorio?: boolean
+          opme: string
+          quantidade?: number | null
+        }
+        Update: {
+          atendimento?: string
+          cirurgia?: string
+          obrigatorio?: boolean
+          opme?: string
+          quantidade?: number | null
+        }
+        Relationships: []
+      }
+      tabela_sus_excludentes: {
+        Row: {
+          item_a: string
+          item_b: string
+        }
+        Insert: {
+          item_a: string
+          item_b: string
+        }
+        Update: {
+          item_a?: string
+          item_b?: string
+        }
+        Relationships: []
+      }
+      tabela_sus_historico: {
+        Row: {
+          codigo: string
+          competencia: string
+          conferir: boolean
+          valor_sa: number
+          valor_sh: number
+        }
+        Insert: {
+          codigo: string
+          competencia: string
+          conferir?: boolean
+          valor_sa: number
+          valor_sh: number
+        }
+        Update: {
+          codigo?: string
+          competencia?: string
+          conferir?: boolean
+          valor_sa?: number
+          valor_sh?: number
+        }
+        Relationships: []
+      }
+      tabela_sus_nomes: {
+        Row: {
           codigo: string
           nome: string
           tipo: string
@@ -961,51 +1048,72 @@ export type Database = {
         }
         Relationships: []
       }
-      tabela_sus_compatibilidades: {
-        Row: {
-          cirurgia: string
-          obrigatorio: boolean
-          opme: string
-          quantidade: number | null
-        }
-        Insert: {
-          cirurgia: string
-          obrigatorio?: boolean
-          opme: string
-          quantidade?: number | null
-        }
-        Update: {
-          cirurgia?: string
-          obrigatorio?: boolean
-          opme?: string
-          quantidade?: number | null
-        }
-        Relationships: []
-      }
       tabela_sus_opme: {
         Row: {
           alterado_em: string | null
+          cbos: string[]
+          cids: string[]
           codigo: string
+          descricao: string
+          detalhe_em: string | null
+          exigencias: string[]
+          financiamento: string
+          habilitacoes: string[]
+          idade_max: number | null
+          idade_min: number | null
+          modalidades: string[]
           nome: string
+          qtd_maxima: number | null
+          registros: string[]
           removido_em: string | null
           valor: number
           valor_anterior: number | null
+          valor_sa: number
+          valor_sh: number
         }
         Insert: {
           alterado_em?: string | null
+          cbos?: string[]
+          cids?: string[]
           codigo: string
+          descricao?: string
+          detalhe_em?: string | null
+          exigencias?: string[]
+          financiamento?: string
+          habilitacoes?: string[]
+          idade_max?: number | null
+          idade_min?: number | null
+          modalidades?: string[]
           nome: string
+          qtd_maxima?: number | null
+          registros?: string[]
           removido_em?: string | null
           valor: number
           valor_anterior?: number | null
+          valor_sa: number
+          valor_sh: number
         }
         Update: {
           alterado_em?: string | null
+          cbos?: string[]
+          cids?: string[]
           codigo?: string
+          descricao?: string
+          detalhe_em?: string | null
+          exigencias?: string[]
+          financiamento?: string
+          habilitacoes?: string[]
+          idade_max?: number | null
+          idade_min?: number | null
+          modalidades?: string[]
           nome?: string
+          qtd_maxima?: number | null
+          registros?: string[]
           removido_em?: string | null
           valor?: number
           valor_anterior?: number | null
+          valor_sa?: number
+          valor_sh?: number
         }
         Relationships: []
       }

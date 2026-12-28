@@ -67,7 +67,8 @@ def api(monkeypatch):
     Servidor.pedidos, Servidor.respostas = [], {
         "/v1/status": (200, {"data": [{"dataset": "cid10"}, {"dataset": "sigtap", "competence": "202612"}]}),
         "/v2/sigtap/alteracoes/202612": (200, MES),
-        "/v1/procedures/0702990010": (200, {"data": {"name": "ITEM  NOVO DE TESTE "}}),
+        "/v1/procedures/0702990010": (200, {"data": {"name": "ITEM  NOVO DE TESTE ", "value_sh": 12.5, "value_sa": 0, "value_sp": 0}}),
+        "/v1/procedures/0702010014": (200, {"data": {"name": "ITEM", "value_sh": 500, "value_sa": 200, "value_sp": 100}}),
     }
     srv, url = _subir(Servidor)
     monkeypatch.setattr(unisus, "ENDERECO", url)
@@ -81,11 +82,11 @@ def api(monkeypatch):
 
 def test_alteracoes_so_do_grupo_07(api):
     r = unisus.alteracoes("202612")
-    assert r["alterados"] == [{"codigo": "0702010014", "anterior": 788.56, "valor": 800.0}]
-    assert r["novos"] == [{"codigo": "0702990010", "nome": "ITEM NOVO DE TESTE", "valor": 12.5}]
+    assert r["alterados"] == [{"codigo": "0702010014", "anterior": 788.56, "sh": 600.0, "sa": 200.0}]
+    assert r["novos"] == [{"codigo": "0702990010", "nome": "ITEM NOVO DE TESTE", "sh": 12.5, "sa": 0.0}]
     assert r["removidos"] == [{"codigo": "0701010010"}]
     assert r["uso"] == {"usadas": 41, "limite": 100}
-    assert len(api.pedidos) == 2  # 1 do mês + 1 do item novo
+    assert len(api.pedidos) == 3  # 1 do mês + 1 por item novo ou alterado
 
 
 def test_status_nao_manda_a_chave(api):
@@ -110,10 +111,22 @@ def test_competencia_invalida_nao_gasta(api, competencia):
     ((200, {"data": []}), 502, "formato"),
     ((200, {**MES, "data": [{"code": "0702010014", "value_anterior": 1, "value_novo": None}]}), 502, "número"),
     ((200, {**MES, "data": [{"code": "0702010014", "value_anterior": 1, "value_novo": -1}]}), 502, "número"),
-    ((200, {**MES, "incluidos": [{"code": f"0702{i:06d}", "value": 1} for i in range(41)]}), 422, "41 itens"),
+    ((200, {**MES, "incluidos": [{"code": f"0702{i:06d}", "value": 1} for i in range(40)]}), 422, "41 itens"),
 ])
 def test_erros_da_api(api, resposta, status, trecho):
     api.respostas["/v2/sigtap/alteracoes/202612"] = resposta
+    with pytest.raises(unisus.ErroApi) as e:
+        unisus.alteracoes("202612")
+    assert e.value.status == status and trecho in str(e.value)
+
+
+@pytest.mark.parametrize("item,status,trecho", [
+    ({"name": "ITEM", "value_sh": 500, "value_sa": 200, "value_sp": 0}, 409, "não separa"),
+    ({"name": "ITEM", "value_sh": 800, "value_sa": 0}, 502, "número"),
+    ({"value_sh": 800, "value_sa": 0, "value_sp": 0}, 502, "nome"),
+])
+def test_separacao_que_nao_fecha_com_o_total(api, item, status, trecho):
+    api.respostas["/v1/procedures/0702010014"] = (200, {"data": item})
     with pytest.raises(unisus.ErroApi) as e:
         unisus.alteracoes("202612")
     assert e.value.status == status and trecho in str(e.value)

@@ -5,7 +5,7 @@ import { Modal } from '@/components/ui/Modal'
 import { useAplicarAlteracoesSus, useBuscarAlteracoesSus, useCompetenciaDisponivel } from '@/hooks/useTabelaSus'
 import { useToast } from '@/hooks/useToast'
 import { textoErro } from '@/utils/erro'
-import { formatarCodigoSus, formatarReais, montarPreviaSus, proximaCompetencia, rotuloCompetencia, type AlteracoesSus, type ItemSus } from '@/utils/tabelaSus'
+import { formatarCodigoSus, montarPreviaSus, textoValores, proximaCompetencia, rotuloCompetencia, type AlteracoesSus, type ItemSus } from '@/utils/tabelaSus'
 import { contar } from '@/utils/texto'
 
 interface AtualizarTabelaSusProps {
@@ -22,8 +22,8 @@ export function AtualizarTabelaSus({ itens, atual }: AtualizarTabelaSusProps) {
   const toast = useToast()
   const [alteracoes, setAlteracoes] = useState<AlteracoesSus | null>(null)
 
-  if (isLoading) return <p className="text-xs text-slate-500">Verificando se há um mês mais novo…</p>
-  if (error) return <p className="max-w-xl text-xs text-status-red">Não foi possível verificar se há um mês mais novo: {error.message}</p>
+  if (isLoading) return <p className="text-xs text-slate-500">Verificando mês novo…</p>
+  if (error) return <p className="text-xs text-status-red" title={error.message}>Não deu para verificar mês novo.</p>
   if (!disponivel || disponivel <= atual) return <p className="text-xs text-slate-500">É a tabela mais recente publicada.</p>
 
   const proxima = proximaCompetencia(atual)
@@ -77,9 +77,9 @@ export function AtualizarTabelaSus({ itens, atual }: AtualizarTabelaSusProps) {
             {vazia && <p>Nenhum item de OPME mudou neste mês. Confirmar só avança a competência da tabela.</p>}
             <Lista
               titulo={contar(previa.alterados.length, 'valor alterado')}
-              itens={previa.alterados.map((x) => ({ ...x, direita: `${formatarReais(x.anterior)} → ${formatarReais(x.valor)}` }))}
+              itens={previa.alterados.map((x) => ({ ...x, direita: `${x.antes ? textoValores(x.antes) : '?'} → ${textoValores(x)}` }))}
             />
-            <Lista titulo={contar(previa.novos.length, 'item novo', 'itens novos')} itens={previa.novos.map((x) => ({ ...x, direita: formatarReais(x.valor) }))} />
+            <Lista titulo={contar(previa.novos.length, 'item novo', 'itens novos')} itens={previa.novos.map((x) => ({ ...x, direita: textoValores(x) }))} />
             <Lista titulo={contar(previa.removidos.length, 'item removido pelo SUS', 'itens removidos pelo SUS')} itens={previa.removidos.map((x) => ({ ...x, direita: '' }))} />
             {alteracoes.uso.usadas !== null && alteracoes.uso.limite !== null && (
               <p className="text-xs text-slate-500">Consultas usadas na API neste mês: {alteracoes.uso.usadas} de {alteracoes.uso.limite}.</p>

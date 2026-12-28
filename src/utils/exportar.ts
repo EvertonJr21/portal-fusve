@@ -10,6 +10,8 @@
 export interface AbaExcel {
   nome: string
   linhas: Record<string, unknown>[]
+  /** Largura de cada coluna, em caracteres. */
+  larguras?: number[]
 }
 
 export async function exportarExcel(nomeArquivo: string, abas: AbaExcel[]) {
@@ -17,6 +19,7 @@ export async function exportarExcel(nomeArquivo: string, abas: AbaExcel[]) {
   const wb = XLSX.utils.book_new()
   for (const aba of abas) {
     const ws = XLSX.utils.json_to_sheet(aba.linhas)
+    if (aba.larguras) ws['!cols'] = aba.larguras.map((wch) => ({ wch }))
     XLSX.utils.book_append_sheet(wb, ws, aba.nome.slice(0, 31))
   }
   XLSX.writeFile(wb, `${nomeArquivo}.xlsx`)

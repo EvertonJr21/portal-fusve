@@ -1,85 +1,104 @@
-import { normalizarTexto } from '@/utils/produtos'
-
 /**
- * Ligação entre cirurgia e OPME da tabela SUS (item 154): quais materiais o SUS
- * aceita em cada cirurgia, e quantos. Vem da consulta pública de
- * compatibilidades do SIGTAP; a API UniSUS não traz.
+ * Ligação entre procedimento e OPME da tabela SUS (itens 154 e 155): quais
+ * materiais o SUS aceita em cada cirurgia ou procedimento, e quantos. Vem do
+ * SIGTAP; a API UniSUS não traz.
  */
 export interface CirurgiaSus {
   codigo: string
   nome: string
   /** Forma de organização do SIGTAP, ex.: "Cirurgia vascular". */
   tipo: string
+  /** Subgrupo do SIGTAP, ex.: "Cirurgia em oncologia". */
+  area: string
+  habilitacoes: string[]
 }
+
+export type AtendimentoSus = 'internacao' | 'ambulatorial' | 'ambos'
 
 export interface CompatibilidadeSus {
   cirurgia: string
   opme: string
-  /** Quantidade que o SUS permite na cirurgia; `null` quando ele não informa. */
+  /** Quantidade que o SUS permite; nula ou 0 = ele não informa. */
   quantidade: number | null
   obrigatorio: boolean
+  atendimento: AtendimentoSus
 }
 
-export interface UsoSus {
+export interface UsoSus extends Omit<CompatibilidadeSus, 'cirurgia'> {
   cirurgia: CirurgiaSus
-  quantidade: number | null
-  obrigatorio: boolean
 }
 
-export interface TipoCirurgia {
-  /** 6 primeiros dígitos do código (forma de organização). */
+/** Área do SIGTAP com os tipos de cirurgia que aceitam algum OPME. */
+export interface AreaCirurgia {
+  /** 4 primeiros dígitos do código. */
   codigo: string
   nome: string
   cirurgias: number
+  /** `codigo`: 6 primeiros dígitos. */
+  tipos: { codigo: string; nome: string; cirurgias: number }[]
 }
 
 export interface LigacoesSus {
   cirurgias: CirurgiaSus[]
-  tipos: TipoCirurgia[]
-  /** Código do OPME → cirurgias em que é aceito, em ordem alfabética. */
+  areas: AreaCirurgia[]
+  /** Código do OPME → procedimentos em que é aceito, em ordem alfabética. */
   porOpme: Map<string, UsoSus[]>
+  /** Código do procedimento → OPMEs aceitos. */
+  porCirurgia: Map<string, UsoSus[]>
 }
 
-/** Só entram cirurgias que aceitam algum OPME. */
+/** Nomes curtos das áreas, para caber na lista. O oficial aparece no filtro e no painel. */
+const AREA_CURTA: Record<string, string> = {
+  '0301': 'Acompanhamento', '0303': 'Tratamento clínico', '0304': 'Oncologia clínica', '0305': 'Diálise', '0307': 'Odontologia', '0309': 'Terapias especializadas',
+  '0401': 'Pele', '0403': 'Neurocirurgia', '0404': 'Face, cabeça e pescoço', '0405': 'Olhos', '0406': 'Circulatório', '0407': 'Aparelho digestivo', '0408': 'Ortopedia',
+  '0409': 'Urinário e genital', '0410': 'Mama', '0412': 'Tórax', '0413': 'Cirurgia reparadora', '0414': 'Bucomaxilofacial', '0416': 'Oncologia', '0418': 'Nefrologia',
+  '0503': 'Doação para transplante', '0504': 'Tecidos para transplante', '0907': 'Saúde bucal',
+}
+
+export const areaCurta = (c: Pick<CirurgiaSus, 'codigo' | 'area'>) => AREA_CURTA[c.codigo.slice(0, 4)] ?? c.area
+
+/** "Oncologia › Urologia": sem a área, "Urologia" esconde que são só cirurgias de câncer. */
+export function rotuloTipo(c: Pick<CirurgiaSus, 'codigo' | 'area' | 'tipo'>): string {
+  const area = areaCurta(c)
+  return area ? `${area} › ${c.tipo}` : c.tipo
+}
+
+/** Quantidade aceita por extenso; vazio = o SIGTAP não informa. Zero também é "não informa". */
+export function rotuloUso(u: Pick<UsoSus, 'quantidade' | 'obrigatorio' | 'atendimento'>): string {
+  return [!!u.quantidade && `até ${u.quantidade}`, u.obrigatorio && 'obrigatório', u.atendimento === 'ambulatorial' && 'só ambulatorial'].filter(Boolean).join(' · ')
+}
+
+const porNome = (a: { nome: string }, b: { nome: string }) => a.nome.localeCompare(b.nome, 'pt-BR')
+
+/** Só entram procedimentos que aceitam algum OPME. */
 export function montarLigacoes(cirurgias: readonly CirurgiaSus[], compat: readonly CompatibilidadeSus[]): LigacoesSus {
   const porCodigo = new Map(cirurgias.map((c) => [c.codigo, c]))
   const porOpme = new Map<string, UsoSus[]>()
-  const usadas = new Set<string>()
+  const porCirurgia = new Map<string, UsoSus[]>()
+  const incluir = (m: Map<string, UsoSus[]>, chave: string, uso: UsoSus) => {
+    const lista = m.get(chave)
+    if (lista) lista.push(uso)
+    else m.set(chave, [uso])
+  }
   for (const c of compat) {
     const cirurgia = porCodigo.get(c.cirurgia)
     if (!cirurgia) continue
-    usadas.add(cirurgia.codigo)
-    const usos = porOpme.get(c.opme) ?? []
-    usos.push({ cirurgia, quantidade: c.quantidade, obrigatorio: c.obrigatorio })
-    porOpme.set(c.opme, usos)
+    const uso = { ...c, cirurgia }
+    incluir(porOpme, c.opme, uso)
+    incluir(porCirurgia, c.cirurgia, uso)
   }
-  for (const usos of porOpme.values()) usos.sort((a, b) => a.cirurgia.nome.localeCompare(b.cirurgia.nome, 'pt-BR'))
-  const comOpme = cirurgias.filter((c) => usadas.has(c.codigo)).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
-  const tipos = new Map<string, TipoCirurgia>()
+  for (const usos of porOpme.values()) usos.sort((a, b) => porNome(a.cirurgia, b.cirurgia))
+  const comOpme = cirurgias.filter((c) => porCirurgia.has(c.codigo)).sort(porNome)
+  const areas = new Map<string, AreaCirurgia>()
   for (const c of comOpme) {
-    const codigo = c.codigo.slice(0, 6)
-    const t = tipos.get(codigo) ?? { codigo, nome: c.tipo, cirurgias: 0 }
-    t.cirurgias++
-    tipos.set(codigo, t)
+    const codigo = c.codigo.slice(0, 4)
+    const area = areas.get(codigo) ?? { codigo, nome: c.area || c.tipo, cirurgias: 0, tipos: [] }
+    const tipo = area.tipos.find((t) => t.codigo === c.codigo.slice(0, 6))
+    if (tipo) tipo.cirurgias++
+    else area.tipos.push({ codigo: c.codigo.slice(0, 6), nome: c.tipo, cirurgias: 1 })
+    area.cirurgias++
+    areas.set(codigo, area)
   }
-  return { cirurgias: comOpme, tipos: [...tipos.values()].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')), porOpme }
-}
-
-/** Uso do OPME na cirurgia (código de 10 dígitos) ou em qualquer uma do tipo (6 dígitos). */
-export function usosNoFiltro(l: LigacoesSus, opme: string, filtro: string): UsoSus[] {
-  const usos = l.porOpme.get(opme) ?? []
-  return filtro ? usos.filter((u) => u.cirurgia.codigo.startsWith(filtro)) : usos
-}
-
-/** Busca por código (com ou sem pontos) ou por todas as palavras do nome, sem acento e em qualquer ordem. */
-export function buscarCirurgias(cirurgias: readonly CirurgiaSus[], texto: string, tipo: string): CirurgiaSus[] {
-  const t = texto.trim()
-  const codigo = /^[\d.\-\s]+$/.test(t) ? t.replace(/\D/g, '') : ''
-  const palavras = codigo ? [] : normalizarTexto(t).split(' ').filter(Boolean)
-  return cirurgias.filter((c) => {
-    if (tipo && !c.codigo.startsWith(tipo)) return false
-    if (codigo) return c.codigo.startsWith(codigo)
-    const nome = normalizarTexto(c.nome)
-    return palavras.every((p) => nome.includes(p))
-  })
+  for (const a of areas.values()) a.tipos.sort(porNome)
+  return { cirurgias: comOpme, areas: [...areas.values()].sort(porNome), porOpme, porCirurgia }
 }

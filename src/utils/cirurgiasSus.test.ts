@@ -1,42 +1,33 @@
-import { describe, expect, it } from 'vitest'
-import { buscarCirurgias, montarLigacoes, usosNoFiltro } from './cirurgiasSus'
+import { expect, it } from 'vitest'
+import { montarLigacoes, rotuloTipo, rotuloUso, type CompatibilidadeSus } from './cirurgiasSus'
 
+const c = (codigo: string, nome: string, tipo: string, area: string) => ({ codigo, nome, tipo, area, habilitacoes: [] })
 const cirurgias = [
-  { codigo: '0406020094', nome: 'PONTE FEMORAL', tipo: 'Cirurgia vascular' },
-  { codigo: '0406020010', nome: 'CORREÇÃO DE ANEURISMA', tipo: 'Cirurgia vascular' },
-  { codigo: '0406010951', nome: 'REVASCULARIZAÇÃO MIOCÁRDICA', tipo: 'Cirurgia cardiovascular' },
-  { codigo: '0401010015', nome: 'CURATIVO', tipo: 'Pequenas cirurgias' },
+  c('0406020094', 'PONTE FEMORAL', 'Cirurgia vascular', 'Cirurgia do aparelho circulatório'),
+  c('0406020010', 'CORREÇÃO DE ANEURISMA', 'Cirurgia vascular', 'Cirurgia do aparelho circulatório'),
+  c('0416010075', 'NEFRECTOMIA', 'Urologia', 'Cirurgia em oncologia'),
+  c('0401010015', 'CURATIVO', 'Pequenas cirurgias', 'Pequenas cirurgias'),
 ]
-const l = montarLigacoes(cirurgias, [
-  { cirurgia: '0406020094', opme: '0702040150', quantidade: 1, obrigatorio: false },
-  { cirurgia: '0406020010', opme: '0702040150', quantidade: 2, obrigatorio: true },
-  { cirurgia: '0406010951', opme: '0702040150', quantidade: null, obrigatorio: false },
-  { cirurgia: '0406010951', opme: '0702050067', quantidade: 1, obrigatorio: false },
-  { cirurgia: '0499999999', opme: '0702050067', quantidade: 1, obrigatorio: false },
-])
+const u = (cirurgia: string, opme: string, p: Partial<CompatibilidadeSus> = {}): CompatibilidadeSus => ({ cirurgia, opme, quantidade: 1, obrigatorio: false, atendimento: 'internacao', ...p })
 
-describe('ligação entre cirurgia e OPME', () => {
-  it('só traz cirurgias que aceitam OPME, contadas por tipo', () => {
-    expect(l.cirurgias.map((c) => c.nome)).toEqual(['CORREÇÃO DE ANEURISMA', 'PONTE FEMORAL', 'REVASCULARIZAÇÃO MIOCÁRDICA'])
-    expect(l.tipos).toEqual([
-      { codigo: '040601', nome: 'Cirurgia cardiovascular', cirurgias: 1 },
-      { codigo: '040602', nome: 'Cirurgia vascular', cirurgias: 2 },
-    ])
-    expect(l.porOpme.get('0702050067')).toHaveLength(1)
-  })
+it('liga nos dois sentidos, só com procedimentos que aceitam OPME', () => {
+  const l = montarLigacoes(cirurgias, [u('0406020094', 'A'), u('0406020010', 'A', { quantidade: 2 }), u('0416010075', 'B'), u('0499999999', 'B')])
+  expect(l.cirurgias.map((x) => x.nome)).toEqual(['CORREÇÃO DE ANEURISMA', 'NEFRECTOMIA', 'PONTE FEMORAL'])
+  expect(l.areas).toMatchObject([
+    { codigo: '0406', cirurgias: 2, tipos: [{ codigo: '040602', cirurgias: 2 }] },
+    { codigo: '0416', nome: 'Cirurgia em oncologia', cirurgias: 1 },
+  ])
+  expect(l.porOpme.get('A')!.map((x) => x.cirurgia.nome)).toEqual(['CORREÇÃO DE ANEURISMA', 'PONTE FEMORAL'])
+  expect(l.porCirurgia.get('0416010075')).toHaveLength(1)
+})
 
-  it('filtra por cirurgia ou por tipo', () => {
-    expect(usosNoFiltro(l, '0702040150', '')).toHaveLength(3)
-    expect(usosNoFiltro(l, '0702040150', '040602')).toHaveLength(2)
-    expect(usosNoFiltro(l, '0702040150', '0406020010')).toMatchObject([{ quantidade: 2, obrigatorio: true }])
-    expect(usosNoFiltro(l, '0702050067', '040602')).toEqual([])
-    expect(usosNoFiltro(l, '0700000000', '')).toEqual([])
-  })
+it('mostra a área junto do tipo', () => {
+  expect(rotuloTipo(cirurgias[2])).toBe('Oncologia › Urologia')
+  // Banco ainda sem a área e código que não está na lista curta.
+  expect(rotuloTipo({ codigo: '0499010015', tipo: 'Outra', area: '' })).toBe('Outra')
+})
 
-  it('busca por código com pontos e por palavras sem acento', () => {
-    expect(buscarCirurgias(cirurgias, '04.06.02', '')).toHaveLength(2)
-    expect(buscarCirurgias(cirurgias, 'miocardica revasc', '')).toHaveLength(1)
-    expect(buscarCirurgias(cirurgias, '', '040601')).toHaveLength(1)
-    expect(buscarCirurgias(cirurgias, 'ponte', '040601')).toEqual([])
-  })
+it('quantidade zero ou nula é "não informa"', () => {
+  expect(rotuloUso(u('x', 'y', { quantidade: 0 }))).toBe('')
+  expect(rotuloUso(u('x', 'y', { quantidade: 2, obrigatorio: true, atendimento: 'ambulatorial' }))).toBe('até 2 · obrigatório · só ambulatorial')
 })

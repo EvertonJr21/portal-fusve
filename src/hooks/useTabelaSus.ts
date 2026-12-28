@@ -11,6 +11,15 @@ export function useLigacoesSus() {
   return useQuery({ queryKey: ['tabela-sus-cirurgias'], queryFn: tabelaSusRepository.lerLigacoesSus, staleTime: UM_DIA })
 }
 
+/** CIDs, profissionais e habilitações do item aberto no painel. */
+export function useCidsECbosSus(codigo: string, ativo: boolean) {
+  return useQuery({ queryKey: ['tabela-sus-cids', codigo], queryFn: () => tabelaSusRepository.lerCidsECbosSus(codigo), enabled: ativo, staleTime: UM_DIA })
+}
+
+export function useHabilitacoesSus(codigos: string[]) {
+  return useQuery({ queryKey: ['tabela-sus-hab', codigos], queryFn: () => tabelaSusRepository.lerHabilitacoesSus(codigos), enabled: codigos.length > 0, staleTime: UM_DIA })
+}
+
 /** Só admin atualiza, então só admin pergunta. */
 export function useCompetenciaDisponivel(ativo: boolean) {
   return useQuery({
